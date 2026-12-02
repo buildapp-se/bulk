@@ -1,5 +1,5 @@
 ---
-reviewedAt: 2026-11-25
+reviewedAt: 2026-12-02
 schemaVersion: 1
 status: active
 currentGoal: "Bulk är live på buildapp.se/bulk: matlådeplanering med smakkit, inköp, tillagning och veckans priser i Umeå."
@@ -7,6 +7,13 @@ nextAction: "BACKLOG P1, test på riktig telefon. Filips-kiten ska provlagas och
 blockers: []
 ---
 # Handoff
+
+## 2026-12-02, funktionspass (gren `feat/2026-12-02`, worktree `C:/dev/_wt/bulk-1202a`), klar
+
+Inget nytt byggt: de 12 förslagen för Bulk i elwyn-dash `docs/proposals.json` saknar alla svar (inget `ja`), och varje öppen BACKLOG-post väntar på Patrik (beslut, recept, telefon, Cloudflare-inställning) eller på något utanför repot. Däremot låg sajten efter: ingen deploy hade gått igenom sedan 2026-11-25 kl. 12:16. Live visade priserna från 24 nov (prices.json i main: 30 nov) och saknade preferenspassets fixar (`canvas.mjs` FAIL rgb(255, 255, 255)), så "Nästa steg" i avsnittet nedan är därmed gjort.
+1. `15003e4` `deploy.yml` i två jobb (build laddar upp, deploy publicerar). I ett jobb frågade `deploy-pages` efter körningens artefakter 0,3 s efter uppladdningen och fick noll ("No artifacts named github-pages"): samma fel som försöken 2026-11-23 till 25, och båda prisdeployerna 2026-11-26 och 2026-11-30 (46445330265, 45831298068) föll på det utan att någon körde om dem. Rättigheterna står nu per jobb (zizmor: 0 fynd, två high med rättigheterna kvar på workflow-nivå).
+
+Live efter deploy (körning 46846848619, build och deploy gröna på första försöket): `prefs-bulk/canvas.mjs` PASS rgb(18, 18, 18), `feat-bulk/live.mjs` PASS på 1440 px ("Hämtat 30 nov." i Veckans priser, alla fyra sidor 200 utan sidfel). check, typecheck och build gröna lokalt. En grön körning bevisar inte att felet är borta för gott (det gamla upplägget gick också igenom ibland): håll ett öga på torsdagens prisdeploy.
 
 ## 2026-11-25, preferens- och språkpass (gren `prefs/2026-11-25`, worktree `C:/dev/_wt/bulk-1125t`), klar
 
