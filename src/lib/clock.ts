@@ -54,3 +54,22 @@ export function fmtAt(ms: number, now: number, ref = now): { day: string; time: 
   return { day, time };
 }
 export const fmtAtStr = (ms: number, now: number, ref = now) => { const x = fmtAt(ms, now, ref); return x.day ? `${x.day} ${x.time}` : x.time; };
+
+// ---------- Calendar file for the long steps ----------
+// The page's own alarm needs the page awake; a calendar event rings from the phone itself.
+const icsTime = (ms: number) => new Date(Math.floor(ms / MIN) * MIN).toISOString().replace(/[-:]|\.\d{3}/g, ''); // whole minutes, as the schedule shows
+const icsText = (s: string) => s.replace(/[\\;,]/g, '\\$&');
+/**
+ * One calendar event (.ics, RFC 5545) for a step: start and end as the schedule shows them, with a reminder at each.
+ * UTC times, so the file is the same moment on any device.
+ * ponytail: no line folding at 75 octets, the step titles are short; fold if a description is ever added.
+ */
+export function ics(uid: string, title: string, doneTitle: string, start: number, end: number, now: number): string {
+  const alarm = (trigger: string, text: string) => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(text)}`, `TRIGGER${trigger}`, 'END:VALARM'];
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//buildapp.se//Bulk//SV', 'BEGIN:VEVENT',
+    `UID:${uid}-${icsTime(start)}@buildapp.se`, `DTSTAMP:${icsTime(now)}`, `DTSTART:${icsTime(start)}`, `DTEND:${icsTime(end)}`, `SUMMARY:${icsText(title)}`,
+    ...alarm(':PT0S', title), ...alarm(';RELATED=END:PT0S', doneTitle),
+    'END:VEVENT', 'END:VCALENDAR', '',
+  ].join('\r\n');
+}

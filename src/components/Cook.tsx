@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { t } from '@/i18n/sv';
 import { eatPerDay, FRIDGE_DAYS, fmtMin, isLong, LAX_DAYS, recipes, storage, type Step, type StepLine } from '@/lib/calc';
-import { fmtAt, fmtAtStr, leftMs, MIN, ringing, running, STALE_MS, zeroAt, type Clock } from '@/lib/clock';
+import { fmtAt, fmtAtStr, ics, leftMs, MIN, ringing, running, STALE_MS, zeroAt, type Clock } from '@/lib/clock';
 import { useBatch } from '@/lib/useBatch';
 import { FRESH_COOK, setCook, useCook } from '@/lib/store';
 import { haptic } from '@/lib/haptics';
@@ -308,6 +308,12 @@ function Timeline({ steps: all, clocks: cl, done, now, nowT, at, ref }: {
   const title = (s: Step) => (
     <button className={`min-h-6 truncate rounded text-left text-[12px] outline-none focus-visible:ring-2 focus-visible:ring-ink ${done[s.id] ? 'text-muted line-through' : ''}`}>{s.title}</button>
   );
+  // A long step as a calendar file, made in the browser: the phone's calendar rings even when this page sleeps.
+  const toCalendar = (s: Step) => {
+    const url = URL.createObjectURL(new Blob([ics(s.id, s.title, t.cook.notifDone(s.what ?? s.title), at(s.t), at(s.t + s.dur), now)], { type: 'text/calendar' }));
+    Object.assign(document.createElement('a'), { href: url, download: `bulk-${s.id}.ics` }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
   const fade = (p: number) => (
     // Time that has gone loses its colour; what is left stays full.
     <motion.span className="absolute inset-y-0 left-0 bg-surface/70" initial={false} animate={{ width: `${p * 100}%` }} transition={{ type: 'tween', duration: 0.9, ease: 'linear' }} />
@@ -321,6 +327,7 @@ function Timeline({ steps: all, clocks: cl, done, now, nowT, at, ref }: {
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="relative mt-0.5 h-4 overflow-hidden rounded" style={{ background: TRACK_COLOR[s.track] }}>{fade(passed(s))}</span>
             {now > 0 && <span className="truncate font-mono text-[10px] text-muted">{fmtAtStr(at(s.t), now, ref)} → {fmtAtStr(at(s.t + s.dur), now, ref)} · {fmtMin(s.dur)}</span>}
+            {now > 0 && !done[s.id] && <button onClick={(e) => { e.stopPropagation(); toCalendar(s); }} onKeyDown={(e) => e.stopPropagation()} className="min-h-6 self-start text-[11px] text-muted underline">{t.cook.calendar}</button>}
           </span>
           <span className="text-right text-[12px] font-semibold">{right(s)}</span>
           {play(s)}

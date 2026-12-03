@@ -2,7 +2,7 @@
 // Expected numbers are hand-computed from the per-100 g values in data.ts (see comments).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { DEFAULT_METHOD, INGR, KITS, PROTEINS, CARBS, VEGS, byId, type Protein } from '../src/lib/data.ts';
-import { fmtAtStr, fmtClock, forgotten, leftMs, MIN, nudge, pause, readyAt, resume, ringing, running, start, zeroAt } from '../src/lib/clock.ts';
+import { fmtAtStr, fmtClock, forgotten, ics, leftMs, MIN, nudge, pause, readyAt, resume, ringing, running, start, zeroAt } from '../src/lib/clock.ts';
 import { baseBatches, boxShare, calcBox, DEFAULT_PLAN, eatPerDay, fmtMin, fmtPacks, fmtQty, isLong, migratePlan, missing, partMacro, pickPacks, pruneOverrides, recipes, resolveBoxes, schedule, shopping, spare, split, storage, targets, vegRoasted, type Box, type BoxCalc, type Plan, type Step } from '../src/lib/calc.ts';
 import { cost, kitJobs, nearZero, noun, prepTree, protPrep, type PNode } from '../src/lib/prep.ts';
 import { atStore, basket, boxCost, CHAINS, deals, forRegion, krPerProtein, live, matches, pieceKrKg, needs, norm, pantryCost, PRICES, regular, unit, type Prices, type Region } from '../src/lib/price.ts';
@@ -730,6 +730,14 @@ eq('storage small and per day', [kept({ ...DEFAULT_PLAN, boxes: 4 }).text, kept(
   kept({ ...DEFAULT_PLAN, boxes: 1, goal: { ...DEFAULT_PLAN.goal, mode: 'advanced', perDay: 1 } }).text, eatPerDay({ ...DEFAULT_PLAN.goal, perDay: 3 }), eatPerDay({ ...DEFAULT_PLAN.goal, mode: 'off', perDay: 1 })],
   ['Alla 4 lådor i kylen. De räcker 2 dagar med 2 om dagen.', '9 lådor i kylen och 11 i frysen. Kylens lådor räcker 3 dagar med 3 om dagen. Ät laxen först, inom 2 dagar.',
     'Lådan i kylen. Den räcker 1 dag med 1 om dagen.', 2, 2]);
+
+// Calendar file for a long step (2026-12-03): whole minutes in UTC, a reminder at the start and one at the end, CRLF lines.
+eq('ics', ics('form-flaskkarre', 'Fläskkarré i form, 150 °C', 'Klart: a;b\\c', Date.UTC(2026, 11, 3, 12, 15, 59, 999), Date.UTC(2026, 11, 3, 15, 45, 30), Date.UTC(2026, 11, 3, 9, 0, 5)).split('\r\n'), [
+  'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//buildapp.se//Bulk//SV', 'BEGIN:VEVENT',
+  'UID:form-flaskkarre-20261203T121500Z@buildapp.se', 'DTSTAMP:20261203T090000Z', 'DTSTART:20261203T121500Z', 'DTEND:20261203T154500Z', 'SUMMARY:Fläskkarré i form\\, 150 °C',
+  'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Fläskkarré i form\\, 150 °C', 'TRIGGER:PT0S', 'END:VALARM',
+  'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Klart: a\\;b\\\\c', 'TRIGGER;RELATED=END:PT0S', 'END:VALARM',
+  'END:VEVENT', 'END:VCALENDAR', '']);
 
 // Drift vs grammat (only where the sibling repo exists, i.e. locally).
 const gpath = new URL('../../recept/nutrients.json', import.meta.url);
