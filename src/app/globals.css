@@ -103,3 +103,14 @@ button { cursor: pointer; }
   :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }
   svg path { stroke: CanvasText; }
 }
+
+/* Print (or save as PDF): the shopping list for the shop and the steps for the fridge door. Black on white whatever the
+   theme, no header, timers or controls. The tick boxes (role=checkbox) stay: they hold the rows' text and print as boxes
+   to tick with a pen. Parts that only make sense on a screen carry Tailwind's print:hidden in the components. */
+@media print {
+  :root:root:root { --bg: #fff; --surface: #fff; --sunken: #fff; --ink: #000; --muted: #333; --line: #999; --line-soft: #ccc; --on-ink: #fff; color-scheme: light; }
+  body { print-color-adjust: exact; -webkit-print-color-adjust: exact; /* ticked boxes and kit dots are backgrounds */ }
+  header, button:not([role=checkbox]), input, select { display: none !important; }
+  main { max-width: none !important; padding: 0 !important; }
+  main .rounded-xl { break-inside: avoid; /* recipe and label cards stay whole; steps may break, a long one would leave half a page empty */ }
+}

@@ -31,21 +31,22 @@ export function Ingredients() {
         <p className="text-muted">{t.ing.sub}</p>
         {incomplete.length > 0 && <Link href="/" transitionTypes={['nav-back']} className="text-[13px] text-warn underline">{t.missing(incomplete.length)}</Link>}
       </div>
-      <div className="flex max-w-[520px] flex-col gap-2"><div className="label">{t.sec.boxes}</div><BoxCount /></div>
+      {/* On paper this page is the shopping list: the cards and controls stay on the screen. */}
+      <div className="flex max-w-[520px] flex-col gap-2 print:hidden"><div className="label">{t.sec.boxes}</div><BoxCount /></div>
 
       {bases.length > 0 && (
-        <motion.div variants={stagger.parent} initial="hidden" animate="show" className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))]">
+        <motion.div variants={stagger.parent} initial="hidden" animate="show" className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))] print:hidden">
           {bases.map((b) => <BaseCard key={b.base.id} b={b} />)}
         </motion.div>
       )}
 
-      <motion.div variants={stagger.parent} initial="hidden" animate="show" className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))]">
+      <motion.div variants={stagger.parent} initial="hidden" animate="show" className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))] print:hidden">
         {types.map(({ c, n }) => <BoxCard key={c.box.i} c={c} n={n} />)}
       </motion.div>
 
       <ShoppingList shop={shop} />
 
-      <div className="flex justify-end">
+      <div className="flex justify-end print:hidden">
         <Link href="/tillagning" transitionTypes={['nav-forward']} onClick={() => haptic()} className="group flex gap-6 rounded-xl bg-ink px-5 py-3.5 font-semibold text-on-ink">
           <span>{t.toCook}</span><span className="transition-transform group-hover:translate-x-1">→</span>
         </Link>
@@ -168,6 +169,7 @@ export function ShoppingList({ shop }: { shop: ShopRow[] }) {
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold tracking-tight">Inköpslista</h2>
+        <button onClick={() => window.print()} className="hit ml-auto mr-2 rounded-full border border-line px-3 py-1.5 text-[13px]">{t.print}</button>
         <motion.button whileTap={{ scale: 0.95 }} onClick={copy} className="hit rounded-full border border-line px-3 py-1.5 text-[13px]">
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span key={String(copied)} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="block">{copied ? t.ing.copied : t.ing.copy}</motion.span>
@@ -189,7 +191,7 @@ export function ShoppingList({ shop }: { shop: ShopRow[] }) {
         )}
       </div>
       {home.length > 0 && (
-        <details className="text-[13px]">
+        <details className="text-[13px] print:hidden">
           <summary className="hit w-fit cursor-pointer text-muted">{t.ing.homeN(home.length)}</summary>
           <div className="mt-2 flex max-w-[520px] flex-col">
             {home.map((r) => (

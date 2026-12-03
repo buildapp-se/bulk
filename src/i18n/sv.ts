@@ -30,6 +30,7 @@ export const sv = {
   missing: (n: number) => `${n} ${n === 1 ? 'låda saknar' : 'lådor saknar'} något. Tryck för att fixa.`,
   offGoal: (n: number) => `${n} ${n === 1 ? 'låda når' : 'lådor når'} inte målet.`,
   avg: ['kcal', 'protein', 'kolhydr.', 'fett'],
+  print: 'Skriv ut',
   toIngredients: 'Visa ingredienser',
   toCook: 'Börja laga',
   box: { title: (n: number) => `Låda ${n}`, clear: 'Töm', empty: 'Saknas', reset: 'Återställ lådan', drag: 'Håll inne och dra för att byta plats',
