@@ -110,11 +110,12 @@ export const boxCost = (c: BoxCalc, P: Prices, offers: readonly Offer[]) => bask
 /**
  * Cost is what the boxes consume (Patrik 2026-09-26: most jars are already at home). This is the "if you lack them" figure:
  * pantry jars, sauces and oils (skafferi, not the protein or carb) in whole packs, at the given store.
+ * Rows marked "Har hemma" (`have`, by row key) are not lacking, so they are left out.
  */
-export function pantryCost(rows: readonly ShopRow[], P: Prices, offers: readonly Offer[], store: Store): { kr: number; n: number } {
+export function pantryCost(rows: readonly ShopRow[], P: Prices, offers: readonly Offer[], store: Store, have: Readonly<Record<string, boolean>> = {}): { kr: number; n: number } {
   let kr = 0, n = 0;
   for (const r of rows) {
-    if (r.cat !== 'skafferi' || r.role === 'protein' || r.role === 'carb' || !(r.key in INGR)) continue;
+    if (have[r.key] || r.cat !== 'skafferi' || r.role === 'protein' || r.role === 'carb' || !(r.key in INGR)) continue;
     const u = atStore(P, store, r.key as IngrId, offers) ?? regular(P, r.key as IngrId);
     if (!u) continue;
     const g = r.packs.length ? r.packs.reduce((s, p) => s + p.n * p.size, 0) : r.need;

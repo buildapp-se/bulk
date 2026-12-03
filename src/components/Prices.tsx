@@ -7,6 +7,7 @@ import { protPrep, type Pick } from '@/lib/prep';
 import { basket, CHAINS, deals, forRegion, krPerProtein, live, needs, pantryCost, PRICES, REGIONS, regular, unit, type Basket, type Deal, type Offer, type Region } from '@/lib/price';
 import { setRegion } from '@/lib/actions';
 import { useBatch } from '@/lib/useBatch';
+import { useHome } from '@/lib/store';
 import { haptic } from '@/lib/haptics';
 
 // kr/kg: whole kronor from 20 up, one decimal below (potatis 9,9).
@@ -24,6 +25,7 @@ export interface Pricing { offers: Offer[]; box: (kit: Kit, p: Protein) => Price
 /** Prices for the prep explorer: every kit × protein as one box sized to the goal, at its cheapest single store. */
 export function usePricing(): Pricing {
   const { plan, t: goal } = useBatch();
+  const { have } = useHome();
   // Offers expire on their last day. Build time first (static export), the device's date after mount.
   const [today, setToday] = useState('');
   useEffect(() => setToday(new Date().toLocaleDateString('sv-SE')), []);
@@ -48,10 +50,10 @@ export function usePricing(): Pricing {
       const cost = basket(needs(boxes), P, offers);
       if (!cost) return null;
       const rows = shopping(boxes.flatMap((b) => Array<BoxCalc>(b.n).fill(b.c)));
-      return { n: counts.reduce((s, v) => s + v, 0), cost, pantry: pantryCost(rows, P, offers, cost.store) };
+      return { n: counts.reduce((s, v) => s + v, 0), cost, pantry: pantryCost(rows, P, offers, cost.store, have) };
     };
     return { offers, box, shop };
-  }, [plan, goal, today]);
+  }, [plan, goal, today, have]);
 }
 
 export function DealTag({ o, small }: { o: Offer; small?: boolean }) {

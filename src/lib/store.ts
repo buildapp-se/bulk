@@ -59,8 +59,12 @@ function createStore<T extends object>(key: string, initial: T, migrate: (s: T) 
 // v 1 -> 2 (2026-09-29) re-keys per-box overrides from index to box id, see migratePlan.
 export const planStore = createStore<Plan>('bulk:plan:v2', DEFAULT_PLAN, (p) => migratePlan(p as Parameters<typeof migratePlan>[0]));
 export const cookStore = createStore<Cook>('bulk:cook:v1', DEFAULT_COOK);
+/** Shopping rows (ShopRow.key) already at home. Its own key: it outlives Rensa allt and the next batch. */
+export const homeStore = createStore<{ have: Record<string, boolean> }>('bulk:home:v1', { have: {} });
 
 export const usePlan = () => useSyncExternalStore(planStore.subscribe, planStore.get, () => planStore.initial);
 export const useCook = () => useSyncExternalStore(cookStore.subscribe, cookStore.get, () => cookStore.initial);
 export const setPlan = planStore.set;
 export const setCook = cookStore.set;
+export const useHome = () => useSyncExternalStore(homeStore.subscribe, homeStore.get, () => homeStore.initial);
+export const setHome = homeStore.set;

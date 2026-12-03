@@ -46,7 +46,7 @@ export const sv = {
     perBox: 'Per låda', kcalBox: 'kcal / låda', need: (g: string) => `behöver ${g}`,
     cooked: (g: string) => `blir ca ${g} tillagat`,
     groups: { 'kött': 'Protein', 'grönt': 'Grönt', 'fryst': 'Frysdisken', 'mejeri': 'Mejeri', 'skafferi': 'Skafferi' } as Record<string, string>,
-    spices: 'Kryddor och smått', copy: 'Kopiera lista', copied: 'Kopierad', source: 'Näringsvärden: Livsmedelsverkets livsmedelsdatabas (CC BY 4.0) och etiketter.',
+    spices: 'Kryddor och smått', home: 'Har hemma', homeN: (n: number) => `Har hemma (${n})`, homeUndo: 'Tillbaka till listan', copy: 'Kopiera lista', copied: 'Kopierad', source: 'Näringsvärden: Livsmedelsverkets livsmedelsdatabas (CC BY 4.0) och etiketter.',
     boxesOf: (n: number) => `${n} ${n === 1 ? 'låda' : 'lådor'}`,
     macros: ['Protein', 'Kolhydr.', 'Fett'],
     oil: 'Olja till plåten',

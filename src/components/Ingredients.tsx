@@ -7,7 +7,7 @@ import { baseBatches, boxTypes, fmtG, fmtPacks, fmtQty, nf, partMacro, type Base
 import type { Macro } from '@/lib/data';
 import { BASES, byId } from '@/lib/data';
 import { useBatch } from '@/lib/useBatch';
-import { setCook, useCook } from '@/lib/store';
+import { setCook, setHome, useCook, useHome } from '@/lib/store';
 import { haptic } from '@/lib/haptics';
 import { Num } from './Num';
 import { BoxCount, Check } from './Pickers';
@@ -23,8 +23,6 @@ export function Ingredients() {
   const types = boxTypes(full); // one card per distinct box recipe
 
   const bases = baseBatches(full);
-  const measured = shop.filter((r) => r.u === 'g' || r.u === 'ml');
-  const spices = shop.filter((r) => !(r.u === 'g' || r.u === 'ml'));
 
   return (
     <div className="flex flex-col gap-10">
@@ -45,7 +43,7 @@ export function Ingredients() {
         {types.map(({ c, n }) => <BoxCard key={c.box.i} c={c} n={n} />)}
       </motion.div>
 
-      <ShoppingList measured={measured} spices={spices} />
+      <ShoppingList shop={shop} />
 
       <div className="flex justify-end">
         <Link href="/tillagning" transitionTypes={['nav-forward']} onClick={() => haptic()} className="group flex gap-6 rounded-xl bg-ink px-5 py-3.5 font-semibold text-on-ink">
@@ -149,8 +147,15 @@ function PartRow({ name, qty, m, muted }: { name: string; qty: string; m: Macro 
   );
 }
 
-function ShoppingList({ measured, spices }: { measured: ShopRow[]; spices: ShopRow[] }) {
+export function ShoppingList({ shop }: { shop: ShopRow[] }) {
   const cook = useCook();
+  // "Har hemma" rows leave the list and the copied text; they wait folded under it.
+  const { have } = useHome();
+  const setHave = (k: string, v: boolean) => { haptic(); setHome((s) => ({ have: { ...s.have, [k]: v } })); };
+  const home = shop.filter((r) => have[r.key]);
+  const buy = shop.filter((r) => !have[r.key]);
+  const measured = buy.filter((r) => r.u === 'g' || r.u === 'ml');
+  const spices = buy.filter((r) => !(r.u === 'g' || r.u === 'ml'));
   const [copied, setCopied] = useState(false);
   const toggle = (k: string) => { haptic(); setCook((s) => ({ ...s, bought: { ...s.bought, [k]: !s.bought[k] } })); };
   const line = (r: ShopRow) => `${r.name}: ${r.packs.length ? fmtPacks(r.packs) : fmtQty(r.need, r.u)}`;
@@ -173,26 +178,41 @@ function ShoppingList({ measured, spices }: { measured: ShopRow[]; spices: ShopR
         {groups.map((g) => (
           <div key={g.cat} className="flex flex-col">
             <div className="border-b border-ink pb-2 font-semibold">{t.ing.groups[g.cat]}</div>
-            {g.rows.map((r) => <Row key={r.key} r={r} on={!!cook.bought[r.key]} onToggle={() => toggle(r.key)} />)}
+            {g.rows.map((r) => <Row key={r.key} r={r} on={!!cook.bought[r.key]} onToggle={() => toggle(r.key)} onHome={() => setHave(r.key, true)} />)}
           </div>
         ))}
         {spices.length > 0 && (
           <div className="flex flex-col">
             <div className="border-b border-ink pb-2 font-semibold">{t.ing.spices}</div>
-            {spices.map((r) => <Row key={r.key} r={r} on={!!cook.bought[r.key]} onToggle={() => toggle(r.key)} />)}
+            {spices.map((r) => <Row key={r.key} r={r} on={!!cook.bought[r.key]} onToggle={() => toggle(r.key)} onHome={() => setHave(r.key, true)} />)}
           </div>
         )}
       </div>
+      {home.length > 0 && (
+        <details className="text-[13px]">
+          <summary className="hit w-fit cursor-pointer text-muted">{t.ing.homeN(home.length)}</summary>
+          <div className="mt-2 flex max-w-[520px] flex-col">
+            {home.map((r) => (
+              <div key={r.key} className="flex items-center justify-between gap-3 border-b border-line py-1 text-muted">
+                <span>{r.name}</span>
+                <button onClick={() => setHave(r.key, false)} className="min-h-8 shrink-0 underline">{t.ing.homeUndo}</button>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
       <p className="text-[12px] text-muted">{t.ing.source}</p>
     </section>
   );
 }
 
-function Row({ r, on, onToggle }: { r: ShopRow; on: boolean; onToggle: () => void }) {
+function Row({ r, on, onToggle, onHome }: { r: ShopRow; on: boolean; onToggle: () => void; onHome: () => void }) {
   const main = r.packs.length ? fmtPacks(r.packs) : fmtQty(r.need, r.u);
   const sub = [r.packs.length ? t.ing.need(fmtQty(r.need, r.u)) : '', r.cooked ? t.ing.cooked(fmtG(r.cooked)) : ''].filter(Boolean).join(' · ');
   return (
-    <button role="checkbox" aria-checked={on} onClick={onToggle} className="flex items-center gap-3 border-b border-line py-2.5 text-left">
+    // The home button is a sibling, not a child: a button inside the checkbox is nested-interactive (WCAG 4.1.2).
+    <div className="flex items-center gap-2 border-b border-line">
+    <button role="checkbox" aria-checked={on} onClick={onToggle} className="flex min-w-0 flex-1 items-center gap-3 py-2.5 text-left">
       <Check on={on} />
       <span className={`flex flex-1 flex-col transition-colors ${on ? 'text-muted' : ''}`}>
         <span className="relative w-fit">
@@ -203,5 +223,7 @@ function Row({ r, on, onToggle }: { r: ShopRow; on: boolean; onToggle: () => voi
       </span>
       <span className={`whitespace-nowrap font-mono text-sm ${on ? 'text-muted' : ''}`}>{main}</span>
     </button>
+    <button onClick={onHome} aria-label={`${t.ing.home}: ${r.name}`} className="min-h-8 shrink-0 rounded-full border border-line px-2 text-[11px] text-muted">{t.ing.home}</button>
+    </div>
   );
 }

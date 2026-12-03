@@ -434,6 +434,9 @@ const pRows = [
   { key: 'olja', need: 100, cat: 'skafferi', role: 'carb', packs: [] },
 ] as unknown as ShopRow[];
 eq('pantry fallback and skips', pantryCost(pRows, FIX, [], storeA), { kr: 20, n: 1 });
+// "Har hemma" (2026-12-03): a row marked as at home is not lacking, so it leaves the sum and the count.
+eq('pantry without what is at home', [pantryCost(rows, FIX, fixLive, one.store, { [rows.find((r) => r.cat === 'skafferi' && r.role !== 'protein' && r.role !== 'carb' && r.key in INGR)!.key]: true }).n,
+  pantryCost(rows, FIX, fixLive, one.store, Object.fromEntries(rows.map((r) => [r.key, true]))), pantryCost(rows, FIX, fixLive, one.store, { nope: true })], [1, { kr: 0, n: 0 }, { kr: 25.8, n: 2 }]);
 const dNo = deals(FIX, [kk])[0];
 eq('deal without usual or ordinary price', [dNo.vsShelf, dNo.vsOrd], [undefined, undefined]);
 
@@ -682,7 +685,10 @@ eq('swapBoxes', [same, look(before[0]), look(after[0]), look(after[4]), after[0]
 // Rensa allt: batch and cooking progress go, goal, box count, veg mode and region stay.
 S.setCook({ done: { a: true }, bought: { b: true }, sub: { c: true }, ready: '18:00', at: 1, last: 2, clocks: { x: { end: 5 } } });
 const cookSaved = JSON.parse(mem.get(CKEY)!).ready;
+// "Har hemma" lives in its own key, so Rensa allt leaves it.
+S.setHome((h) => ({ have: { ...h.have, sojasas: true } }));
 A.clearAll();
+eq('home survives clearAll', [mem.get('bulk:home:v1'), S.homeStore.get().have], ['{"have":{"sojasas":true}}', { sojasas: true }]);
 eq('clearAll', [cookSaved, P().kits, P().proteins, P().kitProtein, P().kitCarb, P().kitVeg, P().overrides, P().boxes, P().goal.weight, P().vegMode, P().region, S.cookStore.get()],
   ['18:00', [], [], {}, {}, {}, {}, 6, 90, 'frysta', 'Malmö', { done: {}, bought: {}, sub: {}, ready: null, at: null, last: null, clocks: {} }]);
 // Every button gives a tick: 23 light ones (8 ms), the two big changes (swap, Rensa allt) a longer one; setGoal and a no-op swap none.
