@@ -1,5 +1,5 @@
 ---
-reviewedAt: 2026-12-02
+reviewedAt: 2026-12-03
 schemaVersion: 1
 status: active
 currentGoal: "Bulk är live på buildapp.se/bulk: matlådeplanering med smakkit, inköp, tillagning och veckans priser i Umeå."
@@ -7,6 +7,20 @@ nextAction: "BACKLOG P1, test på riktig telefon. Filips-kiten ska provlagas och
 blockers: []
 ---
 # Handoff
+
+## 2026-12-03, godkända förslag (gren `ja/2026-12-03`, worktree `C:/dev/_wt/bulk-1203c`), klar
+
+De fyra förslag Patrik sa ja till 2026-12-02 (elwyn-dash `docs/proposals.json`), en commit var med förslagets id, pushade till main och deployade (körning 47084832488, build och deploy gröna på första försöket).
+1. `4ed290b` (75704e9ff81d9d9a) Kyl eller frys: `storage` i calc.ts. Steget Märk och kyl säger antalen och etiketterna visar "Kyl ×N · ät senast …" och "Frys ×N · fryst …".
+2. `65346b5` (9337df95dc4fd5bb) Har hemma: knapp per inköpsrad, hopfälld grupp under listan, egen nyckel `bulk:home:v1`.
+3. `a3cda2f` (93637301880a444a) Lägg i kalendern på de långa raderna i live-läget: `ics` i clock.ts gör filen i webbläsaren.
+4. `f228fe5` (4a7ec27d085b8e7c) Skriv ut: `@media print` i globals.css, knapp på Ingredienser och Tillagning.
+
+Val jag gjorde (står i CONTEXT): kylen tar 3 dagars lådor och lax högst 2 dagars, platserna delas runt lådtyperna; kalenderfilen påminner vid start och slut; Tillagnings utskrift börjar med inköpslistan på egen sida.
+
+Live mot buildapp.se/bulk efter deploy, skript i `aifabriken-lanes/ja-bulk/`: `store-live.mjs` PASS (20 lådor kyckling och lax: 6 i kylen, 14 i frysen i steg och etiketter, 390 och 1440 px), `home.mjs` PASS (320, 390, 1440 px), `ics.mjs` PASS (390, 1440 px), `print.mjs` PASS (Ingredienser och Tillagning, ljust och mörkt). check och typecheck gröna lokalt, bygget grönt i Actions på `f228fe5`. axe (`axe.mjs`): 0 fel på Ingredienser; på Tillagning 1 fel som fanns före passet, se BACKLOG (varningstextens kontrast).
+
+**Inte verifierat:** hur `.ics`-filen öppnas på iPhone och Android, särskilt från installerad PWA, och om kalenderns påminnelse ringer med låst skärm (BACKLOG P1, telefontestet). Utskrift på riktig skrivare och från telefon (bara Chromiums utskriftsläge och PDF).
 
 ## 2026-12-02, funktionspass (gren `feat/2026-12-02`, worktree `C:/dev/_wt/bulk-1202a`), klar
 

@@ -2,7 +2,7 @@
 
 ## P1
 - Priser, nästa steg: ICA:s vanliga priser om det finns en öppen väg utan bot-spärr. Jordnötspulver saknar pris (finns inte hos Willys eller Coop, kanske hälsokost eller nätbutik). Lidl-varor med styckpris räknas om med styckvikten `Ingr.st` sedan 2026-11-24 (gurka 280 g, aubergine 300 g); en vara utan styckvikt räknas fortfarande inte.
-- Testa på riktig telefon (iPhone + Android): installera som PWA, aviseringar, larmljud och vibration när en timer är klar (även med skärmen låst), haptik (iOS switch-tricket), Wake Lock.
+- Testa på riktig telefon (iPhone + Android): installera som PWA, aviseringar, larmljud och vibration när en timer är klar (även med skärmen låst), haptik (iOS switch-tricket), Wake Lock. Sedan 2026-12-03 också: "Lägg i kalendern" på ett långt steg (öppnas `.ics`-filen i kalendern, även från installerad PWA, och ringer påminnelsen vid start och slut med låst skärm?) och Skriv ut från telefonen.
 
 ## P2
 - Firebase Auth + synk av plan mellan enheter (familjehubbens mönster).
@@ -98,3 +98,13 @@ Headless Chromium (playwright-core) mot lokalt bygge, skript i `aifabriken-lanes
 Inga förslag med `ja` och ingen öppen post som går att bygga utan Patrik, så ingen produktkod ändrad.
 
 - [x] (2026-12-02) `[P1]` Sajten uppdaterades inte: ingen deploy gick igenom efter 2026-11-25, så live visade priserna från 24 nov i en vecka och saknade preferenspassets fixar (mörk duk, reducerad rörelse, 200 % text). `deploy-pages` frågade efter artefakten 0,3 s efter uppladdningen i samma jobb och fick noll. `deploy.yml` har nu ett byggjobb och ett deployjobb (`15003e4`); körning 46846848619 grön på första försöket, live "Hämtat 30 nov." och mörk duk rgb(18, 18, 18).
+
+## Godkända förslag 2026-12-03
+
+Förslagen Patrik sa ja till 2026-12-02. Kontroll i check för logiken, Playwright live mot buildapp.se/bulk efter deploy (körning 47084832488), skript i `aifabriken-lanes/ja-bulk/`.
+
+- [x] (2026-12-03) `75704e9ff81d9d9a` Kyl eller frys: steget Märk och kyl räknar fördelningen ("6 lådor i kylen och 14 i frysen" för 20 lådor med 2 om dagen, laxen först) och etiketterna visar "Kyl ×N · ät senast …" och "Frys ×N · fryst …" per lådtyp (`4ed290b`). Inget sparas. Live: `store-live.mjs` PASS på 390 och 1440 px.
+- [x] (2026-12-03) `9337df95dc4fd5bb` Har hemma: knapp per rad i inköpslistan flyttar varan till en hopfälld grupp, ur Kopiera lista och ur raden "+X kr om du saknar N skafferivaror". Sparas i `bulk:home:v1` och överlever Rensa allt (`65346b5`). Live: `home.mjs` PASS på 320, 390 och 1440 px.
+- [x] (2026-12-03) `93637301880a444a` Kalenderfil: "Lägg i kalendern" på långkok och lång sous vide i live-läget skapar en `.ics` i webbläsaren med schemats start och slut och en påminnelse vid båda (`a3cda2f`). Live: `ics.mjs` PASS på 390 och 1440 px. Telefonen är oprovad, se P1.
+- [x] (2026-12-03) `4a7ec27d085b8e7c` Utskrift: knappen Skriv ut på Ingredienser (inköpslistan) och Tillagning (inköpslistan på egen första sida, sedan alla steg utfällda), svart på vitt utan header, timers och knappar (`f228fe5`). Live: `print.mjs` PASS i ljust och mörkt.
+- `[P2]` WCAG, fanns före passet: varningstext (`text-warn`, #c9690c) har 3,71:1 i ljust läge och 4,44:1 i mörkt, kravet är 4,5:1. Mätt live 2026-12-03 med axe på Tillagning när "Hinner inte: …" visas (Klart kl som inte hinns); samma färg bär schemats varningar, "N lådor saknar något" och metodens varning på proteinkortet. Tidigare axe-körningar hade ingen varning framme. Åtgärd: mörkare `--warn` i globals.css (ljust och mörkt var för sig).
