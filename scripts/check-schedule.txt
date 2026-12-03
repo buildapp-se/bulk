@@ -59,7 +59,7 @@ portion klar 50+15  | Kyl ner och portionera | - | Låt allt svalna först. Spen
    Filips kebabgryta=×2 [Nötfärs ca 130 g · Ris ca 170 g · Spenat (fryst) 50 g · Såsen delad på 2] {Egen burk: färsk spenat}
    Dill och citron=×2 [Lax ca 130 g · Potatisklyftor ca 180 g · Haricots verts (fryst) 110 g] {Egen burk: lättkesella 50 g, lätt crème fraiche 20 g, senap 5 g, citron, saft och zest 0,5 st, färsk dill 1 msk, riven pepparrot 1 tsk, rödlök}
    Teriyaki=×2 [Kyckling ca 130 g · Ris ca 170 g · Broccoli (fryst) 140 g · Smaksättningen delad på 2] {Egen burk: sesamfrön 3 g, salladslök 1 st}
-store klar 65+0  | Märk och kyl | - | Håller 3–4 dagar i kylen, lax 2 dagar. Ät de känsligaste först och frys resten.
+store klar 65+0  | Märk och kyl | - | 6 lådor i kylen och 4 i frysen. Kylens lådor räcker 3 dagar med 2 om dagen. Ät laxen först, inom 2 dagar.
 recept Chili con carne med röda linser ×2 hue 215
    Röda linser=100 g [ca 250 g tillagat]
    Pasta=140 g [ca 320 g tillagat]
@@ -173,7 +173,7 @@ portion klar 50+15  | Kyl ner och portionera | - | Låt allt svalna först. Wokg
    Keema matar=×2 [Kyckling ca 130 g · Couscous ca 150 g · Vitkål ca 90 g · Såsen delad på 2] {Egen burk: turkisk yoghurt 30 g, koriander}
    Chili con carne=×2 [Pulled fläskkarré ca 135 g · Sötpotatis ca 175 g · Broccoli ca 100 g · Såsen delad på 2] {Egen burk: gräddfil 30 g, koriander}
    Shawarma=×2 [Halloumi ca 110 g · Potatisklyftor ca 180 g · Wokgrönsaker (fryst) 90 g · Smaksättningen delad på 2] {Egen burk: grekisk yoghurt 40 g, tahini 8 g, gurka 15 g, persilja}
-store klar 65+0  | Märk och kyl | - | Håller 3–4 dagar i kylen, lax 2 dagar. Ät de känsligaste först och frys resten.
+store klar 65+0  | Märk och kyl | - | Alla 6 lådor i kylen. De räcker 3 dagar med 2 om dagen.
 recept Keema matar med kyckling ×2 hue 183
    Kyckling=350 g [ca 260 g tillagat]
    Olja=9 g

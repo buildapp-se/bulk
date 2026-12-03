@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { DEFAULT_METHOD, INGR, KITS, PROTEINS, CARBS, VEGS, byId, type Protein } from '../src/lib/data.ts';
 import { fmtAtStr, fmtClock, forgotten, leftMs, MIN, nudge, pause, readyAt, resume, ringing, running, start, zeroAt } from '../src/lib/clock.ts';
-import { baseBatches, boxShare, calcBox, DEFAULT_PLAN, fmtMin, fmtPacks, fmtQty, isLong, migratePlan, missing, partMacro, pickPacks, pruneOverrides, recipes, resolveBoxes, schedule, shopping, spare, split, targets, vegRoasted, type Box, type BoxCalc, type Plan, type Step } from '../src/lib/calc.ts';
+import { baseBatches, boxShare, calcBox, DEFAULT_PLAN, eatPerDay, fmtMin, fmtPacks, fmtQty, isLong, migratePlan, missing, partMacro, pickPacks, pruneOverrides, recipes, resolveBoxes, schedule, shopping, spare, split, storage, targets, vegRoasted, type Box, type BoxCalc, type Plan, type Step } from '../src/lib/calc.ts';
 import { cost, kitJobs, nearZero, noun, prepTree, protPrep, type PNode } from '../src/lib/prep.ts';
 import { atStore, basket, boxCost, CHAINS, deals, forRegion, krPerProtein, live, matches, pieceKrKg, needs, norm, pantryCost, PRICES, regular, unit, type Prices, type Region } from '../src/lib/price.ts';
 import type { ShopRow } from '../src/lib/calc.ts';
@@ -706,6 +706,24 @@ eq('store: no window, no storage', F3.planStore.get().boxes, 8);
 const { createElement } = await import('react');
 const { renderToString } = await import('react-dom/server');
 eq('hooks: server snapshot', renderToString(createElement(() => `${S.usePlan().boxes} ${S.useCook().ready}`)), '8 null');
+
+// Fridge or freezer (2026-12-03): the fridge takes 3 days of boxes, lax first and at most 2 days of it, the freezer the rest.
+// 20 boxes at 2 a day, lax and kyckling 10 each: 6 in the fridge (4 lax, 2 kyckling), 14 frozen.
+const kept = (p: Plan) => { const cs = resolveBoxes(p).map((b) => calcBox(b, p, null)); return { st: storage(cs, eatPerDay(p.goal)), text: schedule(cs, p).steps.find((s) => s.id === 'store')!.details }; };
+const laxOf = (st: ReturnType<typeof storage>, on: boolean) => st.filter((x) => (x.c.box.protein!.id === 'lax') === on).reduce((s, x) => s + x.fridge, 0);
+const p20: Plan = { ...DEFAULT_PLAN, boxes: 20, proteins: [{ id: 'kyckling', method: 'ugn' }, { id: 'lax', method: 'ugn' }] };
+const k20 = kept(p20);
+eq('storage 20 boxes', [k20.st.reduce((s, x) => s + x.n, 0), laxOf(k20.st, true), laxOf(k20.st, false), k20.st.every((x) => x.fridge <= x.n), k20.text],
+  [20, 4, 2, true, '6 lådor i kylen och 14 i frysen. Kylens lådor räcker 3 dagar med 2 om dagen. Ät laxen först, inom 2 dagar.']);
+// Round the kinds: default 8 boxes are teriyaki-kyckling 3, grekisk-kyckling 1, grekisk-nötfärs 2, texmex-nötfärs 2; six slots give 2, 1, 2, 1.
+const k8 = kept(DEFAULT_PLAN);
+eq('storage default', [k8.st.map((x) => [x.c.box.kit!.id, x.c.box.protein!.id[0], x.n, x.fridge].join(' ')), k8.text],
+  [['teriyaki k 3 2', 'grekisk k 1 1', 'grekisk n 2 2', 'texmex n 2 1'], '6 lådor i kylen och 2 i frysen. Kylens lådor räcker 3 dagar med 2 om dagen.']);
+// Everything fits: 4 boxes, 2 days. Advanced goal at 3 a day keeps 9, at 1 a day 3 (one day's box reads "dag").
+eq('storage small and per day', [kept({ ...DEFAULT_PLAN, boxes: 4 }).text, kept({ ...p20, goal: { ...p20.goal, mode: 'advanced', perDay: 3 } }).text,
+  kept({ ...DEFAULT_PLAN, boxes: 1, goal: { ...DEFAULT_PLAN.goal, mode: 'advanced', perDay: 1 } }).text, eatPerDay({ ...DEFAULT_PLAN.goal, perDay: 3 }), eatPerDay({ ...DEFAULT_PLAN.goal, mode: 'off', perDay: 1 })],
+  ['Alla 4 lådor i kylen. De räcker 2 dagar med 2 om dagen.', '9 lådor i kylen och 11 i frysen. Kylens lådor räcker 3 dagar med 3 om dagen. Ät laxen först, inom 2 dagar.',
+    'Lådan i kylen. Den räcker 1 dag med 1 om dagen.', 2, 2]);
 
 // Drift vs grammat (only where the sibling repo exists, i.e. locally).
 const gpath = new URL('../../recept/nutrients.json', import.meta.url);

@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { t } from '@/i18n/sv';
-import { fmtMin, isLong, recipes, type Step, type StepLine } from '@/lib/calc';
+import { eatPerDay, FRIDGE_DAYS, fmtMin, isLong, LAX_DAYS, recipes, storage, type Step, type StepLine } from '@/lib/calc';
 import { fmtAt, fmtAtStr, leftMs, MIN, ringing, running, STALE_MS, zeroAt, type Clock } from '@/lib/clock';
 import { useBatch } from '@/lib/useBatch';
 import { FRESH_COOK, setCook, useCook } from '@/lib/store';
@@ -385,23 +385,24 @@ function Recipes() {
 }
 
 function Labels() {
-  const { calcs } = useBatch();
+  const { calcs, plan } = useBatch();
   // useNow: 0 on the server, so the export's build date never meets the visitor's date in hydration (React #418).
   const ms = useNow(false);
-  const today = new Date(ms);
-  const last = new Date(today.getTime() + 3 * 86400000);
-  const fmt = (d: Date) => d.toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' });
-  const kinds = [...new Map(calcs.filter((c) => !c.missing.length).map((c) => [c.box.kit!.id + c.box.protein!.id, c])).values()];
+  const day = (n: number) => new Date(ms + n * 86400000).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' });
+  // One label per kit and protein, with how many of it go in the fridge and how many in the freezer.
+  const kinds = storage(calcs.filter((c) => !c.missing.length), eatPerDay(plan.goal));
   if (!kinds.length || !ms) return null;
   return (
     <div className="flex flex-col gap-2">
       <div className="label">{t.cook.labels}</div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {kinds.map((c) => (
+        {kinds.map(({ c, n, fridge }) => (
           <div key={c.box.i} className="flex flex-col gap-0.5 rounded-xl border border-dashed border-line bg-surface p-3 text-[12px]" style={{ '--hue': c.box.kit!.hue } as React.CSSProperties}>
             <span className="flex items-center gap-1.5 font-semibold"><span className="kit-bg h-2 w-2 rounded-sm" />{c.box.kit!.name}</span>
             <span className="text-muted">{c.box.protein!.name} · {Math.round(c.m[0])} kcal · {Math.round(c.m[1])} g P</span>
-            <span className="text-muted">Lagad {fmt(today)} · ät senast {fmt(c.box.protein!.id === 'lax' ? new Date(today.getTime() + 2 * 86400000) : last)}</span>
+            <span className="text-muted">{t.cook.cooked(day(0))}</span>
+            {fridge > 0 && <span className="text-muted">{t.cook.fridge(fridge, day(c.box.protein!.id === 'lax' ? LAX_DAYS : FRIDGE_DAYS))}</span>}
+            {n > fridge && <span className="text-muted">{t.cook.freezer(n - fridge, day(0))}</span>}
             <span className="text-muted">{c.box.kit!.heat}</span>
           </div>
         ))}

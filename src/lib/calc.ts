@@ -317,6 +317,40 @@ export function baseBatches(calcs: BoxCalc[]): BaseBatch[] {
   }).filter((x) => x.n > 0);
 }
 
+// ---------- Fridge or freezer ----------
+
+/** Boxes eaten a day. Only the advanced goal asks; the others assume 2, as targets() does. */
+export const eatPerDay = (g: Goal) => (g.mode === 'advanced' ? g.perDay : 2);
+/** Days a cooked box keeps in the fridge: the labels' "ät senast". Lax is not pasteurised, so 2. */
+export const FRIDGE_DAYS = 3, LAX_DAYS = 2;
+export interface Stored { c: BoxCalc; n: number; fridge: number }
+/**
+ * Which boxes stay in the fridge: what gets eaten within FRIDGE_DAYS at `perDay` a day, lax first and only what
+ * LAX_DAYS can take; the rest (n - fridge) is frozen. One entry per label kind (kit + protein). The fridge slots go
+ * round the kinds one at a time, so the fridge keeps the variety.
+ */
+export function storage(calcs: BoxCalc[], perDay: number): Stored[] {
+  const m = new Map<string, Stored>();
+  for (const c of calcs) {
+    const k = `${c.box.kit?.id}|${c.box.protein?.id}`;
+    const cur = m.get(k);
+    if (cur) cur.n++; else m.set(k, { c, n: 1, fridge: 0 });
+  }
+  const kinds = [...m.values()];
+  const deal = (xs: Stored[], slots: number) => {
+    let left = slots;
+    for (let took = true; took && left > 0;) {
+      took = false;
+      for (const x of xs) if (left > 0 && x.fridge < x.n) { x.fridge++; left--; took = true; }
+    }
+    return slots - left;
+  };
+  const isLax = (x: Stored) => x.c.box.protein?.id === 'lax';
+  const lax = deal(kinds.filter(isLax), LAX_DAYS * perDay);
+  deal(kinds.filter((x) => !isLax(x)), FRIDGE_DAYS * perDay - lax);
+  return kinds;
+}
+
 // ---------- Schedule ----------
 
 export type Track = 'prep' | 'ugn' | 'spis' | 'sousvide' | 'form' | 'klar';
@@ -469,7 +503,15 @@ export function schedule(calcs: BoxCalc[], p: Plan): Schedule {
   steps.push({ id: 'portion', track: 'klar', t: T, dur: 15, title: 'Kyl ner och portionera', rows: portionRows,
     details: `Låt allt svalna först.${frozen.length ? ` ${cap(and(frozen.map((v) => v.name)))} läggs frysta direkt i lådan.` : ''} Toppings i separata burkar.` });
   T += 15;
-  steps.push({ id: 'store', track: 'klar', t: T, dur: 0, title: 'Märk och kyl', details: 'Håller 3–4 dagar i kylen, lax 2 dagar. Ät de känsligaste först och frys resten.' });
+  // How many go where: the fridge takes what gets eaten in time, the freezer the rest.
+  const perDay = eatPerDay(p.goal);
+  const kept = storage(calcs, perDay);
+  const fridge = kept.reduce((s, x) => s + x.fridge, 0);
+  const lador = (n: number) => (n === 1 ? '1 låda' : `${n} lådor`);
+  steps.push({ id: 'store', track: 'klar', t: T, dur: 0, title: 'Märk och kyl',
+    details: (fridge < calcs.length ? `${lador(fridge)} i kylen och ${calcs.length - fridge} i frysen. Kylens lådor räcker` : fridge === 1 ? 'Lådan i kylen. Den räcker' : `Alla ${fridge} lådor i kylen. De räcker`)
+      + ` ${Math.ceil(fridge / perDay)} ${fridge > perDay ? 'dagar' : 'dag'} med ${perDay} om dagen.`
+      + (kept.some((x) => x.fridge && x.c.box.protein?.id === 'lax') ? ` Ät laxen först, inom ${LAX_DAYS} dagar.` : '') });
 
   return { steps: steps.sort((a, b) => a.t - b.t), trays, total: T - Math.min(...steps.map((s) => s.t)), warnings };
 }
