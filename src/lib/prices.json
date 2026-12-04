@@ -1,5 +1,5 @@
 {
- "at": "2026-11-30",
+ "at": "2026-12-04",
  "stores": [
   {
    "chain": "Willys",
@@ -206,12 +206,12 @@
     "code": "101344201_ST"
    },
    "linser": {
-    "krKg": 28.63,
-    "kr": 22.9,
+    "krKg": 31.13,
+    "kr": 24.9,
     "pack": "800g",
-    "name": "Röda Linser Fotboll",
+    "name": "Röda Linser Halvor",
     "brand": "Al Emir",
-    "code": "101636897_ST"
+    "code": "101900787_ST"
    },
    "ris": {
     "krKg": 17.38,
@@ -685,14 +685,6 @@
     "brand": "Eldorado",
     "code": "101263195_ST"
    },
-   "gochujang": {
-    "krKg": 127.47,
-    "kr": 21.67,
-    "pack": "170g",
-    "name": "Gochujang",
-    "brand": "Wang",
-    "code": "101262307_ST"
-   },
    "chipotle": {
     "krKg": 188.3,
     "kr": 18.83,
@@ -809,24 +801,24 @@
     "code": "7392055078800"
    },
    "blandfars": {
-    "krKg": 99,
-    "kr": 99,
+    "krKg": 101,
+    "kr": 101,
     "pack": "2000 gram ungefärlig vikt",
     "name": "Blandfärs",
     "brand": "Scan",
     "code": "2320698900009"
    },
    "flaskfars": {
-    "krKg": 67.9,
-    "kr": 33.95,
+    "krKg": 67,
+    "kr": 33.5,
     "pack": "500 g",
     "name": "Fläskfärs",
     "brand": "Coop",
     "code": "7300156577269"
    },
    "flaskkarre": {
-    "krKg": 93,
-    "kr": 93,
+    "krKg": 97,
+    "kr": 97,
     "pack": "1200 gram ungefärlig vikt",
     "name": "Fläskkarre",
     "brand": "Scan",
@@ -841,8 +833,8 @@
     "code": "7340191161726"
    },
    "kikartor": {
-    "krKg": 80.33,
-    "kr": 32.13,
+    "krKg": 70.88,
+    "kr": 28.35,
     "pack": "400g",
     "name": "Kikärtor",
     "brand": "GoGreen",
@@ -1201,8 +1193,8 @@
     "code": "7340191150843"
    },
    "gurka": {
-    "krKg": 53.21,
-    "kr": 14.9,
+    "krKg": 46.07,
+    "kr": 12.9,
     "pack": "280 g",
     "name": "Gurka",
     "brand": "",
@@ -1377,13 +1369,13 @@
    "chain": "Willys",
    "store": "Willys Ersboda",
    "name": "Blandfärs",
-   "brand": "GARANT",
-   "pack": "500g",
-   "krKg": 99.8,
-   "ordKrKg": 115.8,
-   "label": "49,90/st",
+   "brand": "Danmark",
+   "pack": "Ca 1kg",
+   "krKg": 69.9,
+   "ordKrKg": 92.9,
+   "label": "69,90/kg",
    "member": true,
-   "until": "2026-12-02"
+   "until": "2026-12-06"
   },
   {
    "ingr": "kesella",
@@ -1481,13 +1473,13 @@
    "chain": "Willys",
    "store": "Willys Umeå Syd",
    "name": "Blandfärs",
-   "brand": "GARANT",
-   "pack": "500g",
-   "krKg": 99.8,
-   "ordKrKg": 115.8,
-   "label": "49,90/st",
+   "brand": "Danmark",
+   "pack": "Ca 1kg",
+   "krKg": 69.9,
+   "ordKrKg": 92.9,
+   "label": "69,90/kg",
    "member": true,
-   "until": "2026-12-02"
+   "until": "2026-12-06"
   },
   {
    "ingr": "kesella",
@@ -1585,13 +1577,13 @@
    "chain": "Willys",
    "store": "Willys Klockarbäcken",
    "name": "Blandfärs",
-   "brand": "GARANT",
-   "pack": "500g",
-   "krKg": 99.8,
-   "ordKrKg": 115.8,
-   "label": "49,90/st",
+   "brand": "Danmark",
+   "pack": "Ca 1kg",
+   "krKg": 69.9,
+   "ordKrKg": 92.9,
+   "label": "69,90/kg",
    "member": true,
-   "until": "2026-12-02"
+   "until": "2026-12-06"
   },
   {
    "ingr": "kesella",
@@ -1728,13 +1720,13 @@
    "chain": "Willys",
    "store": "Willys Port 73",
    "name": "Blandfärs",
-   "brand": "GARANT",
-   "pack": "500g",
-   "krKg": 99.8,
-   "ordKrKg": 115.8,
-   "label": "49,90/st",
+   "brand": "Danmark",
+   "pack": "Ca 1kg",
+   "krKg": 69.9,
+   "ordKrKg": 92.9,
+   "label": "69,90/kg",
    "member": true,
-   "until": "2026-12-02"
+   "until": "2026-12-06"
   },
   {
    "ingr": "kesella",
@@ -1832,13 +1824,13 @@
    "chain": "Willys",
    "store": "Willys Gamlestaden",
    "name": "Blandfärs",
-   "brand": "GARANT",
-   "pack": "500g",
-   "krKg": 99.8,
-   "ordKrKg": 115.8,
-   "label": "49,90/st",
+   "brand": "Danmark",
+   "pack": "Ca 1kg",
+   "krKg": 69.9,
+   "ordKrKg": 92.9,
+   "label": "69,90/kg",
    "member": true,
-   "until": "2026-12-02"
+   "until": "2026-12-06"
   },
   {
    "ingr": "kesella",
@@ -1936,13 +1928,13 @@
    "chain": "Willys",
    "store": "Willys Mobilia",
    "name": "Blandfärs",
-   "brand": "GARANT",
-   "pack": "500g",
-   "krKg": 99.8,
-   "ordKrKg": 115.8,
-   "label": "49,90/st",
+   "brand": "Danmark",
+   "pack": "Ca 1kg",
+   "krKg": 69.9,
+   "ordKrKg": 92.9,
+   "label": "69,90/kg",
    "member": true,
-   "until": "2026-12-02"
+   "until": "2026-12-06"
   },
   {
    "ingr": "kesella",
@@ -2036,18 +2028,6 @@
    "until": "2026-12-25"
   },
   {
-   "ingr": "senap",
-   "chain": "Coop",
-   "store": "Stora Coop Avion",
-   "name": "Senap",
-   "brand": "Johnny's",
-   "pack": "190-200 g.",
-   "krKg": 62.5,
-   "label": "2 för 25 kr",
-   "member": false,
-   "until": "2026-12-06"
-  },
-  {
    "ingr": "kycklingfile",
    "chain": "Coop",
    "store": "Stora Coop Avion",
@@ -2069,6 +2049,30 @@
    "krKg": 119,
    "label": "119 kr",
    "member": true,
+   "until": "2026-12-06"
+  },
+  {
+   "ingr": "senap",
+   "chain": "Coop",
+   "store": "Stora Coop Avion",
+   "name": "Senap",
+   "brand": "Johnny's",
+   "pack": "190-200 g.",
+   "krKg": 62.5,
+   "label": "2 för 25 kr",
+   "member": false,
+   "until": "2026-12-06"
+  },
+  {
+   "ingr": "ris",
+   "chain": "Coop",
+   "store": "Stora Coop Avion",
+   "name": "Jasminris",
+   "brand": "Coop",
+   "pack": "2000 g.",
+   "krKg": 22.45,
+   "label": "44.9 kr",
+   "member": false,
    "until": "2026-12-06"
   },
   {
@@ -2096,15 +2100,15 @@
    "until": "2026-12-06"
   },
   {
-   "ingr": "ris",
+   "ingr": "kycklingfile",
    "chain": "Coop",
-   "store": "Stora Coop Avion",
-   "name": "Jasminris",
-   "brand": "Coop",
-   "pack": "2000 g.",
-   "krKg": 22.45,
-   "label": "44.9 kr",
-   "member": false,
+   "store": "Stora Coop Ersboda",
+   "name": "Färsk Kycklingfilé",
+   "brand": "Kronfågel",
+   "pack": "900 g.",
+   "krKg": 110,
+   "label": "99 kr",
+   "member": true,
    "until": "2026-12-06"
   },
   {
@@ -2117,18 +2121,6 @@
    "krKg": 62.5,
    "label": "2 för 25 kr",
    "member": false,
-   "until": "2026-12-06"
-  },
-  {
-   "ingr": "kycklingfile",
-   "chain": "Coop",
-   "store": "Stora Coop Ersboda",
-   "name": "Färsk Kycklingfilé",
-   "brand": "Kronfågel",
-   "pack": "900 g.",
-   "krKg": 110,
-   "label": "99 kr",
-   "member": true,
    "until": "2026-12-06"
   },
   {
@@ -2156,18 +2148,6 @@
    "until": "2026-12-06"
   },
   {
-   "ingr": "broccoli",
-   "chain": "Coop",
-   "store": "Stora Coop Ersboda",
-   "name": "Broccoli",
-   "brand": "Coop",
-   "pack": "Ca 250 g.",
-   "krKg": 40,
-   "label": "2 för 20 kr",
-   "member": false,
-   "until": "2026-12-06"
-  },
-  {
    "ingr": "ris",
    "chain": "Coop",
    "store": "Stora Coop Ersboda",
@@ -2176,6 +2156,18 @@
    "pack": "2000 g.",
    "krKg": 22.45,
    "label": "44.9 kr",
+   "member": false,
+   "until": "2026-12-06"
+  },
+  {
+   "ingr": "broccoli",
+   "chain": "Coop",
+   "store": "Stora Coop Ersboda",
+   "name": "Broccoli",
+   "brand": "Coop",
+   "pack": "Ca 250 g.",
+   "krKg": 40,
+   "label": "2 för 20 kr",
    "member": false,
    "until": "2026-12-06"
   },
@@ -2261,18 +2253,6 @@
    "krKg": 110,
    "label": "99 kr",
    "member": true,
-   "until": "2026-12-06"
-  },
-  {
-   "ingr": "sotpotatis",
-   "chain": "Coop",
-   "store": "Coop City Umeå",
-   "name": "Sötpotatis",
-   "brand": "Egypten",
-   "pack": "",
-   "krKg": 15,
-   "label": "15 kr",
-   "member": false,
    "until": "2026-12-06"
   },
   {
@@ -2288,14 +2268,14 @@
    "until": "2026-12-06"
   },
   {
-   "ingr": "senap",
+   "ingr": "sotpotatis",
    "chain": "Coop",
-   "store": "Stora Coop Bromma",
-   "name": "Senap",
-   "brand": "Johnny's",
-   "pack": "190-200 g.",
-   "krKg": 62.5,
-   "label": "2 för 25 kr",
+   "store": "Coop City Umeå",
+   "name": "Sötpotatis",
+   "brand": "Egypten",
+   "pack": "",
+   "krKg": 15,
+   "label": "15 kr",
    "member": false,
    "until": "2026-12-06"
   },
@@ -2324,6 +2304,18 @@
    "until": "2026-12-06"
   },
   {
+   "ingr": "senap",
+   "chain": "Coop",
+   "store": "Stora Coop Bromma",
+   "name": "Senap",
+   "brand": "Johnny's",
+   "pack": "190-200 g.",
+   "krKg": 62.5,
+   "label": "2 för 25 kr",
+   "member": false,
+   "until": "2026-12-06"
+  },
+  {
    "ingr": "broccoli",
    "chain": "Coop",
    "store": "Stora Coop Bromma",
@@ -2332,18 +2324,6 @@
    "pack": "Ca 250 g.",
    "krKg": 40,
    "label": "2 för 20 kr",
-   "member": false,
-   "until": "2026-12-06"
-  },
-  {
-   "ingr": "olivolja",
-   "chain": "Coop",
-   "store": "Stora Coop Bromma",
-   "name": "Olivolja",
-   "brand": "Coop",
-   "pack": "750 ml.",
-   "krKg": 78.67,
-   "label": "59 kr",
    "member": false,
    "until": "2026-12-06"
   },
@@ -2360,14 +2340,14 @@
    "until": "2026-12-06"
   },
   {
-   "ingr": "senap",
+   "ingr": "olivolja",
    "chain": "Coop",
-   "store": "Stora Coop Backaplan",
-   "name": "Senap",
-   "brand": "Johnny's",
-   "pack": "190-200 g.",
-   "krKg": 62.5,
-   "label": "2 för 25 kr",
+   "store": "Stora Coop Bromma",
+   "name": "Olivolja",
+   "brand": "Coop",
+   "pack": "750 ml.",
+   "krKg": 78.67,
+   "label": "59 kr",
    "member": false,
    "until": "2026-12-06"
   },
@@ -2384,6 +2364,18 @@
    "until": "2026-12-06"
   },
   {
+   "ingr": "senap",
+   "chain": "Coop",
+   "store": "Stora Coop Backaplan",
+   "name": "Senap",
+   "brand": "Johnny's",
+   "pack": "190-200 g.",
+   "krKg": 62.5,
+   "label": "2 för 25 kr",
+   "member": false,
+   "until": "2026-12-06"
+  },
+  {
    "ingr": "notfars",
    "chain": "Coop",
    "store": "Stora Coop Backaplan",
@@ -2393,18 +2385,6 @@
    "krKg": 119,
    "label": "119 kr",
    "member": true,
-   "until": "2026-12-06"
-  },
-  {
-   "ingr": "olivolja",
-   "chain": "Coop",
-   "store": "Stora Coop Backaplan",
-   "name": "Olivolja",
-   "brand": "Coop",
-   "pack": "750 ml.",
-   "krKg": 78.67,
-   "label": "59 kr",
-   "member": false,
    "until": "2026-12-06"
   },
   {
@@ -2432,15 +2412,15 @@
    "until": "2026-12-06"
   },
   {
-   "ingr": "notfars",
+   "ingr": "olivolja",
    "chain": "Coop",
-   "store": "Stora Coop Stadion",
-   "name": "Nötfärs",
+   "store": "Stora Coop Backaplan",
+   "name": "Olivolja",
    "brand": "Coop",
-   "pack": "Ca 1800 g.",
-   "krKg": 119,
-   "label": "119 kr",
-   "member": true,
+   "pack": "750 ml.",
+   "krKg": 78.67,
+   "label": "59 kr",
+   "member": false,
    "until": "2026-12-06"
   },
   {
@@ -2452,6 +2432,18 @@
    "pack": "900 g.",
    "krKg": 110,
    "label": "99 kr",
+   "member": true,
+   "until": "2026-12-06"
+  },
+  {
+   "ingr": "notfars",
+   "chain": "Coop",
+   "store": "Stora Coop Stadion",
+   "name": "Nötfärs",
+   "brand": "Coop",
+   "pack": "Ca 1800 g.",
+   "krKg": 119,
+   "label": "119 kr",
    "member": true,
    "until": "2026-12-06"
   },
@@ -2468,18 +2460,6 @@
    "until": "2026-12-06"
   },
   {
-   "ingr": "olivolja",
-   "chain": "Coop",
-   "store": "Stora Coop Stadion",
-   "name": "Olivolja",
-   "brand": "Coop",
-   "pack": "750 ml.",
-   "krKg": 78.67,
-   "label": "59 kr",
-   "member": false,
-   "until": "2026-12-06"
-  },
-  {
    "ingr": "broccoli",
    "chain": "Coop",
    "store": "Stora Coop Stadion",
@@ -2500,6 +2480,30 @@
    "pack": "2000 g.",
    "krKg": 22.45,
    "label": "44.9 kr",
+   "member": false,
+   "until": "2026-12-06"
+  },
+  {
+   "ingr": "olivolja",
+   "chain": "Coop",
+   "store": "Stora Coop Stadion",
+   "name": "Olivolja",
+   "brand": "Coop",
+   "pack": "750 ml.",
+   "krKg": 78.67,
+   "label": "59 kr",
+   "member": false,
+   "until": "2026-12-06"
+  },
+  {
+   "ingr": "champinjoner",
+   "chain": "Lidl",
+   "store": "Lidl",
+   "name": "Champinjoner",
+   "brand": "",
+   "pack": "",
+   "krKg": 37.25,
+   "label": "14,9 kr",
    "member": false,
    "until": "2026-12-06"
   },
@@ -2525,6 +2529,18 @@
    "pack": "",
    "krKg": 84.9,
    "label": "84,9 kr/kg",
+   "member": true,
+   "until": "2026-12-06"
+  },
+  {
+   "ingr": "lax",
+   "chain": "Lidl",
+   "store": "Lidl",
+   "name": "Laxfilé 4x100 g",
+   "brand": "",
+   "pack": "4x100 g",
+   "krKg": 123.75,
+   "label": "99 kr",
    "member": true,
    "until": "2026-12-06"
   }
