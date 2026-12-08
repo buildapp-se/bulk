@@ -8,6 +8,15 @@ blockers: []
 ---
 # Handoff
 
+## 2026-12-08, nattpass 6 (gren `natt6/2026-12-08`, worktree `C:/dev/_wt/bulk-1208r`), klar
+
+Ingen öppen BACKLOG-post går utan Patrik (telefon, recept, beslut, Cloudflare), så textjakt i appen: 3 000 slumpade planer genom calc och alla fyra sidor i 390 och 1440 px. Skript i `aifabriken-lanes/natt6-bulk/` (`fuzz.mjs`, `hunt.mjs`, `shop.mjs`, `ml.mjs`, `spoon.mjs`). Detaljer i BACKLOG "Textjakt 2026-12-08".
+1. `1287c34` Basens steg: "för 1 lådor" blev "för 1 låda".
+2. `8bab55e` Flytande förpackningar i dl i inköpslistan och Kopiera lista ("1 × 4 dl", var "1 × 400 g").
+3. `3d5331f` Skedmått slås ihop per krydda (Timjan 1 tsk + 2 krm = en rad, 1,5 tsk). En bock eller Har hemma på en sådan rad nollställs en gång.
+
+check (fäller varje fix på den gamla koden), typecheck och build (`TZ=UTC`) gröna. Playwright mot lokalt bygge: `ml.mjs` och `spoon.mjs` PASS, `hunt.mjs` CLEAN; live före deploy FAIL på alla tre.
+
 ## 2026-12-08, nattpass (gren `natt2/2026-12-08`, worktree `C:/dev/_wt/bulk-1208m`), klar
 
 Enda öppna BACKLOG-posten som går utan Patrik: varningstextens kontrast.
