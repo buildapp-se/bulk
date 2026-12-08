@@ -13,7 +13,7 @@
   --p: oklch(0.62 0.1 155);
   --c: oklch(0.7 0.11 80);
   --f: oklch(0.64 0.12 30);
-  --warn: oklch(0.62 0.15 55);
+  --warn: oklch(0.52 0.15 55); /* 4.69:1 on --sunken, --on-ink text on it (Rensa allt armed) 5.78:1 */
   --deal: oklch(0.5 0.13 150); /* a price that is actually low this week */
   --deal-bg: oklch(0.93 0.06 150);
   --kit-l: 0.72;
@@ -31,6 +31,7 @@
     --line-soft: #2a2622;
     --on-ink: #161412;
     --kit-l: 0.68;
+    --warn: oklch(0.68 0.15 55); /* 4.98:1 on --sunken, dark text on it via --on-ink */
     --deal: oklch(0.8 0.14 150);
     --deal-bg: oklch(0.32 0.06 150);
     color-scheme: dark;
