@@ -1,5 +1,5 @@
 ---
-reviewedAt: 2026-12-03
+reviewedAt: 2026-12-08
 schemaVersion: 1
 status: active
 currentGoal: "Bulk är live på buildapp.se/bulk: matlådeplanering med smakkit, inköp, tillagning och veckans priser i Umeå."
@@ -7,6 +7,13 @@ nextAction: "BACKLOG P1, test på riktig telefon. Filips-kiten ska provlagas och
 blockers: []
 ---
 # Handoff
+
+## 2026-12-08, nattpass (gren `natt2/2026-12-08`, worktree `C:/dev/_wt/bulk-1208m`), pågår
+
+Enda öppna BACKLOG-posten som går utan Patrik: varningstextens kontrast.
+1. `35a83de` `--warn` mörkare i ljust läge och ljusare i mörkt (stod lika i båda), Rensa? har `text-on-ink`. Skript `aifabriken-lanes/natt2-bulk/warn.mjs`: live FAIL 12 (3,46 till 4,44:1), lokalt bygge PASS 0 på Välj, Rensa? och Tillagning, 390 och 1440 px, ljust och mörkt. check, typecheck och build (`TZ=UTC`) gröna.
+
+Utforskande jakt (`natt2-bulk/hunt.mjs`, åtta seedade planer: mål av, avancerat i ytterlägen, 1 och 40 lådor med alla kit och proteiner, frysta, Stockholm, sous vide, gryta och panna samtidigt) på alla fyra sidor i 390 och 1440 px: inga sidfel, ingen NaN eller decimalpunkt, ingen sidledsscroll. Inget nytt fynd.
 
 ## 2026-12-03, godkända förslag (gren `ja/2026-12-03`, worktree `C:/dev/_wt/bulk-1203c`), klar
 
