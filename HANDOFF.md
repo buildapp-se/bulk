@@ -17,6 +17,8 @@ Ingen öppen BACKLOG-post går utan Patrik (telefon, recept, beslut, Cloudflare)
 
 check (fäller varje fix på den gamla koden), typecheck och build (`TZ=UTC`) gröna. Playwright mot lokalt bygge: `ml.mjs` och `spoon.mjs` PASS, `hunt.mjs` CLEAN; live före deploy FAIL på alla tre.
 
+Live efter deploy (körning 48185596542, build och deploy gröna på första försöket): `ml.mjs` PASS, `spoon.mjs` PASS och `hunt.mjs` CLEAN mot buildapp.se/bulk.
+
 ## 2026-12-08, nattpass (gren `natt2/2026-12-08`, worktree `C:/dev/_wt/bulk-1208m`), klar
 
 Enda öppna BACKLOG-posten som går utan Patrik: varningstextens kontrast.
