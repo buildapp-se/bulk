@@ -8,10 +8,12 @@ blockers: []
 ---
 # Handoff
 
-## 2026-12-08, nattpass (gren `natt2/2026-12-08`, worktree `C:/dev/_wt/bulk-1208m`), pågår
+## 2026-12-08, nattpass (gren `natt2/2026-12-08`, worktree `C:/dev/_wt/bulk-1208m`), klar
 
 Enda öppna BACKLOG-posten som går utan Patrik: varningstextens kontrast.
 1. `35a83de` `--warn` mörkare i ljust läge och ljusare i mörkt (stod lika i båda), Rensa? har `text-on-ink`. Skript `aifabriken-lanes/natt2-bulk/warn.mjs`: live FAIL 12 (3,46 till 4,44:1), lokalt bygge PASS 0 på Välj, Rensa? och Tillagning, 390 och 1440 px, ljust och mörkt. check, typecheck och build (`TZ=UTC`) gröna.
+
+Live efter deploy (körning 48172269560, build och deploy gröna på första försöket): `warn.mjs` PASS mot buildapp.se/bulk.
 
 Utforskande jakt (`natt2-bulk/hunt.mjs`, åtta seedade planer: mål av, avancerat i ytterlägen, 1 och 40 lådor med alla kit och proteiner, frysta, Stockholm, sous vide, gryta och panna samtidigt) på alla fyra sidor i 390 och 1440 px: inga sidfel, ingen NaN eller decimalpunkt, ingen sidledsscroll. Inget nytt fynd.
 
