@@ -543,5 +543,6 @@ export function fmtQty(q: number, u: Unit): string {
   if (u === 'st') return nf(Math.ceil(q * 2) / 2, 1) + ' st';
   return nf(Math.round(q * 2) / 2, 1) + ' ' + u;
 }
-export const fmtPacks = (packs: Pack[]) => packs.map((x) => `${x.n} × ${fmtG(x.size)}`).join(' + ');
+/** Packs in the row's own unit: liquids are sold by volume ("1 × 4 dl", was "1 × 400 g"). */
+export const fmtPacks = (packs: Pack[], u: Unit = 'g') => packs.map((x) => `${x.n} × ${fmtQty(x.size, u === 'ml' ? 'ml' : 'g')}`).join(' + ');
 export const fmtMin = (m: number) => (m >= 120 ? `${nf(m / 60, 1)} h` : `${m} min`);

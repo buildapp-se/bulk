@@ -508,6 +508,7 @@ eq('fmtQty', [fmtQty(1000, 'g'), fmtQty(21, 'g'), fmtQty(0.2, 'g'), fmtQty(100, 
   fmtQty(1.2, 'st'), fmtQty(2, ''), fmtQty(1.2, 'msk')], ['1 kg', '20 g', '1 g', '1 dl', '100 ml', '1 tsk', '4 krm', '1 msk', '1,5 st', 'efter smak', '1 msk']);
 eq('fmtMin', [fmtMin(119), fmtMin(120), fmtMin(150)], ['119 min', '2 h', '2,5 h']);
 eq('fmtPacks', fmtPacks([{ size: 500, n: 2 }, { size: 1000, n: 1 }]), '2 × 500 g + 1 × 1 kg');
+eq('fmtPacks ml', fmtPacks([{ size: 400, n: 1 }, { size: 250, n: 2 }], 'ml'), '1 × 4 dl + 2 × 2,5 dl');
 const stp = (track: Step['track'], dur: number) => ({ id: '', track, t: 0, dur, title: '', details: '' });
 eq('isLong', [isLong(stp('sousvide', 120)), isLong(stp('form', 119)), isLong(stp('ugn', 300))], [true, false, false]);
 // Shopping: oil is not a shopping row, unweighed items are keyed by name and unit, cooked weight is summed.
