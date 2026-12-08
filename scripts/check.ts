@@ -185,6 +185,9 @@ near('tomatbas protein in box', chili.m[1] - noBase.m[1], 0.8 + 0.352 + 0.36, 0.
 const mixedSch = schedule(mixedCalcs, mixed).steps;
 eq('split rows per kit', mixedSch.find((s) => s.id === 'split-tomat')?.rows?.map((r) => [r.name, r.right]), [['Chili con carne', '×3'], ['Keema matar', '×3']]);
 eq('base rows scaled', mixedSch.find((s) => s.id === 'base-tomat')?.rows?.map((r) => r.right), ['600 g', '50 g', '180 g', '3 st']);
+// One box on a shared base: the step said "för 1 lådor".
+const oneBox = { ...mixed, boxes: 1 };
+eq('base step singular', schedule(resolveBoxes(oneBox).map((b) => calcBox(b, oneBox, null)), oneBox).steps.find((s) => s.id.startsWith('base-'))?.title.endsWith('för 1 låda'), true);
 eq('split step names kits', schedule(mixedCalcs, mixed).steps.find((s) => s.id === 'split-tomat')?.title, 'Dela tomatbasen i 2');
 
 // Clocks: 20 min started at 0, paused at 5 min, resumed at 8 min, +1 min at 10 min -> ends at 20 + 3 + 1 = 24 min.

@@ -390,6 +390,7 @@ function knifeRows(batches: BaseBatch[], kits: { kit: Kit; n: number }[]): StepL
   });
 }
 
+const lador = (n: number) => (n === 1 ? '1 låda' : `${n} lådor`);
 export function schedule(calcs: BoxCalc[], p: Plan): Schedule {
   const raw = (pred: (c: BoxCalc, x: Part) => boolean) => calcs.reduce((s, c) => s + c.parts.filter((x) => pred(c, x)).reduce((a, x) => a + x.q, 0), 0);
   const used = <T extends { id: string }>(get: (b: Box) => T | undefined) => [...new Map(calcs.map((c) => get(c.box)).filter((x): x is T => !!x).map((x) => [x.id, x])).values()];
@@ -469,7 +470,7 @@ export function schedule(calcs: BoxCalc[], p: Plan): Schedule {
   }
   // Each shared base is cooked once for all its boxes while the oven runs.
   for (const { base, n } of batches) {
-    steps.push({ id: `base-${base.id}`, track: 'spis', t: Math.max(0, E - base.min), dur: base.min, title: `${base.title} för ${n} lådor`,
+    steps.push({ id: `base-${base.id}`, track: 'spis', t: Math.max(0, E - base.min), dur: base.min, title: `${base.title} för ${lador(n)}`,
       what: base.min >= 5 ? `${base.name} puttrar` : undefined, details: base.how,
       rows: base.items.map((x) => ({ name: x.name, right: fmtQty(x.q * n, x.u) })) });
   }
@@ -507,7 +508,6 @@ export function schedule(calcs: BoxCalc[], p: Plan): Schedule {
   const perDay = eatPerDay(p.goal);
   const kept = storage(calcs, perDay);
   const fridge = kept.reduce((s, x) => s + x.fridge, 0);
-  const lador = (n: number) => (n === 1 ? '1 låda' : `${n} lådor`);
   steps.push({ id: 'store', track: 'klar', t: T, dur: 0, title: 'Märk och kyl',
     details: (fridge < calcs.length ? `${lador(fridge)} i kylen och ${calcs.length - fridge} i frysen. Kylens lådor räcker` : fridge === 1 ? 'Lådan i kylen. Den räcker' : `Alla ${fridge} lådor i kylen. De räcker`)
       + ` ${Math.ceil(fridge / perDay)} ${fridge > perDay ? 'dagar' : 'dag'} med ${perDay} om dagen.`
