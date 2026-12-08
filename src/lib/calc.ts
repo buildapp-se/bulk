@@ -268,10 +268,13 @@ export function pickPacks(need: number, sizes: readonly number[]): Pack[] {
 }
 
 export interface ShopRow { key: string; name: string; need: number; u: Unit; cat: string; packs: Pack[]; cooked?: number; role: Role }
+const SPOON = { krm: 1, tsk: 5, msk: 15 };
 export function shopping(calcs: BoxCalc[]): ShopRow[] {
   const rows = new Map<string, ShopRow>();
-  for (const c of calcs) for (const x of c.parts) {
-    if (x.role === 'olja') continue;
+  for (const c of calcs) for (const p of c.parts) {
+    if (p.role === 'olja') continue;
+    // Spoons in one unit, so "Timjan 1 tsk" and "Timjan 2 krm" from two kits are one row.
+    const x = p.u in SPOON ? { ...p, q: p.q * SPOON[p.u as keyof typeof SPOON], u: 'krm' as const } : p;
     const key = x.ingr && (x.u === 'g' || x.u === 'ml') ? x.ingr : `${x.name}|${x.u}`;
     const r = rows.get(key) ?? { key, name: x.ingr ? INGR[x.ingr].name : x.name, need: 0, u: x.u, cat: x.ingr ? INGR[x.ingr].cat : 'skafferi', packs: [], role: x.role, cooked: x.cooked === undefined ? undefined : 0 };
     r.need += x.q;
