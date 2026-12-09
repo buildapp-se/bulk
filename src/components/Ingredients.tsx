@@ -157,12 +157,14 @@ export function ShoppingList({ shop }: { shop: ShopRow[] }) {
   const buy = shop.filter((r) => !have[r.key]);
   const measured = buy.filter((r) => r.u === 'g' || r.u === 'ml');
   const spices = buy.filter((r) => !(r.u === 'g' || r.u === 'ml'));
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<'ok' | 'fail' | null>(null);
   const toggle = (k: string) => { haptic(); setCook((s) => ({ ...s, bought: { ...s.bought, [k]: !s.bought[k] } })); };
   const line = (r: ShopRow) => `${r.name}: ${r.packs.length ? fmtPacks(r.packs, r.u) : fmtNeed(r)}`;
   const copy = async () => {
     const txt = [...CATS.flatMap((cat) => measured.filter((r) => r.cat === cat).map(line)), ...spices.map(line)].join('\n');
-    try { await navigator.clipboard.writeText(txt); setCopied(true); haptic(); setTimeout(() => setCopied(false), 1600); } catch { /* clipboard blocked */ }
+    // A blocked clipboard (permission, insecure context, old WebView) used to fail silently: the button never changed.
+    try { await navigator.clipboard.writeText(txt); setCopied('ok'); haptic(); } catch { setCopied('fail'); }
+    setTimeout(() => setCopied(null), 2400);
   };
   const groups = CATS.map((cat) => ({ cat, rows: measured.filter((r) => r.cat === cat) })).filter((g) => g.rows.length);
   return (
@@ -170,12 +172,13 @@ export function ShoppingList({ shop }: { shop: ShopRow[] }) {
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold tracking-tight">Inköpslista</h2>
         <button onClick={() => window.print()} className="hit ml-auto mr-2 rounded-full border border-line px-3 py-1.5 text-[13px]">{t.print}</button>
-        <motion.button whileTap={{ scale: 0.95 }} onClick={copy} className="hit rounded-full border border-line px-3 py-1.5 text-[13px]">
+        <motion.button whileTap={{ scale: 0.95 }} onClick={copy} disabled={!buy.length} className="hit rounded-full disabled:opacity-50 border border-line px-3 py-1.5 text-[13px]">
           <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={String(copied)} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="block">{copied ? t.ing.copied : t.ing.copy}</motion.span>
+            <motion.span key={String(copied)} aria-live="polite" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="block">{copied === 'ok' ? t.ing.copied : copied === 'fail' ? t.ing.copyFail : t.ing.copy}</motion.span>
           </AnimatePresence>
         </motion.button>
       </div>
+      {!buy.length && home.length > 0 && <p className="text-muted">{t.ing.allHome}</p>}
       <div className="grid gap-x-10 gap-y-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))]">
         {groups.map((g) => (
           <div key={g.cat} className="flex flex-col">
