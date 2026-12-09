@@ -8,6 +8,13 @@ blockers: []
 ---
 # Handoff
 
+## 2026-12-09, nattpass 10 (gren `natt10/2026-12-09`, worktree `C:/dev/_wt/bulk-1209d`), klar
+
+Ingen öppen BACKLOG-post går utan Patrik, så jakt i flöden tidigare pass inte täckt: svagt nät med installerad service worker, bara tangentbord i tre motorer, Firefox på telefonbredd. Skript i `aifabriken-lanes/natt10-bulk/` (`slow.mjs`, `kbd.mjs`, `hunt.mjs`).
+1. `f633258` En sida väntade på ett nät som hänger i stället för att visa cachen (15 s per sida i `slow.mjs`, Chromium och Firefox). `sw.js` ger nu den cachade sidan efter 3 s; hämtningen fortsätter och uppdaterar cachen. Efter: ca 3,0 s per sida, offline och länken till Tillagning offline som förut.
+
+check, typecheck och build (`TZ=UTC`) gröna. Inga fynd: `kbd.mjs` (fokusring och headern som skymmer) i Chromium, Firefox och WebKit 390 px, `hunt.mjs` i Firefox 360, 390 och 1440 px.
+
 ## 2026-12-09, nattpass 8 (gren `natt8/2026-12-09`, worktree `C:/dev/_wt/bulk-1209b`), klar
 
 Sista öppna P3 som inte väntar på Patrik: inköpslistans dubbletter. Natt6 bedömde dem som namnval i data.ts; de gick att lösa i calc utan att röra några namn. Skript i `aifabriken-lanes/natt8-bulk/` (`names.mjs`, `names2.mjs`, `taste.mjs`, `hunt.mjs`).
