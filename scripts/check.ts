@@ -71,6 +71,10 @@ const stale = { ...DEFAULT_PLAN, kits: ['teriyaki', 'borta'], proteins: [{ id: '
 const fixed = migratePlan(stale);
 eq('migrate drops unknown ids', [fixed.kits, fixed.proteins, fixed.kitProtein, fixed.kitCarb, fixed.region, fixed.overrides, resolveBoxes(fixed).length],
   [['teriyaki'], [{ id: 'kyckling', method: 'ugn' }], { grekisk: 'lax' }, {}, 'Umeå', { 'teriyaki:0': { veg: null, kit: 'grekisk' } }, 8]);
+// A saved goal with an unknown kind or missing fields crashed every page (KIND[kind] undefined, NaN kcal).
+const bent = migratePlan({ ...DEFAULT_PLAN, goal: { mode: 'advanced', kind: 'bulka' } as unknown as Plan['goal'] });
+eq('migrate repairs the goal', [bent.goal, Number.isFinite(targets(bent.goal)!.kcal)], [{ ...DEFAULT_PLAN.goal, mode: 'advanced' }, true]);
+eq('migrate keeps a good goal', migratePlan({ ...DEFAULT_PLAN, goal: { ...DEFAULT_PLAN.goal, kind: 'deff', weight: 90 } }).goal, { ...DEFAULT_PLAN.goal, kind: 'deff', weight: 90 });
 
 // One box: kyckling 175 g (ugn) + ris 60 g + broccoli 140 g rostad + teriyaki kit.
 // Teriyaki sits on the asia base: teriyakisås 25 g + base soja 8 g.

@@ -141,8 +141,25 @@ function dropUnknown(p: Plan): Plan {
     kitCarb: pins(p.kitCarb, 'carb'),
     kitVeg: pins(p.kitVeg, 'veg'),
     region: REGIONS.includes(p.region) ? p.region : DEFAULT_PLAN.region,
+    goal: fixGoal(p.goal),
     overrides: Object.fromEntries(Object.entries(p.overrides).map(([id, o]) =>
       [id, Object.fromEntries(Object.entries(o).filter(([s, v]) => v == null || has(s as Slot, v)))])),
+  };
+}
+
+/** The store merges a saved plan shallowly, so a goal with an unknown kind or a missing field reached targets() and
+ *  every page crashed (KIND[kind] undefined) or showed NaN kcal. Each bad field takes its default. */
+function fixGoal(g: Partial<Goal> | undefined): Goal {
+  const d = DEFAULT_PLAN.goal;
+  const n = (k: 'weight' | 'height' | 'age' | 'activity' | 'perDay') => (Number.isFinite(g?.[k]) ? g![k]! : d[k]);
+  const opt = (v: unknown) => (v === null || Number.isFinite(v) ? (v as number | null) : null);
+  return {
+    mode: ['off', 'simple', 'advanced'].includes(g?.mode as string) ? g!.mode! : d.mode,
+    kind: g?.kind && Object.hasOwn(KIND, g.kind) ? g.kind : d.kind,
+    weight: n('weight'), height: n('height'), age: n('age'),
+    sex: g?.sex === 'k' ? 'k' : g?.sex === 'm' ? 'm' : d.sex,
+    activity: n('activity'), perDay: n('perDay'),
+    proteinBox: opt(g?.proteinBox ?? null), kcalBox: opt(g?.kcalBox ?? null),
   };
 }
 
