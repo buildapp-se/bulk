@@ -3,7 +3,7 @@ import {
   BASES, byId, CARBS, DEFAULT_METHOD, INGR, isOven, KITS, OIL_G_PER_RAW_G, PROTEINS, TRAY_CAPACITY_G, VEGS,
   type Base, type Carb, type IngrId, type Kit, type KitItem, type Macro, type MethodId, type Protein, type Unit, type Veg,
 } from './data.ts';
-import { noun } from './prep.ts';
+import { kind, noun } from './prep.ts';
 import { REGIONS, type Region } from './price.ts';
 
 // ---------- Plan (persisted state) ----------
@@ -275,9 +275,11 @@ export function shopping(calcs: BoxCalc[]): ShopRow[] {
     if (p.role === 'olja') continue;
     // Spoons in one unit, so "Timjan 1 tsk" and "Timjan 2 krm" from two kits are one row.
     const x = p.u in SPOON ? { ...p, q: p.q * SPOON[p.u as keyof typeof SPOON], u: 'krm' as const } : p;
-    const key = x.ingr && (x.u === 'g' || x.u === 'ml') ? x.ingr : `${x.name}|${x.u}`;
+    // One thing under two names ("Torkad oregano", "Oregano") is one row, shown under the shortest name.
+    const key = x.ingr && (x.u === 'g' || x.u === 'ml') ? x.ingr : `${kind(x.name)}|${x.u}`;
     const r = rows.get(key) ?? { key, name: x.ingr ? INGR[x.ingr].name : x.name, need: 0, u: x.u, cat: x.ingr ? INGR[x.ingr].cat : 'skafferi', packs: [], role: x.role, cooked: x.cooked === undefined ? undefined : 0 };
     r.need += x.q;
+    if (!x.ingr && x.name.length < r.name.length) r.name = x.name;
     if (r.cooked !== undefined && x.cooked) r.cooked += x.cooked;
     rows.set(key, r);
   }

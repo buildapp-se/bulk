@@ -70,7 +70,9 @@ export function prepTree(p: Protein): PNode {
 // ---------- Cost ----------
 
 // One ingredient per jar, spice or fresh item; the base counts with its own items.
-const itemKey = (it: KitItem) => it.ingr ?? noun(it.name).replace(/^torkad /, '');
+/** One thing under any of its names: "Torkad oregano" = "Oregano", "Basilika, en näve" = "Färsk basilika". */
+export const kind = (name: string) => noun(name).replace(/^torkad /, '');
+const itemKey = (it: KitItem) => it.ingr ?? kind(it.name);
 const kitIngr = (k: Kit) => [...(k.base ? byId(BASES, k.base).items : []), ...k.mix, ...k.top].map(itemKey);
 
 export interface Pick { kit: Kit; protein: Protein }

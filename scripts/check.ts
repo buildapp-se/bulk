@@ -4,7 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { DEFAULT_METHOD, INGR, KITS, PROTEINS, CARBS, VEGS, byId, type Protein } from '../src/lib/data.ts';
 import { fmtAtStr, fmtClock, forgotten, ics, leftMs, MIN, nudge, pause, readyAt, resume, ringing, running, start, zeroAt } from '../src/lib/clock.ts';
 import { baseBatches, boxShare, calcBox, DEFAULT_PLAN, eatPerDay, fmtMin, fmtPacks, fmtQty, isLong, migratePlan, missing, partMacro, pickPacks, pruneOverrides, recipes, resolveBoxes, schedule, shopping, spare, split, storage, targets, vegRoasted, type Box, type BoxCalc, type Plan, type Step } from '../src/lib/calc.ts';
-import { cost, kitJobs, nearZero, noun, prepTree, protPrep, type PNode } from '../src/lib/prep.ts';
+import { cost, kind, kitJobs, nearZero, noun, prepTree, protPrep, type PNode } from '../src/lib/prep.ts';
 import { atStore, basket, boxCost, CHAINS, deals, forRegion, krPerProtein, live, matches, pieceKrKg, needs, norm, pantryCost, PRICES, regular, unit, type Prices, type Region } from '../src/lib/price.ts';
 import type { ShopRow } from '../src/lib/calc.ts';
 import { t as txt } from '../src/i18n/sv.ts';
@@ -512,14 +512,18 @@ eq('fmtPacks', fmtPacks([{ size: 500, n: 2 }, { size: 1000, n: 1 }]), '2 × 500 
 const allKits = { ...DEFAULT_PLAN, boxes: 40, kits: KITS.map((k) => k.id) };
 const spoonRows = shopping(resolveBoxes(allKits).map((b) => calcBox(b, allKits, null)).filter((c) => !c.missing.length)).filter((r) => r.u && r.u !== 'g' && r.u !== 'ml');
 eq('spoon rows unique by name', spoonRows.map((r) => r.name).filter((n, i, a) => a.indexOf(n) !== i), []);
+// One thing under two names was two rows: "Torkad oregano" and "Oregano", "Vitlöksklyfta" and "Vitlöksklyftor", three basilikas.
+const allRows = shopping(resolveBoxes(allKits).map((b) => calcBox(b, allKits, null)).filter((c) => !c.missing.length));
+eq('one row per thing and unit', allRows.map((r) => `${kind(r.name)}|${r.u}`).filter((n, i, a) => a.indexOf(n) !== i), []);
+eq('merged rows use the shortest name', ['Oregano', 'Vitlöksklyfta', 'Basilika'].every((n) => allRows.some((r) => r.name === n)), true);
 eq('fmtPacks ml', fmtPacks([{ size: 400, n: 1 }, { size: 250, n: 2 }], 'ml'), '1 × 4 dl + 2 × 2,5 dl');
 const stp = (track: Step['track'], dur: number) => ({ id: '', track, t: 0, dur, title: '', details: '' });
 eq('isLong', [isLong(stp('sousvide', 120)), isLong(stp('form', 119)), isLong(stp('ugn', 300))], [true, false, false]);
-// Shopping: oil is not a shopping row, unweighed items are keyed by name and unit, cooked weight is summed.
+// Shopping: oil is not a shopping row, unweighed items are keyed by kind (prep.ts) and unit, cooked weight is summed.
 const shop = shopping(calcs);
 const row = (k: string) => shop.find((r) => r.key === k);
 eq('shopping rows', [shop.some((r) => r.role === 'olja'), [row('kycklingfile')?.need, row('kycklingfile')?.cooked, row('kycklingfile')?.packs],
-  [row('Vitlöksklyfta|st')?.need, row('Vitlöksklyfta|st')?.cooked, row('Vitlöksklyfta|st')?.packs]], [false, [700, 520, [{ size: 900, n: 1 }]], [3, undefined, []]]);
+  [row('vitlök|st')?.need, row('vitlök|st')?.cooked, row('vitlök|st')?.packs]], [false, [700, 520, [{ size: 900, n: 1 }]], [3, undefined, []]]);
 // Spare protein: 8 boxes, 4 × 175 g each, 900 g and 1000 g bought -> 1 more box of each. 3 boxes: kyckling 2 × 175 in a
 // 500 g pack leaves 150 g, less than a box, so only nötfärs (1 × 175, 325 g over) is listed; 4 boxes list none.
 const spareAt = (n: number) => { const p = { ...DEFAULT_PLAN, boxes: n }; return spare(resolveBoxes(p).map((b) => calcBox(b, p, null))).map((x) => [x.name, x.extra]); };
@@ -570,7 +574,7 @@ eq('packs', [pickPacks(1000, [500]), pickPacks(1000, [600, 400, 500])], [[{ size
 const shopFake = shopping([{ parts: [{ role: 'kit', ingr: 'soja', name: 'Soja', q: 10, u: 'ml' }, { role: 'kit', ingr: 'ris', name: 'Ris x', q: 2, u: 'st' },
   { role: 'topp', name: 'Lime', q: 1, u: 'st' }, { role: 'veg', ingr: 'broccoli', name: 'Broccoli', q: 140, u: 'g', cooked: 100 },
   { role: 'veg', ingr: 'broccoli', name: 'Broccoli (fryst)', q: 140, u: 'g' }] } as unknown as BoxCalc]);
-eq('shopping keys', shopFake.map((r) => [r.key, r.cat, r.need, r.cooked]), [['soja', 'skafferi', 10, undefined], ['Ris x|st', 'skafferi', 2, undefined], ['Lime|st', 'skafferi', 1, undefined], ['broccoli', 'grönt', 280, 100]]);
+eq('shopping keys', shopFake.map((r) => [r.key, r.cat, r.need, r.cooked]), [['soja', 'skafferi', 10, undefined], ['ris x|st', 'skafferi', 2, undefined], ['lime|st', 'skafferi', 1, undefined], ['broccoli', 'grönt', 280, 100]]);
 eq('shopping: no cooked key without a cooked part', 'cooked' in shopFake[0] && shopFake[0].cooked !== undefined, false);
 // Recipes skip unfinished boxes (a kit with nothing else).
 const emptyBox = calcBox({ i: 2, id: '' }, DEFAULT_PLAN, null);
