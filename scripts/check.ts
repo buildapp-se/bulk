@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { DEFAULT_METHOD, INGR, KITS, PROTEINS, CARBS, VEGS, byId, type Protein } from '../src/lib/data.ts';
 import { fmtAtStr, fmtClock, forgotten, ics, leftMs, MIN, nudge, pause, readyAt, resume, ringing, running, start, zeroAt } from '../src/lib/clock.ts';
-import { baseBatches, boxShare, calcBox, DEFAULT_PLAN, eatPerDay, fmtMin, fmtPacks, fmtQty, isLong, migratePlan, missing, partMacro, pickPacks, pruneOverrides, recipes, resolveBoxes, schedule, shopping, spare, split, storage, targets, vegRoasted, type Box, type BoxCalc, type Plan, type Step } from '../src/lib/calc.ts';
+import { baseBatches, boxShare, calcBox, DEFAULT_PLAN, eatPerDay, fmtMin, fmtNeed, fmtPacks, fmtQty, isLong, migratePlan, missing, partMacro, pickPacks, pruneOverrides, recipes, resolveBoxes, schedule, shopping, spare, split, storage, targets, vegRoasted, type Box, type BoxCalc, type Plan, type Step } from '../src/lib/calc.ts';
 import { cost, kind, kitJobs, nearZero, noun, prepTree, protPrep, type PNode } from '../src/lib/prep.ts';
 import { atStore, basket, boxCost, CHAINS, deals, forRegion, krPerProtein, live, matches, pieceKrKg, needs, norm, pantryCost, PRICES, regular, unit, type Prices, type Region } from '../src/lib/price.ts';
 import type { ShopRow } from '../src/lib/calc.ts';
@@ -516,6 +516,8 @@ eq('spoon rows unique by name', spoonRows.map((r) => r.name).filter((n, i, a) =>
 const allRows = shopping(resolveBoxes(allKits).map((b) => calcBox(b, allKits, null)).filter((c) => !c.missing.length));
 eq('one row per thing and unit', allRows.map((r) => `${kind(r.name)}|${r.u}`).filter((n, i, a) => a.indexOf(n) !== i), []);
 eq('merged rows use the shortest name', ['Oregano', 'Vitlöksklyfta', 'Basilika'].every((n) => allRows.some((r) => r.name === n)), true);
+// Chiliflakes was "2 krm" (mix) and "efter smak" (topping) on two rows; the same for Citron and Rödlök.
+eq('efter smak joins the measured row', ['chiliflakes', 'citron', 'rödlök'].map((k) => allRows.filter((r) => kind(r.name) === k).map(fmtNeed)), [['2 krm + efter smak'], ['0,5 st + efter smak'], ['1,5 tsk + efter smak']]);
 eq('fmtPacks ml', fmtPacks([{ size: 400, n: 1 }, { size: 250, n: 2 }], 'ml'), '1 × 4 dl + 2 × 2,5 dl');
 const stp = (track: Step['track'], dur: number) => ({ id: '', track, t: 0, dur, title: '', details: '' });
 eq('isLong', [isLong(stp('sousvide', 120)), isLong(stp('form', 119)), isLong(stp('ugn', 300))], [true, false, false]);

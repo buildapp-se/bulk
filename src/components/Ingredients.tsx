@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import { Fragment, useState } from 'react';
 import { t } from '@/i18n/sv';
-import { baseBatches, boxTypes, fmtG, fmtPacks, fmtQty, nf, partMacro, type BaseBatch, type BoxCalc, type Part, type ShopRow } from '@/lib/calc';
+import { baseBatches, boxTypes, fmtG, fmtNeed, fmtPacks, fmtQty, nf, partMacro, type BaseBatch, type BoxCalc, type Part, type ShopRow } from '@/lib/calc';
 import type { Macro } from '@/lib/data';
 import { BASES, byId } from '@/lib/data';
 import { useBatch } from '@/lib/useBatch';
@@ -159,7 +159,7 @@ export function ShoppingList({ shop }: { shop: ShopRow[] }) {
   const spices = buy.filter((r) => !(r.u === 'g' || r.u === 'ml'));
   const [copied, setCopied] = useState(false);
   const toggle = (k: string) => { haptic(); setCook((s) => ({ ...s, bought: { ...s.bought, [k]: !s.bought[k] } })); };
-  const line = (r: ShopRow) => `${r.name}: ${r.packs.length ? fmtPacks(r.packs, r.u) : fmtQty(r.need, r.u)}`;
+  const line = (r: ShopRow) => `${r.name}: ${r.packs.length ? fmtPacks(r.packs, r.u) : fmtNeed(r)}`;
   const copy = async () => {
     const txt = [...CATS.flatMap((cat) => measured.filter((r) => r.cat === cat).map(line)), ...spices.map(line)].join('\n');
     try { await navigator.clipboard.writeText(txt); setCopied(true); haptic(); setTimeout(() => setCopied(false), 1600); } catch { /* clipboard blocked */ }
@@ -209,7 +209,7 @@ export function ShoppingList({ shop }: { shop: ShopRow[] }) {
 }
 
 function Row({ r, on, onToggle, onHome }: { r: ShopRow; on: boolean; onToggle: () => void; onHome: () => void }) {
-  const main = r.packs.length ? fmtPacks(r.packs, r.u) : fmtQty(r.need, r.u);
+  const main = r.packs.length ? fmtPacks(r.packs, r.u) : fmtNeed(r);
   const sub = [r.packs.length ? t.ing.need(fmtQty(r.need, r.u)) : '', r.cooked ? t.ing.cooked(fmtG(r.cooked)) : ''].filter(Boolean).join(' · ');
   return (
     // The home button is a sibling, not a child: a button inside the checkbox is nested-interactive (WCAG 4.1.2).

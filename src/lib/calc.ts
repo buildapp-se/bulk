@@ -267,7 +267,9 @@ export function pickPacks(need: number, sizes: readonly number[]): Pack[] {
   return (best as { packs: Pack[] } | null)?.packs.sort((x, y) => y.size - x.size) ?? [];
 }
 
-export interface ShopRow { key: string; name: string; need: number; u: Unit; cat: string; packs: Pack[]; cooked?: number; role: Role }
+/** `taste`: the same thing is also wanted "efter smak" on top of `need`. */
+export interface ShopRow { key: string; name: string; need: number; u: Unit; cat: string; packs: Pack[]; cooked?: number; role: Role; taste?: boolean }
+export const fmtNeed = (r: ShopRow) => fmtQty(r.need, r.u) + (r.taste ? ' + efter smak' : '');
 const SPOON = { krm: 1, tsk: 5, msk: 15 };
 export function shopping(calcs: BoxCalc[]): ShopRow[] {
   const rows = new Map<string, ShopRow>();
@@ -282,6 +284,15 @@ export function shopping(calcs: BoxCalc[]): ShopRow[] {
     if (!x.ingr && x.name.length < r.name.length) r.name = x.name;
     if (r.cooked !== undefined && x.cooked) r.cooked += x.cooked;
     rows.set(key, r);
+  }
+  // "Chiliflakes 2 krm" (a mix) and "Chiliflakes" efter smak (a topping) are one row: "2 krm + efter smak".
+  for (const [key, r] of rows) {
+    if (r.u) continue;
+    const m = [...rows.values()].find((o) => o.u && o.key.startsWith(key));
+    if (!m) continue;
+    m.taste = true;
+    if (r.name.length < m.name.length) m.name = r.name;
+    rows.delete(key);
   }
   return [...rows.values()].map((r) => ({ ...r, packs: INGR[r.key as IngrId]?.packs ? pickPacks(r.need, INGR[r.key as IngrId].packs ?? []) : [] }));
 }
