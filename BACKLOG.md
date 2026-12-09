@@ -119,3 +119,10 @@ Planer genom calc (`aifabriken-lanes/natt6-bulk/fuzz.mjs`, 3 000 slumpade planer
 - [x] (2026-12-09) `[P3]` Samma vara under olika namn blev egna rader i inköpslistan: "Torkad oregano" och "Oregano", "Vitlöksklyfta" och "Vitlöksklyftor", "Basilika", "Basilika, en näve" och "Färsk basilika". Löst utan namnbyte i data.ts: inköpsraden nycklas på samma `kind` som preppträdets ingrediensräkning och visas under det kortaste namnet (`50fc5c4`, check `one row per thing and unit`, `natt8-bulk/names.mjs` live 24 fynd i Chromium och WebKit, 390 och 1440 px, lokalt PASS). Nyckeln för rader utan förpackning bytte form, så en bock eller Har hemma på en kryddrad nollställs en gång.
 - [x] (2026-12-09) `[P3]` Chiliflakes stod både "2 krm" (mix) och "efter smak" (topping), likaså Citron och Rödlök. Nu en rad, "2 krm + efter smak", även i Kopiera lista (`ba219c6`, check `efter smak joins the measured row`, `natt8-bulk/taste.mjs` live FAIL, lokalt PASS på 360 px).
 - Inga fler fynd 2026-12-09: natt6:s `hunt.mjs` (åtta planer, alla fyra sidor) i WebKit och Chromium på 360, 390 och 1440 px mot lokalt bygge. WebKit visar bara den kända Windows-prefetchen (`__next.*.txt`, se P3) som "access control"-fel.
+
+## Tangentbord, Firefox och svagt nät 2026-12-09 (natt10)
+
+Skript i `aifabriken-lanes/natt10-bulk/` (`slow.mjs`, `kbd.mjs`, `hunt.mjs`) mot lokalt bygge.
+
+- [x] (2026-12-09) `[P2]` Svagt nät: en återkommande besökare (service worker installerad) väntade på nätet innan någon sida visades, utan tidsgräns, fast sidan låg i cachen. `slow.mjs` (servern håller HTML 15 s) gav 15 s per sida i Chromium och Firefox, alla fyra sidor. Nu vinner cachen efter 3 s och hämtningen uppdaterar cachen i bakgrunden: ca 3,0 s per sida, offline och appens länk till Tillagning offline fungerar som förut.
+- Inga fynd: Tab genom alla fyra sidor i Chromium, Firefox och WebKit på 390 px (65 till 91 stopp per sida), varje stopp har synlig fokusring och ligger inte under den klibbiga headern. natt8:s `hunt.mjs` i Firefox på 360, 390 och 1440 px: CLEAN.

@@ -43,16 +43,25 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith(self.location.origin + '/bulk/')) return;
   const hashed = req.url.includes('/_next/static/');
-  e.respondWith(
-    hashed
-      ? caches.match(req).then((hit) => hit || fetch(req).then((res) => put(req, res)))
-      // Only a page falls back to Välj: an RSC payload answered with HTML sent the app back to Välj offline.
-      : fetch(req).then((res) => {
-          if (res.ok && req.mode === 'navigate') e.waitUntil(res.clone().text().then(stale).then((s) => s && refresh()));
-          return put(req, res);
-        }).catch(() => caches.match(req).then((hit) => hit || (req.mode === 'navigate' ? caches.match('/bulk/') : Response.error())))
-  );
+  if (hashed) return e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => put(req, res))));
+  const net = fetch(req).then((res) => {
+    if (res.ok && req.mode === 'navigate') e.waitUntil(res.clone().text().then(stale).then((s) => s && refresh()));
+    return put(req, res);
+  });
+  // Only a page falls back to Välj: an RSC payload answered with HTML sent the app back to Välj offline.
+  const cached = () => caches.match(req).then((hit) => hit || (req.mode === 'navigate' ? caches.match('/bulk/') : undefined));
+  e.waitUntil(net.catch(() => {}));
+  // A network that hangs (weak signal in the kitchen) waited forever before 2026-12-09: after SLOW ms the cached
+  // page wins if there is one, and the fetch still finishes in the background and updates the cache.
+  e.respondWith(new Promise((resolve) => {
+    let done = false;
+    const give = (r) => { if (!done && r) { done = true; resolve(r); } };
+    const timer = setTimeout(() => cached().then(give), SLOW);
+    net.then((r) => { clearTimeout(timer); give(r); })
+      .catch(() => { clearTimeout(timer); cached().then((hit) => { give(hit); give(Response.error()); }); });
+  }));
 });
+const SLOW = 3000;
 
 function put(req, res) {
   if (res.ok) { const copy = res.clone(); current().then((k) => caches.open(k)).then((c) => c.put(req, copy)); }
