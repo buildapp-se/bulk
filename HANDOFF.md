@@ -1,5 +1,5 @@
 ---
-reviewedAt: 2026-12-08
+reviewedAt: 2026-12-09
 schemaVersion: 1
 status: active
 currentGoal: "Bulk är live på buildapp.se/bulk: matlådeplanering med smakkit, inköp, tillagning och veckans priser i Umeå."
@@ -7,6 +7,14 @@ nextAction: "BACKLOG P1, test på riktig telefon. Filips-kiten ska provlagas och
 blockers: []
 ---
 # Handoff
+
+## 2026-12-09, nattpass 8 (gren `natt8/2026-12-09`, worktree `C:/dev/_wt/bulk-1209b`), pågår
+
+Sista öppna P3 som inte väntar på Patrik: inköpslistans dubbletter. Natt6 bedömde dem som namnval i data.ts; de gick att lösa i calc utan att röra några namn. Skript i `aifabriken-lanes/natt8-bulk/` (`names.mjs`, `names2.mjs`, `taste.mjs`, `hunt.mjs`).
+1. `50fc5c4` Samma vara under olika namn är en rad: nyckeln är `kind` (prep.ts, samma som preppträdets ingrediensräkning) plus enhet, namnet det kortaste ("Oregano", "Vitlöksklyfta", "Basilika"). En bock eller Har hemma på en kryddrad nollställs en gång.
+2. `ba219c6` "Efter smak" läggs på den mätta raden av samma vara: "Chiliflakes 2 krm + efter smak", även Citron och Rödlök, även i Kopiera lista (`fmtNeed` i calc.ts).
+
+check (nya kontroller), typecheck och build (`TZ=UTC`) gröna. Playwright mot lokalt bygge: `names2.mjs` PASS i Chromium och WebKit på 390 och 1440 px (live 24 fynd), `taste.mjs` PASS på 360 px (live FAIL). natt6:s `hunt.mjs` i WebKit och Chromium på 360, 390 och 1440 px: inga nya fynd.
 
 ## 2026-12-08, nattpass 6 (gren `natt6/2026-12-08`, worktree `C:/dev/_wt/bulk-1208r`), klar
 
