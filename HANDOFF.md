@@ -8,6 +8,14 @@ blockers: []
 ---
 # Handoff
 
+## 2026-12-09, nattpass 14 (gren `natt14/2026-12-09`, worktree `C:/dev/_wt/bulk-1209h`), klar
+
+Ingen öppen `[ready-for-agent]`-post, så tomma lägen och fellägen: `aifabriken-lanes/natt14-bulk/hunt.mjs` (13 fynd på det gamla bygget, CLEAN på det nya). Detaljer i BACKLOG "Tomma lägen och fellägen 2026-12-09".
+1. `2a90669` Ett sparat mål med okänd kind eller saknade fält kraschade alla sidor; `fixGoal` i `migratePlan` lagar det fält för fält.
+2. `5b3ebab` Kopiera lista säger "Kunde inte kopiera" när urklippet är spärrat; en tom lista (allt Har hemma) säger det och stänger av kopieringen.
+
+check (ny kontroll, röd före), typecheck och build (`TZ=UTC`) gröna.
+
 ## 2026-12-09, nattpass 10 (gren `natt10/2026-12-09`, worktree `C:/dev/_wt/bulk-1209d`), klar
 
 Ingen öppen BACKLOG-post går utan Patrik, så jakt i flöden tidigare pass inte täckt: svagt nät med installerad service worker, bara tangentbord i tre motorer, Firefox på telefonbredd. Skript i `aifabriken-lanes/natt10-bulk/` (`slow.mjs`, `kbd.mjs`, `hunt.mjs`).

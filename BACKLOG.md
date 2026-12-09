@@ -126,3 +126,11 @@ Skript i `aifabriken-lanes/natt10-bulk/` (`slow.mjs`, `kbd.mjs`, `hunt.mjs`) mot
 
 - [x] (2026-12-09) `[P2]` Svagt nät: en återkommande besökare (service worker installerad) väntade på nätet innan någon sida visades, utan tidsgräns, fast sidan låg i cachen. `slow.mjs` (servern håller HTML 15 s) gav 15 s per sida i Chromium och Firefox, alla fyra sidor. Nu vinner cachen efter 3 s och hämtningen uppdaterar cachen i bakgrunden: ca 3,0 s per sida, offline och appens länk till Tillagning offline fungerar som förut.
 - Inga fynd: Tab genom alla fyra sidor i Chromium, Firefox och WebKit på 390 px (65 till 91 stopp per sida), varje stopp har synlig fokusring och ligger inte under den klibbiga headern. natt8:s `hunt.mjs` i Firefox på 360, 390 och 1440 px: CLEAN.
+
+## Tomma lägen och fellägen 2026-12-09 (natt14)
+
+`aifabriken-lanes/natt14-bulk/hunt.mjs`, headless Chromium 390 px mot lokalt bygge, alla fyra sidor per läge: första besök, localStorage som kastar, trasig JSON, `null` i alla tre nycklar, tom plan, 0, 1 000 och `"12"` lådor, urklipp nekat, allt på listan "Har hemma". Gamla bygget 13 fynd, nya CLEAN.
+
+- [x] (2026-12-09) `[P2]` Ett sparat mål med okänd `kind` eller saknade fält kraschade alla fyra sidor (blank sida, `reading 'delta'`) eller visade "ø NaN kcal" och kraschade Välj. Butiken slår ihop planen grunt, så `goal` från lagringen ersatte standardmålet helt. `migratePlan` lagar nu målet fält för fält (`fixGoal` i calc.ts, check `migrate repairs the goal`).
+- [x] (2026-12-09) `[P3]` Kopiera lista gjorde ingenting när urklippet var spärrat (behörighet, osäker kontext): knappen säger nu "Kunde inte kopiera". Med allt på listan som Har hemma var listan tom utan text och Kopiera lista kopierade en tom sträng: nu "Allt på listan finns hemma." och knappen är avstängd.
+- Inga fynd: localStorage som kastar, trasig JSON, `null` och tom plan ger standardplanen eller tomma lägen utan sidfel; 0 och 1 000 lådor ger inga sidfel. Enda konsolfelet är den kända Windows-prefetchen (`__next.*.txt` 404, se P3).
