@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07",
+ "at": "2026-12-10",
  "stores": [
   {
    "chain": "Willys",
@@ -206,12 +206,12 @@
     "code": "101344201_ST"
    },
    "linser": {
-    "krKg": 28.63,
-    "kr": 22.9,
+    "krKg": 31.13,
+    "kr": 24.9,
     "pack": "800g",
-    "name": "Röda Linser Fotboll",
+    "name": "Röda Linser Halvor",
     "brand": "Al Emir",
-    "code": "101636897_ST"
+    "code": "101900787_ST"
    },
    "ris": {
     "krKg": 17.38,
@@ -772,6 +772,14 @@
     "name": "Hot Sauce",
     "brand": "Valentina",
     "code": "101677048_ST"
+   },
+   "ost": {
+    "krKg": 106.9,
+    "kr": 106.9,
+    "pack": "ca: 2.2kg",
+    "name": "Hushållsost Mager 17%",
+    "brand": "Arla",
+    "code": "101197502_KG"
    }
   },
   "ICA": {},
@@ -825,12 +833,12 @@
     "code": "7340191161726"
    },
    "kikartor": {
-    "krKg": 70.88,
-    "kr": 28.35,
-    "pack": "400g",
+    "krKg": 42.01,
+    "kr": 37.81,
+    "pack": "900g",
     "name": "Kikärtor",
-    "brand": "GoGreen",
-    "code": "7312787710175"
+    "brand": "Ceren",
+    "code": "8697420690083"
    },
    "halloumi": {
     "krKg": 132.5,
@@ -1033,8 +1041,8 @@
     "code": "7340191170407"
    },
    "passerade": {
-    "krKg": 23.9,
-    "kr": 11.95,
+    "krKg": 25.9,
+    "kr": 12.95,
     "pack": "500 G",
     "name": "Passerade tomater",
     "brand": "Coop",
@@ -1185,8 +1193,8 @@
     "code": "7340191150843"
    },
    "gurka": {
-    "krKg": 49.64,
-    "kr": 13.9,
+    "krKg": 60.36,
+    "kr": 16.9,
     "pack": "280 g",
     "name": "Gurka",
     "brand": "",
@@ -1323,7 +1331,7 @@
    "mildamat": {
     "krKg": 39.66,
     "kr": 19.83,
-    "pack": "500ml",
+    "pack": "5 dl",
     "name": "Mat Flora",
     "brand": "Flora by Milda",
     "code": "8719200248144"
