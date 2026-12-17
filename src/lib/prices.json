@@ -1,5 +1,5 @@
 {
- "at": "2026-12-14",
+ "at": "2026-12-17",
  "stores": [
   {
    "chain": "Willys",
@@ -222,8 +222,8 @@
     "code": "101552555_ST"
    },
    "pasta": {
-    "krKg": 13.5,
-    "kr": 13.5,
+    "krKg": 12.9,
+    "kr": 12.9,
     "pack": "1kg",
     "name": "Spaghetti Pasta",
     "brand": "Monte Castello",
@@ -398,8 +398,8 @@
     "code": "101880025_ST"
    },
    "teriyaki": {
-    "krKg": 113.16,
-    "kr": 28.29,
+    "krKg": 119.6,
+    "kr": 29.9,
     "pack": "250ml",
     "name": "Teriyaki Sauce",
     "brand": "Garant",
@@ -510,8 +510,8 @@
     "code": "101543072_ST"
    },
    "soja": {
-    "krKg": 46.9,
-    "kr": 46.9,
+    "krKg": 47.9,
+    "kr": 47.9,
     "pack": "1l",
     "name": "Soy Sauce Japansk",
     "brand": "Spicefield",
@@ -825,12 +825,12 @@
     "code": "7340191161726"
    },
    "kikartor": {
-    "krKg": 42.01,
-    "kr": 37.81,
-    "pack": "900g",
-    "name": "Kikärtor",
-    "brand": "Ceren",
-    "code": "8697420690083"
+    "krKg": 41.9,
+    "kr": 20.95,
+    "pack": "500 g",
+    "name": "Kikärtor Large",
+    "brand": "Sevan",
+    "code": "7331217017592"
    },
    "halloumi": {
     "krKg": 132.5,
@@ -1017,12 +1017,12 @@
     "code": "7311311012549"
    },
    "teriyaki": {
-    "krKg": 148.33,
-    "kr": 44.5,
-    "pack": "300 ml",
-    "name": "Teriyakisås ",
-    "brand": "Santa Maria",
-    "code": "7311310035341"
+    "krKg": 119.43,
+    "kr": 43.95,
+    "pack": "368g",
+    "name": "Glutenfri Teriyakisås",
+    "brand": "Lee Kum Kee",
+    "code": "78895155884"
    },
    "krossade": {
     "krKg": 20.1,
@@ -1065,8 +1065,8 @@
     "code": "7310865066732"
    },
    "graddfil": {
-    "krKg": 35,
-    "kr": 17.5,
+    "krKg": 35.9,
+    "kr": 17.95,
     "pack": "5 dl",
     "name": "Gräddfil 12%",
     "brand": "Coop",
@@ -1161,12 +1161,12 @@
     "code": "7300156492067"
    },
    "lingon": {
-    "krKg": 55.31,
-    "kr": 35.95,
-    "pack": "650 g",
-    "name": "Lingonsylt Refill",
-    "brand": "Coop",
-    "code": "7340191188600"
+    "krKg": 72.72,
+    "kr": 47.27,
+    "pack": "650g",
+    "name": "Lingonsylt refill",
+    "brand": "BOB",
+    "code": "7316110001732"
    },
    "worcester": {
     "krKg": 170.07,
@@ -1225,8 +1225,8 @@
     "code": "7350056793177"
    },
    "kesella": {
-    "krKg": 62,
-    "kr": 15.5,
+    "krKg": 55.8,
+    "kr": 13.95,
     "pack": "250 g",
     "name": "Kesella Kvarg Naturell 7%",
     "brand": "Arla Köket®",
@@ -1357,6 +1357,18 @@
  },
  "offers": [
   {
+   "ingr": "kycklingfile",
+   "chain": "Willys",
+   "store": "Willys Ersboda",
+   "name": "Kycklingbröstfilé",
+   "brand": "LÖNNEBERGA",
+   "pack": "620g",
+   "krKg": 128.87,
+   "label": "79,90/st",
+   "member": false,
+   "until": "2026-12-25"
+  },
+  {
    "ingr": "krossade",
    "chain": "Willys",
    "store": "Willys Ersboda",
@@ -1387,13 +1399,13 @@
    "chain": "Willys",
    "store": "Willys Ersboda",
    "name": "Nötfärs",
-   "brand": "GARANT",
-   "pack": "500g",
-   "krKg": 139.8,
-   "ordKrKg": 157.8,
-   "label": "69,90/st",
+   "brand": "IRLAND",
+   "pack": "800g",
+   "krKg": 99.88,
+   "ordKrKg": 124.88,
+   "label": "79,90/st",
    "member": true,
-   "until": "2026-12-16"
+   "until": "2026-12-25"
   },
   {
    "ingr": "flaskfars",
@@ -1487,6 +1499,19 @@
    "until": "2026-12-25"
   },
   {
+   "ingr": "kycklingfile",
+   "chain": "Willys",
+   "store": "Willys Umeå Syd",
+   "name": "Kycklingbröstfilé",
+   "brand": "LÖNNEBERGA",
+   "pack": "620g",
+   "krKg": 128.87,
+   "ordKrKg": 145,
+   "label": "79,90/st",
+   "member": false,
+   "until": "2026-12-25"
+  },
+  {
    "ingr": "krossade",
    "chain": "Willys",
    "store": "Willys Umeå Syd",
@@ -1517,13 +1542,13 @@
    "chain": "Willys",
    "store": "Willys Umeå Syd",
    "name": "Nötfärs",
-   "brand": "GARANT",
-   "pack": "500g",
-   "krKg": 139.8,
-   "ordKrKg": 157.8,
-   "label": "69,90/st",
+   "brand": "IRLAND",
+   "pack": "800g",
+   "krKg": 99.88,
+   "ordKrKg": 124.88,
+   "label": "79,90/st",
    "member": true,
-   "until": "2026-12-16"
+   "until": "2026-12-25"
   },
   {
    "ingr": "flaskfars",
@@ -1617,6 +1642,18 @@
    "until": "2026-12-25"
   },
   {
+   "ingr": "kycklingfile",
+   "chain": "Willys",
+   "store": "Willys Klockarbäcken",
+   "name": "Kycklingbröstfilé",
+   "brand": "LÖNNEBERGA",
+   "pack": "620g",
+   "krKg": 128.87,
+   "label": "79,90/st",
+   "member": false,
+   "until": "2026-12-25"
+  },
+  {
    "ingr": "krossade",
    "chain": "Willys",
    "store": "Willys Klockarbäcken",
@@ -1647,13 +1684,13 @@
    "chain": "Willys",
    "store": "Willys Klockarbäcken",
    "name": "Nötfärs",
-   "brand": "GARANT",
-   "pack": "500g",
-   "krKg": 139.8,
-   "ordKrKg": 157.8,
-   "label": "69,90/st",
+   "brand": "IRLAND",
+   "pack": "800g",
+   "krKg": 99.88,
+   "ordKrKg": 124.88,
+   "label": "79,90/st",
    "member": true,
-   "until": "2026-12-16"
+   "until": "2026-12-25"
   },
   {
    "ingr": "flaskfars",
@@ -1760,6 +1797,19 @@
    "until": "2026-12-20"
   },
   {
+   "ingr": "notfars",
+   "chain": "Willys",
+   "store": "Willys Hemma Rådhusesplanaden",
+   "name": "Nötfärs",
+   "brand": "IRLAND",
+   "pack": "800g",
+   "krKg": 99.88,
+   "ordKrKg": 124.88,
+   "label": "79,90/st",
+   "member": true,
+   "until": "2026-12-25"
+  },
+  {
    "ingr": "kebabsas",
    "chain": "Willys",
    "store": "Willys Hemma Rådhusesplanaden",
@@ -1812,6 +1862,19 @@
    "until": "2026-12-25"
   },
   {
+   "ingr": "kycklingfile",
+   "chain": "Willys",
+   "store": "Willys Port 73",
+   "name": "Kycklingbröstfilé",
+   "brand": "LÖNNEBERGA",
+   "pack": "620g",
+   "krKg": 128.87,
+   "ordKrKg": 145,
+   "label": "79,90/st",
+   "member": false,
+   "until": "2026-12-25"
+  },
+  {
    "ingr": "krossade",
    "chain": "Willys",
    "store": "Willys Port 73",
@@ -1842,13 +1905,13 @@
    "chain": "Willys",
    "store": "Willys Port 73",
    "name": "Nötfärs",
-   "brand": "GARANT",
-   "pack": "500g",
-   "krKg": 139.8,
-   "ordKrKg": 157.8,
-   "label": "69,90/st",
+   "brand": "IRLAND",
+   "pack": "800g",
+   "krKg": 99.88,
+   "ordKrKg": 124.88,
+   "label": "79,90/st",
    "member": true,
-   "until": "2026-12-16"
+   "until": "2026-12-25"
   },
   {
    "ingr": "flaskfars",
@@ -1942,6 +2005,19 @@
    "until": "2026-12-25"
   },
   {
+   "ingr": "kycklingfile",
+   "chain": "Willys",
+   "store": "Willys Gamlestaden",
+   "name": "Kycklingbröstfilé",
+   "brand": "LÖNNEBERGA",
+   "pack": "620g",
+   "krKg": 128.87,
+   "ordKrKg": 145,
+   "label": "79,90/st",
+   "member": false,
+   "until": "2026-12-25"
+  },
+  {
    "ingr": "krossade",
    "chain": "Willys",
    "store": "Willys Gamlestaden",
@@ -1972,13 +2048,13 @@
    "chain": "Willys",
    "store": "Willys Gamlestaden",
    "name": "Nötfärs",
-   "brand": "GARANT",
-   "pack": "500g",
-   "krKg": 139.8,
-   "ordKrKg": 157.8,
-   "label": "69,90/st",
+   "brand": "IRLAND",
+   "pack": "800g",
+   "krKg": 99.88,
+   "ordKrKg": 124.88,
+   "label": "79,90/st",
    "member": true,
-   "until": "2026-12-16"
+   "until": "2026-12-25"
   },
   {
    "ingr": "flaskfars",
@@ -2072,6 +2148,19 @@
    "until": "2026-12-25"
   },
   {
+   "ingr": "kycklingfile",
+   "chain": "Willys",
+   "store": "Willys Mobilia",
+   "name": "Kycklingbröstfilé",
+   "brand": "LÖNNEBERGA",
+   "pack": "620g",
+   "krKg": 128.87,
+   "ordKrKg": 145,
+   "label": "79,90/st",
+   "member": false,
+   "until": "2026-12-25"
+  },
+  {
    "ingr": "krossade",
    "chain": "Willys",
    "store": "Willys Mobilia",
@@ -2102,13 +2191,13 @@
    "chain": "Willys",
    "store": "Willys Mobilia",
    "name": "Nötfärs",
-   "brand": "GARANT",
-   "pack": "500g",
-   "krKg": 139.8,
-   "ordKrKg": 157.8,
-   "label": "69,90/st",
+   "brand": "IRLAND",
+   "pack": "800g",
+   "krKg": 99.88,
+   "ordKrKg": 124.88,
+   "label": "79,90/st",
    "member": true,
-   "until": "2026-12-16"
+   "until": "2026-12-25"
   },
   {
    "ingr": "flaskfars",
@@ -2214,14 +2303,14 @@
    "until": "2026-12-20"
   },
   {
-   "ingr": "senap",
+   "ingr": "sotpotatis",
    "chain": "Coop",
    "store": "Stora Coop Avion",
-   "name": "Senap i tub. ",
-   "brand": "Slotts",
-   "pack": "220 g.",
-   "krKg": 59.09,
-   "label": "2 för 26 kr",
+   "name": "Sötpotatis",
+   "brand": "Egypten",
+   "pack": "",
+   "krKg": 15,
+   "label": "15 kr",
    "member": false,
    "until": "2026-12-20"
   },
@@ -2238,6 +2327,18 @@
    "until": "2026-12-20"
   },
   {
+   "ingr": "senap",
+   "chain": "Coop",
+   "store": "Stora Coop Avion",
+   "name": "Senap i tub. ",
+   "brand": "Slotts",
+   "pack": "220 g.",
+   "krKg": 59.09,
+   "label": "2 för 26 kr",
+   "member": false,
+   "until": "2026-12-20"
+  },
+  {
    "ingr": "kycklingfile",
    "chain": "Coop",
    "store": "Stora Coop Avion",
@@ -2246,18 +2347,6 @@
    "pack": "700 g.",
    "krKg": 120.71,
    "label": "2 för 169 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "sotpotatis",
-   "chain": "Coop",
-   "store": "Stora Coop Avion",
-   "name": "Sötpotatis",
-   "brand": "Egypten",
-   "pack": "",
-   "krKg": 15,
-   "label": "15 kr",
    "member": false,
    "until": "2026-12-20"
   },
@@ -2274,18 +2363,6 @@
    "until": "2026-12-20"
   },
   {
-   "ingr": "gullok",
-   "chain": "Coop",
-   "store": "Stora Coop Ersboda",
-   "name": "Gul lök",
-   "brand": "Sverige",
-   "pack": "Lösvikt.",
-   "krKg": 8,
-   "label": "8 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
    "ingr": "sotpotatis",
    "chain": "Coop",
    "store": "Stora Coop Ersboda",
@@ -2298,14 +2375,14 @@
    "until": "2026-12-20"
   },
   {
-   "ingr": "kycklingfile",
+   "ingr": "gullok",
    "chain": "Coop",
    "store": "Stora Coop Ersboda",
-   "name": "Tvådelade kycklingfiléer",
-   "brand": "Guldfågeln",
-   "pack": "700 g.",
-   "krKg": 120.71,
-   "label": "2 för 169 kr",
+   "name": "Gul lök",
+   "brand": "Sverige",
+   "pack": "Lösvikt.",
+   "krKg": 8,
+   "label": "8 kr",
    "member": false,
    "until": "2026-12-20"
   },
@@ -2318,6 +2395,18 @@
    "pack": "220 g.",
    "krKg": 59.09,
    "label": "2 för 26 kr",
+   "member": false,
+   "until": "2026-12-20"
+  },
+  {
+   "ingr": "kycklingfile",
+   "chain": "Coop",
+   "store": "Stora Coop Ersboda",
+   "name": "Tvådelade kycklingfiléer",
+   "brand": "Guldfågeln",
+   "pack": "700 g.",
+   "krKg": 120.71,
+   "label": "2 för 169 kr",
    "member": false,
    "until": "2026-12-20"
   },
@@ -2334,6 +2423,18 @@
    "until": "2026-12-20"
   },
   {
+   "ingr": "senap",
+   "chain": "Coop",
+   "store": "Stora Coop Tomtebo",
+   "name": "Senap i tub. ",
+   "brand": "Slotts",
+   "pack": "220 g.",
+   "krKg": 59.09,
+   "label": "2 för 26 kr",
+   "member": false,
+   "until": "2026-12-20"
+  },
+  {
    "ingr": "sotpotatis",
    "chain": "Coop",
    "store": "Stora Coop Tomtebo",
@@ -2346,14 +2447,14 @@
    "until": "2026-12-20"
   },
   {
-   "ingr": "senap",
+   "ingr": "kycklingfile",
    "chain": "Coop",
    "store": "Stora Coop Tomtebo",
-   "name": "Senap i tub. ",
-   "brand": "Slotts",
-   "pack": "220 g.",
-   "krKg": 59.09,
-   "label": "2 för 26 kr",
+   "name": "Tvådelade kycklingfiléer",
+   "brand": "Guldfågeln",
+   "pack": "700 g.",
+   "krKg": 120.71,
+   "label": "2 för 169 kr",
    "member": false,
    "until": "2026-12-20"
   },
@@ -2370,15 +2471,15 @@
    "until": "2026-12-20"
   },
   {
-   "ingr": "kycklingfile",
+   "ingr": "lax",
    "chain": "Coop",
-   "store": "Stora Coop Tomtebo",
-   "name": "Tvådelade kycklingfiléer",
-   "brand": "Guldfågeln",
-   "pack": "700 g.",
-   "krKg": 120.71,
-   "label": "2 för 169 kr",
-   "member": false,
+   "store": "Coop City Umeå",
+   "name": "Färsk laxfilé",
+   "brand": "Harbour",
+   "pack": "Ca 1 kg.",
+   "krKg": 129,
+   "label": "129 kr",
+   "member": true,
    "until": "2026-12-20"
   },
   {
@@ -2390,18 +2491,6 @@
    "pack": "500-1000 g.",
    "krKg": 10,
    "label": "10 kr",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "lax",
-   "chain": "Coop",
-   "store": "Coop City Umeå",
-   "name": "Färsk laxfilé",
-   "brand": "Harbour",
-   "pack": "Ca 1 kg.",
-   "krKg": 129,
-   "label": "129 kr",
    "member": true,
    "until": "2026-12-20"
   },
@@ -2466,6 +2555,18 @@
    "until": "2026-12-20"
   },
   {
+   "ingr": "senap",
+   "chain": "Coop",
+   "store": "Stora Coop Bromma",
+   "name": "Senap i tub. ",
+   "brand": "Slotts",
+   "pack": "220 g.",
+   "krKg": 59.09,
+   "label": "2 för 26 kr",
+   "member": false,
+   "until": "2026-12-20"
+  },
+  {
    "ingr": "gullok",
    "chain": "Coop",
    "store": "Stora Coop Bromma",
@@ -2486,30 +2587,6 @@
    "pack": "700 g.",
    "krKg": 120.71,
    "label": "2 för 169 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "senap",
-   "chain": "Coop",
-   "store": "Stora Coop Bromma",
-   "name": "Senap i tub. ",
-   "brand": "Slotts",
-   "pack": "220 g.",
-   "krKg": 59.09,
-   "label": "2 för 26 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "blandfars",
-   "chain": "Coop",
-   "store": "Stora Coop Backaplan",
-   "name": "Blandfärs",
-   "brand": "Scan",
-   "pack": "800 g.",
-   "krKg": 87.38,
-   "label": "69.9 kr",
    "member": false,
    "until": "2026-12-20"
   },
@@ -2526,6 +2603,18 @@
    "until": "2026-12-20"
   },
   {
+   "ingr": "blandfars",
+   "chain": "Coop",
+   "store": "Stora Coop Backaplan",
+   "name": "Blandfärs",
+   "brand": "Scan",
+   "pack": "800 g.",
+   "krKg": 87.38,
+   "label": "69.9 kr",
+   "member": false,
+   "until": "2026-12-20"
+  },
+  {
    "ingr": "sotpotatis",
    "chain": "Coop",
    "store": "Stora Coop Backaplan",
@@ -2534,6 +2623,18 @@
    "pack": "",
    "krKg": 15,
    "label": "15 kr",
+   "member": false,
+   "until": "2026-12-20"
+  },
+  {
+   "ingr": "gullok",
+   "chain": "Coop",
+   "store": "Stora Coop Backaplan",
+   "name": "Gul lök",
+   "brand": "Sverige",
+   "pack": "Lösvikt.",
+   "krKg": 8,
+   "label": "8 kr",
    "member": false,
    "until": "2026-12-20"
   },
@@ -2558,30 +2659,6 @@
    "pack": "700 g.",
    "krKg": 120.71,
    "label": "2 för 169 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "gullok",
-   "chain": "Coop",
-   "store": "Stora Coop Backaplan",
-   "name": "Gul lök",
-   "brand": "Sverige",
-   "pack": "Lösvikt.",
-   "krKg": 8,
-   "label": "8 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "blandfars",
-   "chain": "Coop",
-   "store": "Stora Coop Stadion",
-   "name": "Blandfärs",
-   "brand": "Scan",
-   "pack": "800 g.",
-   "krKg": 87.38,
-   "label": "69.9 kr",
    "member": false,
    "until": "2026-12-20"
   },
@@ -2610,6 +2687,18 @@
    "until": "2026-12-20"
   },
   {
+   "ingr": "blandfars",
+   "chain": "Coop",
+   "store": "Stora Coop Stadion",
+   "name": "Blandfärs",
+   "brand": "Scan",
+   "pack": "800 g.",
+   "krKg": 87.38,
+   "label": "69.9 kr",
+   "member": false,
+   "until": "2026-12-20"
+  },
+  {
    "ingr": "gullok",
    "chain": "Coop",
    "store": "Stora Coop Stadion",
@@ -2622,18 +2711,6 @@
    "until": "2026-12-20"
   },
   {
-   "ingr": "kycklingfile",
-   "chain": "Coop",
-   "store": "Stora Coop Stadion",
-   "name": "Tvådelade kycklingfiléer",
-   "brand": "Guldfågeln",
-   "pack": "700 g.",
-   "krKg": 120.71,
-   "label": "2 för 169 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
    "ingr": "sotpotatis",
    "chain": "Coop",
    "store": "Stora Coop Stadion",
@@ -2642,6 +2719,18 @@
    "pack": "",
    "krKg": 15,
    "label": "15 kr",
+   "member": false,
+   "until": "2026-12-20"
+  },
+  {
+   "ingr": "kycklingfile",
+   "chain": "Coop",
+   "store": "Stora Coop Stadion",
+   "name": "Tvådelade kycklingfiléer",
+   "brand": "Guldfågeln",
+   "pack": "700 g.",
+   "krKg": 120.71,
+   "label": "2 för 169 kr",
    "member": false,
    "until": "2026-12-20"
   },
@@ -2682,11 +2771,23 @@
    "until": "2026-12-20"
   },
   {
+   "ingr": "blandfars",
+   "chain": "Lidl",
+   "store": "Lidl",
+   "name": "Blandfärs",
+   "brand": "MATRIKET",
+   "pack": "",
+   "krKg": 89.9,
+   "label": "89,9 kr/kg",
+   "member": true,
+   "until": "2026-12-20"
+  },
+  {
    "ingr": "kycklingfile",
    "chain": "Lidl",
    "store": "Lidl",
    "name": "Färsk kycklingbröstfilé",
-   "brand": "Matriket",
+   "brand": "MATRIKET",
    "pack": "1 kg",
    "krKg": 99,
    "label": "99 kr",
@@ -2715,6 +2816,18 @@
    "krKg": 351.76,
    "label": "299 kr",
    "member": false,
+   "until": "2026-12-20"
+  },
+  {
+   "ingr": "graddfil",
+   "chain": "Lidl",
+   "store": "Lidl",
+   "name": "Gräddfil",
+   "brand": "MATRIKET",
+   "pack": "300 ml",
+   "krKg": 30,
+   "label": "18 kr",
+   "member": true,
    "until": "2026-12-20"
   },
   {
