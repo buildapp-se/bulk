@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17",
+ "at": "2026-12-21",
  "stores": [
   {
    "chain": "Willys",
@@ -206,12 +206,12 @@
     "code": "101344201_ST"
    },
    "linser": {
-    "krKg": 31.13,
-    "kr": 24.9,
+    "krKg": 28.63,
+    "kr": 22.9,
     "pack": "800g",
-    "name": "Röda Linser Halvor",
+    "name": "Röda Linser Fotboll",
     "brand": "Al Emir",
-    "code": "101900787_ST"
+    "code": "101636897_ST"
    },
    "ris": {
     "krKg": 17.38,
@@ -278,8 +278,8 @@
     "code": "101273514_ST"
    },
    "paprika": {
-    "krKg": 59.9,
-    "kr": 59.9,
+    "krKg": 69.9,
+    "kr": 69.9,
     "pack": "ca: 200g",
     "name": "Paprika Röd Klass 1",
     "brand": "",
@@ -321,9 +321,9 @@
     "krKg": 52.45,
     "kr": 13.9,
     "pack": "400/265g",
-    "name": "Morötter Ärter Hela",
+    "name": "Morötter Ärter Tärnade",
     "brand": "Eldorado",
-    "code": "100435138_ST"
+    "code": "100435147_ST"
    },
    "spenat": {
     "krKg": 17.9,
@@ -793,12 +793,12 @@
     "code": "7392055078800"
    },
    "blandfars": {
-    "krKg": 101,
-    "kr": 101,
-    "pack": "2000 gram ungefärlig vikt",
+    "krKg": 99.9,
+    "kr": 49.95,
+    "pack": "500g",
     "name": "Blandfärs",
-    "brand": "Scan",
-    "code": "2320698900009"
+    "brand": "John's",
+    "code": "7392055078824"
    },
    "flaskfars": {
     "krKg": 67,
@@ -913,8 +913,8 @@
     "code": "7340191152670"
    },
    "paprika": {
-    "krKg": 69.9,
-    "kr": 69.9,
+    "krKg": 74.9,
+    "kr": 74.9,
     "pack": "220 gram ungefärlig vikt",
     "name": "Paprika Röd",
     "brand": "",
@@ -1081,12 +1081,12 @@
     "code": "7340011460046"
    },
    "parmesan": {
-    "krKg": 320.73,
-    "kr": 320.73,
-    "pack": "500 gram ungefärlig vikt",
-    "name": "Parmigiano Reggiano 22 Mån",
+    "krKg": 323.87,
+    "kr": 48.58,
+    "pack": "150 g",
+    "name": "Parmigiano Regggiano 12 Mån",
     "brand": "Coop",
-    "code": "2317236800006"
+    "code": "7340191182585"
    },
    "feta": {
     "krKg": 139.67,
@@ -1121,12 +1121,12 @@
     "code": "7340191163089"
    },
    "soja": {
-    "krKg": 227.64,
-    "kr": 56.91,
-    "pack": "250 ml",
-    "name": "Shoyu Japansk Soja",
-    "brand": "Renée Voltaire",
-    "code": "7340130502283"
+    "krKg": 256.67,
+    "kr": 38.5,
+    "pack": "150ml",
+    "name": "Sojasås Japansk",
+    "brand": "Blue Dragon",
+    "code": "5010338404406"
    },
    "ostronsas": {
     "krKg": 132.5,
@@ -1364,6 +1364,7 @@
    "brand": "LÖNNEBERGA",
    "pack": "620g",
    "krKg": 128.87,
+   "ordKrKg": 145,
    "label": "79,90/st",
    "member": false,
    "until": "2026-12-25"
@@ -1408,45 +1409,6 @@
    "until": "2026-12-25"
   },
   {
-   "ingr": "flaskfars",
-   "chain": "Willys",
-   "store": "Willys Ersboda",
-   "name": "Fläskfärs",
-   "brand": "GARANT",
-   "pack": "800g",
-   "krKg": 49.88,
-   "ordKrKg": 74.88,
-   "label": "39,90/st",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "kycklingfile",
-   "chain": "Willys",
-   "store": "Willys Ersboda",
-   "name": "Färsk kycklingbröstfilé",
-   "brand": "GARANT",
-   "pack": "Ca 850g",
-   "krKg": 109,
-   "ordKrKg": 125,
-   "label": "109/kg",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "senap",
-   "chain": "Willys",
-   "store": "Willys Ersboda",
-   "name": "Senap",
-   "brand": "SLOTTS",
-   "pack": "220g",
-   "krKg": 54.09,
-   "ordKrKg": 61.36,
-   "label": "11,90/st",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
    "ingr": "salsa",
    "chain": "Willys",
    "store": "Willys Ersboda",
@@ -1458,19 +1420,6 @@
    "label": "3 för 32,00",
    "member": false,
    "until": "2026-12-25"
-  },
-  {
-   "ingr": "kebabsas",
-   "chain": "Willys",
-   "store": "Willys Ersboda",
-   "name": "Kebabsås",
-   "brand": "SCHYSST KÄK",
-   "pack": "250ml",
-   "krKg": 80,
-   "ordKrKg": 103.6,
-   "label": "2 för 40,00",
-   "member": true,
-   "until": "2026-12-20"
   },
   {
    "ingr": "senap",
@@ -1551,45 +1500,6 @@
    "until": "2026-12-25"
   },
   {
-   "ingr": "flaskfars",
-   "chain": "Willys",
-   "store": "Willys Umeå Syd",
-   "name": "Fläskfärs",
-   "brand": "GARANT",
-   "pack": "800g",
-   "krKg": 49.88,
-   "ordKrKg": 74.88,
-   "label": "39,90/st",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "kycklingfile",
-   "chain": "Willys",
-   "store": "Willys Umeå Syd",
-   "name": "Färsk kycklingbröstfilé",
-   "brand": "GARANT",
-   "pack": "Ca 850g",
-   "krKg": 109,
-   "ordKrKg": 125,
-   "label": "109/kg",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "senap",
-   "chain": "Willys",
-   "store": "Willys Umeå Syd",
-   "name": "Senap",
-   "brand": "SLOTTS",
-   "pack": "220g",
-   "krKg": 54.09,
-   "ordKrKg": 61.36,
-   "label": "11,90/st",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
    "ingr": "salsa",
    "chain": "Willys",
    "store": "Willys Umeå Syd",
@@ -1601,19 +1511,6 @@
    "label": "3 för 32,00",
    "member": false,
    "until": "2026-12-25"
-  },
-  {
-   "ingr": "kebabsas",
-   "chain": "Willys",
-   "store": "Willys Umeå Syd",
-   "name": "Kebabsås",
-   "brand": "SCHYSST KÄK",
-   "pack": "250ml",
-   "krKg": 80,
-   "ordKrKg": 103.6,
-   "label": "2 för 40,00",
-   "member": true,
-   "until": "2026-12-20"
   },
   {
    "ingr": "senap",
@@ -1649,6 +1546,7 @@
    "brand": "LÖNNEBERGA",
    "pack": "620g",
    "krKg": 128.87,
+   "ordKrKg": 145,
    "label": "79,90/st",
    "member": false,
    "until": "2026-12-25"
@@ -1693,45 +1591,6 @@
    "until": "2026-12-25"
   },
   {
-   "ingr": "flaskfars",
-   "chain": "Willys",
-   "store": "Willys Klockarbäcken",
-   "name": "Fläskfärs",
-   "brand": "GARANT",
-   "pack": "800g",
-   "krKg": 49.88,
-   "ordKrKg": 74.88,
-   "label": "39,90/st",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "kycklingfile",
-   "chain": "Willys",
-   "store": "Willys Klockarbäcken",
-   "name": "Färsk kycklingbröstfilé",
-   "brand": "GARANT",
-   "pack": "Ca 850g",
-   "krKg": 109,
-   "ordKrKg": 125,
-   "label": "109/kg",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "senap",
-   "chain": "Willys",
-   "store": "Willys Klockarbäcken",
-   "name": "Senap",
-   "brand": "SLOTTS",
-   "pack": "220g",
-   "krKg": 54.09,
-   "ordKrKg": 61.36,
-   "label": "11,90/st",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
    "ingr": "salsa",
    "chain": "Willys",
    "store": "Willys Klockarbäcken",
@@ -1743,19 +1602,6 @@
    "label": "3 för 32,00",
    "member": false,
    "until": "2026-12-25"
-  },
-  {
-   "ingr": "kebabsas",
-   "chain": "Willys",
-   "store": "Willys Klockarbäcken",
-   "name": "Kebabsås",
-   "brand": "SCHYSST KÄK",
-   "pack": "250ml",
-   "krKg": 80,
-   "ordKrKg": 103.6,
-   "label": "2 för 40,00",
-   "member": true,
-   "until": "2026-12-20"
   },
   {
    "ingr": "senap",
@@ -1784,19 +1630,6 @@
    "until": "2026-12-25"
   },
   {
-   "ingr": "flaskfars",
-   "chain": "Willys",
-   "store": "Willys Hemma Rådhusesplanaden",
-   "name": "Fläskfärs",
-   "brand": "GARANT",
-   "pack": "500g",
-   "krKg": 59.8,
-   "ordKrKg": 89.8,
-   "label": "29,90/st",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
    "ingr": "notfars",
    "chain": "Willys",
    "store": "Willys Hemma Rådhusesplanaden",
@@ -1808,32 +1641,6 @@
    "label": "79,90/st",
    "member": true,
    "until": "2026-12-25"
-  },
-  {
-   "ingr": "kebabsas",
-   "chain": "Willys",
-   "store": "Willys Hemma Rådhusesplanaden",
-   "name": "Kebabsås",
-   "brand": "SCHYSST KÄK",
-   "pack": "250ml",
-   "krKg": 80,
-   "ordKrKg": 111.6,
-   "label": "2 för 40,00",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "senap",
-   "chain": "Willys",
-   "store": "Willys Hemma Rådhusesplanaden",
-   "name": "Senap",
-   "brand": "SLOTTS",
-   "pack": "220g",
-   "krKg": 58.64,
-   "ordKrKg": 67.73,
-   "label": "12,90/st",
-   "member": false,
-   "until": "2026-12-20"
   },
   {
    "ingr": "senap",
@@ -1914,45 +1721,6 @@
    "until": "2026-12-25"
   },
   {
-   "ingr": "flaskfars",
-   "chain": "Willys",
-   "store": "Willys Port 73",
-   "name": "Fläskfärs",
-   "brand": "GARANT",
-   "pack": "800g",
-   "krKg": 49.88,
-   "ordKrKg": 74.88,
-   "label": "39,90/st",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "kycklingfile",
-   "chain": "Willys",
-   "store": "Willys Port 73",
-   "name": "Färsk kycklingbröstfilé",
-   "brand": "GARANT",
-   "pack": "Ca 850g",
-   "krKg": 109,
-   "ordKrKg": 125,
-   "label": "109/kg",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "senap",
-   "chain": "Willys",
-   "store": "Willys Port 73",
-   "name": "Senap",
-   "brand": "SLOTTS",
-   "pack": "220g",
-   "krKg": 54.09,
-   "ordKrKg": 61.36,
-   "label": "11,90/st",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
    "ingr": "salsa",
    "chain": "Willys",
    "store": "Willys Port 73",
@@ -1964,19 +1732,6 @@
    "label": "3 för 32,00",
    "member": false,
    "until": "2026-12-25"
-  },
-  {
-   "ingr": "kebabsas",
-   "chain": "Willys",
-   "store": "Willys Port 73",
-   "name": "Kebabsås",
-   "brand": "SCHYSST KÄK",
-   "pack": "250ml",
-   "krKg": 80,
-   "ordKrKg": 103.6,
-   "label": "2 för 40,00",
-   "member": true,
-   "until": "2026-12-20"
   },
   {
    "ingr": "senap",
@@ -2057,45 +1812,6 @@
    "until": "2026-12-25"
   },
   {
-   "ingr": "flaskfars",
-   "chain": "Willys",
-   "store": "Willys Gamlestaden",
-   "name": "Fläskfärs",
-   "brand": "GARANT",
-   "pack": "800g",
-   "krKg": 49.88,
-   "ordKrKg": 74.88,
-   "label": "39,90/st",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "kycklingfile",
-   "chain": "Willys",
-   "store": "Willys Gamlestaden",
-   "name": "Färsk kycklingbröstfilé",
-   "brand": "GARANT",
-   "pack": "Ca 850g",
-   "krKg": 109,
-   "ordKrKg": 125,
-   "label": "109/kg",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "senap",
-   "chain": "Willys",
-   "store": "Willys Gamlestaden",
-   "name": "Senap",
-   "brand": "SLOTTS",
-   "pack": "220g",
-   "krKg": 54.09,
-   "ordKrKg": 61.36,
-   "label": "11,90/st",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
    "ingr": "salsa",
    "chain": "Willys",
    "store": "Willys Gamlestaden",
@@ -2107,19 +1823,6 @@
    "label": "3 för 32,00",
    "member": false,
    "until": "2026-12-25"
-  },
-  {
-   "ingr": "kebabsas",
-   "chain": "Willys",
-   "store": "Willys Gamlestaden",
-   "name": "Kebabsås",
-   "brand": "SCHYSST KÄK",
-   "pack": "250ml",
-   "krKg": 80,
-   "ordKrKg": 103.6,
-   "label": "2 för 40,00",
-   "member": true,
-   "until": "2026-12-20"
   },
   {
    "ingr": "senap",
@@ -2200,45 +1903,6 @@
    "until": "2026-12-25"
   },
   {
-   "ingr": "flaskfars",
-   "chain": "Willys",
-   "store": "Willys Mobilia",
-   "name": "Fläskfärs",
-   "brand": "GARANT",
-   "pack": "800g",
-   "krKg": 49.88,
-   "ordKrKg": 74.88,
-   "label": "39,90/st",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "kycklingfile",
-   "chain": "Willys",
-   "store": "Willys Mobilia",
-   "name": "Färsk kycklingbröstfilé",
-   "brand": "GARANT",
-   "pack": "Ca 850g",
-   "krKg": 109,
-   "ordKrKg": 125,
-   "label": "109/kg",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "senap",
-   "chain": "Willys",
-   "store": "Willys Mobilia",
-   "name": "Senap",
-   "brand": "SLOTTS",
-   "pack": "220g",
-   "krKg": 54.09,
-   "ordKrKg": 61.36,
-   "label": "11,90/st",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
    "ingr": "salsa",
    "chain": "Willys",
    "store": "Willys Mobilia",
@@ -2250,19 +1914,6 @@
    "label": "3 för 32,00",
    "member": false,
    "until": "2026-12-25"
-  },
-  {
-   "ingr": "kebabsas",
-   "chain": "Willys",
-   "store": "Willys Mobilia",
-   "name": "Kebabsås",
-   "brand": "SCHYSST KÄK",
-   "pack": "250ml",
-   "krKg": 80,
-   "ordKrKg": 103.6,
-   "label": "2 för 40,00",
-   "member": true,
-   "until": "2026-12-20"
   },
   {
    "ingr": "senap",
@@ -2291,484 +1942,161 @@
    "until": "2026-12-25"
   },
   {
-   "ingr": "lax",
-   "chain": "Coop",
-   "store": "Stora Coop Avion",
-   "name": "Färsk laxfilé",
-   "brand": "Harbour",
-   "pack": "Ca 1 kg.",
-   "krKg": 129,
-   "label": "129 kr",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "sotpotatis",
-   "chain": "Coop",
-   "store": "Stora Coop Avion",
-   "name": "Sötpotatis",
-   "brand": "Egypten",
-   "pack": "",
-   "krKg": 15,
-   "label": "15 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "gullok",
-   "chain": "Coop",
-   "store": "Stora Coop Avion",
-   "name": "Gul lök",
-   "brand": "Sverige",
-   "pack": "Lösvikt.",
-   "krKg": 8,
-   "label": "8 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "senap",
-   "chain": "Coop",
-   "store": "Stora Coop Avion",
-   "name": "Senap i tub. ",
-   "brand": "Slotts",
-   "pack": "220 g.",
-   "krKg": 59.09,
-   "label": "2 för 26 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "kycklingfile",
-   "chain": "Coop",
-   "store": "Stora Coop Avion",
-   "name": "Tvådelade kycklingfiléer",
-   "brand": "Guldfågeln",
-   "pack": "700 g.",
-   "krKg": 120.71,
-   "label": "2 för 169 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "lax",
-   "chain": "Coop",
-   "store": "Stora Coop Ersboda",
-   "name": "Färsk laxfilé",
-   "brand": "Harbour",
-   "pack": "Ca 1 kg.",
-   "krKg": 129,
-   "label": "129 kr",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "sotpotatis",
-   "chain": "Coop",
-   "store": "Stora Coop Ersboda",
-   "name": "Sötpotatis",
-   "brand": "Egypten",
-   "pack": "",
-   "krKg": 15,
-   "label": "15 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "gullok",
-   "chain": "Coop",
-   "store": "Stora Coop Ersboda",
-   "name": "Gul lök",
-   "brand": "Sverige",
-   "pack": "Lösvikt.",
-   "krKg": 8,
-   "label": "8 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "senap",
-   "chain": "Coop",
-   "store": "Stora Coop Ersboda",
-   "name": "Senap i tub. ",
-   "brand": "Slotts",
-   "pack": "220 g.",
-   "krKg": 59.09,
-   "label": "2 för 26 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "kycklingfile",
-   "chain": "Coop",
-   "store": "Stora Coop Ersboda",
-   "name": "Tvådelade kycklingfiléer",
-   "brand": "Guldfågeln",
-   "pack": "700 g.",
-   "krKg": 120.71,
-   "label": "2 för 169 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "lax",
-   "chain": "Coop",
-   "store": "Stora Coop Tomtebo",
-   "name": "Färsk laxfilé",
-   "brand": "Harbour",
-   "pack": "Ca 1 kg.",
-   "krKg": 129,
-   "label": "129 kr",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "senap",
-   "chain": "Coop",
-   "store": "Stora Coop Tomtebo",
-   "name": "Senap i tub. ",
-   "brand": "Slotts",
-   "pack": "220 g.",
-   "krKg": 59.09,
-   "label": "2 för 26 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "sotpotatis",
-   "chain": "Coop",
-   "store": "Stora Coop Tomtebo",
-   "name": "Sötpotatis",
-   "brand": "Egypten",
-   "pack": "",
-   "krKg": 15,
-   "label": "15 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "kycklingfile",
-   "chain": "Coop",
-   "store": "Stora Coop Tomtebo",
-   "name": "Tvådelade kycklingfiléer",
-   "brand": "Guldfågeln",
-   "pack": "700 g.",
-   "krKg": 120.71,
-   "label": "2 för 169 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "gullok",
-   "chain": "Coop",
-   "store": "Stora Coop Tomtebo",
-   "name": "Gul lök",
-   "brand": "Sverige",
-   "pack": "Lösvikt.",
-   "krKg": 8,
-   "label": "8 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "lax",
-   "chain": "Coop",
-   "store": "Coop City Umeå",
-   "name": "Färsk laxfilé",
-   "brand": "Harbour",
-   "pack": "Ca 1 kg.",
-   "krKg": 129,
-   "label": "129 kr",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "gullok",
-   "chain": "Coop",
-   "store": "Coop City Umeå",
-   "name": "Gul lök/Morötter/Palsternacka",
-   "brand": "Coop",
-   "pack": "500-1000 g.",
-   "krKg": 10,
-   "label": "10 kr",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
    "ingr": "notfars",
    "chain": "Coop",
-   "store": "Coop City Umeå",
+   "store": "Stora Coop Avion",
    "name": "Nötfärs",
    "brand": "Nyhléns Hugosons",
    "pack": "800g",
-   "krKg": 143.75,
-   "label": "115 kr",
+   "krKg": 123.75,
+   "label": "99 kr",
    "member": true,
-   "until": "2026-12-20"
+   "until": "2026-12-27"
   },
   {
-   "ingr": "kycklingfile",
+   "ingr": "vitkal",
    "chain": "Coop",
-   "store": "Stora Coop Bromma",
-   "name": "Färsk kycklingfilé",
-   "brand": "Familjefågel",
-   "pack": "450 g.",
-   "krKg": 87.78,
-   "label": "2 för 79 kr",
+   "store": "Stora Coop Avion",
+   "name": "Vitkål",
+   "brand": "Tyskland",
+   "pack": "",
+   "krKg": 10,
+   "label": "10 kr",
+   "member": false,
+   "until": "2026-12-27"
+  },
+  {
+   "ingr": "notfars",
+   "chain": "Coop",
+   "store": "Stora Coop Ersboda",
+   "name": "Nötfärs",
+   "brand": "Nyhléns Hugosons",
+   "pack": "800g",
+   "krKg": 123.75,
+   "label": "99 kr",
    "member": true,
-   "until": "2026-12-20"
+   "until": "2026-12-27"
+  },
+  {
+   "ingr": "vitkal",
+   "chain": "Coop",
+   "store": "Stora Coop Ersboda",
+   "name": "Vitkål",
+   "brand": "Tyskland",
+   "pack": "",
+   "krKg": 10,
+   "label": "10 kr",
+   "member": false,
+   "until": "2026-12-27"
+  },
+  {
+   "ingr": "notfars",
+   "chain": "Coop",
+   "store": "Stora Coop Tomtebo",
+   "name": "Nötfärs",
+   "brand": "Nyhléns Hugosons",
+   "pack": "800g",
+   "krKg": 123.75,
+   "label": "99 kr",
+   "member": true,
+   "until": "2026-12-27"
+  },
+  {
+   "ingr": "vitkal",
+   "chain": "Coop",
+   "store": "Stora Coop Tomtebo",
+   "name": "Vitkål",
+   "brand": "Tyskland",
+   "pack": "",
+   "krKg": 10,
+   "label": "10 kr",
+   "member": false,
+   "until": "2026-12-27"
   },
   {
    "ingr": "blandfars",
    "chain": "Coop",
-   "store": "Stora Coop Bromma",
+   "store": "Coop City Umeå",
    "name": "Blandfärs",
    "brand": "Scan",
    "pack": "800 g.",
-   "krKg": 87.38,
-   "label": "69.9 kr",
+   "krKg": 99.88,
+   "label": "79.9 kr",
    "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "lax",
-   "chain": "Coop",
-   "store": "Stora Coop Bromma",
-   "name": "Färsk laxfilé",
-   "brand": "Harbour",
-   "pack": "Ca 1 kg.",
-   "krKg": 129,
-   "label": "129 kr",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "sotpotatis",
-   "chain": "Coop",
-   "store": "Stora Coop Bromma",
-   "name": "Sötpotatis",
-   "brand": "Egypten",
-   "pack": "",
-   "krKg": 15,
-   "label": "15 kr",
-   "member": false,
-   "until": "2026-12-20"
+   "until": "2026-12-27"
   },
   {
    "ingr": "senap",
    "chain": "Coop",
    "store": "Stora Coop Bromma",
-   "name": "Senap i tub. ",
-   "brand": "Slotts",
-   "pack": "220 g.",
-   "krKg": 59.09,
-   "label": "2 för 26 kr",
+   "name": "Senap",
+   "brand": "Coop",
+   "pack": "500 g.",
+   "krKg": 25,
+   "label": "2 för 25 kr",
    "member": false,
-   "until": "2026-12-20"
+   "until": "2026-12-27"
   },
   {
-   "ingr": "gullok",
+   "ingr": "vitkal",
    "chain": "Coop",
    "store": "Stora Coop Bromma",
-   "name": "Gul lök",
-   "brand": "Sverige",
-   "pack": "Lösvikt.",
-   "krKg": 8,
-   "label": "8 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "kycklingfile",
-   "chain": "Coop",
-   "store": "Stora Coop Bromma",
-   "name": "Tvådelade kycklingfiléer",
-   "brand": "Guldfågeln",
-   "pack": "700 g.",
-   "krKg": 120.71,
-   "label": "2 för 169 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "lax",
-   "chain": "Coop",
-   "store": "Stora Coop Backaplan",
-   "name": "Färsk laxfilé",
-   "brand": "Harbour",
-   "pack": "Ca 1 kg.",
-   "krKg": 129,
-   "label": "129 kr",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "blandfars",
-   "chain": "Coop",
-   "store": "Stora Coop Backaplan",
-   "name": "Blandfärs",
-   "brand": "Scan",
-   "pack": "800 g.",
-   "krKg": 87.38,
-   "label": "69.9 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "sotpotatis",
-   "chain": "Coop",
-   "store": "Stora Coop Backaplan",
-   "name": "Sötpotatis",
-   "brand": "Egypten",
+   "name": "Vitkål",
+   "brand": "Tyskland",
    "pack": "",
-   "krKg": 15,
-   "label": "15 kr",
+   "krKg": 10,
+   "label": "10 kr",
    "member": false,
-   "until": "2026-12-20"
+   "until": "2026-12-27"
   },
   {
-   "ingr": "gullok",
+   "ingr": "vitkal",
    "chain": "Coop",
    "store": "Stora Coop Backaplan",
-   "name": "Gul lök",
-   "brand": "Sverige",
-   "pack": "Lösvikt.",
-   "krKg": 8,
-   "label": "8 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "senap",
-   "chain": "Coop",
-   "store": "Stora Coop Backaplan",
-   "name": "Senap i tub. ",
-   "brand": "Slotts",
-   "pack": "220 g.",
-   "krKg": 59.09,
-   "label": "2 för 26 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "kycklingfile",
-   "chain": "Coop",
-   "store": "Stora Coop Backaplan",
-   "name": "Tvådelade kycklingfiléer",
-   "brand": "Guldfågeln",
-   "pack": "700 g.",
-   "krKg": 120.71,
-   "label": "2 för 169 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "lax",
-   "chain": "Coop",
-   "store": "Stora Coop Stadion",
-   "name": "Färsk laxfilé",
-   "brand": "Harbour",
-   "pack": "Ca 1 kg.",
-   "krKg": 129,
-   "label": "129 kr",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "kycklingfile",
-   "chain": "Coop",
-   "store": "Stora Coop Stadion",
-   "name": "Färsk kycklingfilé",
-   "brand": "Familjefågel",
-   "pack": "450 g.",
-   "krKg": 87.78,
-   "label": "2 för 79 kr",
-   "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "blandfars",
-   "chain": "Coop",
-   "store": "Stora Coop Stadion",
-   "name": "Blandfärs",
-   "brand": "Scan",
-   "pack": "800 g.",
-   "krKg": 87.38,
-   "label": "69.9 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "gullok",
-   "chain": "Coop",
-   "store": "Stora Coop Stadion",
-   "name": "Gul lök",
-   "brand": "Sverige",
-   "pack": "Lösvikt.",
-   "krKg": 8,
-   "label": "8 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "sotpotatis",
-   "chain": "Coop",
-   "store": "Stora Coop Stadion",
-   "name": "Sötpotatis",
-   "brand": "Egypten",
+   "name": "Vitkål",
+   "brand": "Tyskland",
    "pack": "",
-   "krKg": 15,
-   "label": "15 kr",
+   "krKg": 10,
+   "label": "10 kr",
    "member": false,
-   "until": "2026-12-20"
+   "until": "2026-12-27"
   },
   {
-   "ingr": "kycklingfile",
+   "ingr": "vitkal",
    "chain": "Coop",
    "store": "Stora Coop Stadion",
-   "name": "Tvådelade kycklingfiléer",
-   "brand": "Guldfågeln",
-   "pack": "700 g.",
-   "krKg": 120.71,
-   "label": "2 för 169 kr",
+   "name": "Vitkål",
+   "brand": "Tyskland",
+   "pack": "",
+   "krKg": 10,
+   "label": "10 kr",
    "member": false,
-   "until": "2026-12-20"
+   "until": "2026-12-27"
   },
   {
    "ingr": "senap",
    "chain": "Coop",
    "store": "Stora Coop Stadion",
-   "name": "Senap i tub. ",
-   "brand": "Slotts",
-   "pack": "220 g.",
-   "krKg": 59.09,
-   "label": "2 för 26 kr",
+   "name": "Senap",
+   "brand": "Coop",
+   "pack": "500 g.",
+   "krKg": 25,
+   "label": "2 för 25 kr",
    "member": false,
-   "until": "2026-12-20"
+   "until": "2026-12-27"
   },
   {
-   "ingr": "paprika",
+   "ingr": "gullok",
    "chain": "Lidl",
    "store": "Lidl",
-   "name": "Paprikamix",
-   "brand": "",
-   "pack": "1 kg",
-   "krKg": 34.9,
-   "label": "34,9 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "gurka",
-   "chain": "Lidl",
-   "store": "Lidl",
-   "name": "Gurka",
-   "brand": "RYNECZEK LIDLA",
+   "name": "Gul lök",
+   "brand": "QUALITÉ SUISSE",
    "pack": "",
-   "krKg": 35.36,
-   "label": "9,9 kr/st",
-   "member": true,
-   "until": "2026-12-20"
+   "krKg": 6.9,
+   "ordKrKg": 10.9,
+   "label": "6,9 kr/kg",
+   "member": false,
+   "until": "2026-12-27"
   },
   {
    "ingr": "blandfars",
@@ -2780,43 +2108,31 @@
    "krKg": 89.9,
    "label": "89,9 kr/kg",
    "member": true,
-   "until": "2026-12-20"
+   "until": "2026-12-27"
   },
   {
-   "ingr": "kycklingfile",
+   "ingr": "senap",
    "chain": "Lidl",
    "store": "Lidl",
-   "name": "Färsk kycklingbröstfilé",
-   "brand": "MATRIKET",
-   "pack": "1 kg",
-   "krKg": 99,
-   "label": "99 kr",
+   "name": "Senapssill",
+   "brand": "Nautica",
+   "pack": "550 g",
+   "krKg": 90.55,
+   "label": "24,9 kr",
    "member": false,
-   "until": "2026-12-20"
+   "until": "2026-12-27"
   },
   {
-   "ingr": "lax",
+   "ingr": "senap",
    "chain": "Lidl",
    "store": "Lidl",
-   "name": "Laxfilé hel sida",
+   "name": "Senapssill",
    "brand": "",
-   "pack": "",
-   "krKg": 129,
-   "label": "129 kr/kg",
+   "pack": "230 g",
+   "krKg": 153.64,
+   "label": "16,9 kr",
    "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "parmesan",
-   "chain": "Lidl",
-   "store": "Lidl",
-   "name": "Parmigiano Reggiano",
-   "brand": "DELUXE",
-   "pack": "850 g",
-   "krKg": 351.76,
-   "label": "299 kr",
-   "member": false,
-   "until": "2026-12-20"
+   "until": "2026-12-27"
   },
   {
    "ingr": "graddfil",
@@ -2824,47 +2140,11 @@
    "store": "Lidl",
    "name": "Gräddfil",
    "brand": "MATRIKET",
-   "pack": "300 ml",
-   "krKg": 30,
-   "label": "18 kr",
+   "pack": "500 ml",
+   "krKg": 25.8,
+   "label": "12,9 kr",
    "member": true,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "senap",
-   "chain": "Lidl",
-   "store": "Lidl",
-   "name": "Senap stark & söt",
-   "brand": "GRAVELEIJS",
-   "pack": "280 g",
-   "krKg": 88.93,
-   "label": "24,9 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "senap",
-   "chain": "Lidl",
-   "store": "Lidl",
-   "name": "Senap stark",
-   "brand": "VÄSTERVIKS",
-   "pack": "300 g",
-   "krKg": 93.44,
-   "label": "29,9 kr",
-   "member": false,
-   "until": "2026-12-20"
-  },
-  {
-   "ingr": "sojafars",
-   "chain": "Lidl",
-   "store": "Lidl",
-   "name": "Vegofärs",
-   "brand": "ANAMMA",
-   "pack": "1 kg",
-   "krKg": 67.9,
-   "label": "67,9 kr",
-   "member": false,
-   "until": "2026-12-20"
+   "until": "2026-12-27"
   }
  ]
 }
