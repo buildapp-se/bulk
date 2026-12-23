@@ -7,7 +7,8 @@ import { haptic } from './haptics.ts';
 // Structural changes (boxes/kits/proteins) keep per-box edits: overrides are keyed by stable box ids. Only boxes that are gone lose theirs.
 const structural = (f: (p: Plan) => Partial<Plan>) => { haptic(); setPlan((p) => { const n = { ...p, ...f(p) }; return { ...n, overrides: pruneOverrides(n) }; }); };
 
-export const setBoxes = (n: number) => structural(() => ({ boxes: Math.min(40, Math.max(1, n)) }));
+export const MAX_BOXES = 40;
+export const setBoxes = (n: number) => structural(() => ({ boxes: Math.min(MAX_BOXES, Math.max(1, n)) }));
 
 export const toggleKit = (id: string) =>
   structural((p) => ({ kits: p.kits.includes(id) ? p.kits.filter((k) => k !== id) : [...p.kits, id] }));
@@ -75,7 +76,10 @@ export const swapBoxes = (a: number, b: number) => {
   haptic(14);
   setPlan((p) => {
     const boxes = resolveBoxes(p);
-    const slots = (i: number) => ({ protein: boxes[i].protein?.id ?? null, kit: boxes[i].kit?.id ?? null, carb: boxes[i].carb?.id ?? null, veg: boxes[i].veg?.id ?? null });
+    // An empty slot moves as "cleared" (null), but not one that is empty only because nothing is picked yet: that would
+    // keep the box empty after the pick. Carb and veg follow the kit unless they were cleared.
+    const slots = (i: number) => Object.fromEntries((['protein', 'kit', 'carb', 'veg'] as const).map((s) => [s, boxes[i][s]?.id ?? null] as const)
+      .filter(([s, id]) => id !== null || p.overrides[boxes[i].id]?.[s] === null || (s === 'protein' && p.proteins.length > 0) || (s === 'kit' && p.kits.length > 0)));
     return { ...p, overrides: { ...p.overrides, [boxes[a].id]: slots(b), [boxes[b].id]: slots(a) } };
   });
 };

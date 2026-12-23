@@ -4,7 +4,7 @@ import { Fragment } from 'react';
 import { t } from '@/i18n/sv';
 import { BASES, KITS, PROTEINS, INGR, CARBS, VEGS, byId, DEFAULT_METHOD, type Base, type Kit, type KitItem, type MethodId } from '@/lib/data';
 import { calcBox, fmtG, fmtMin, fmtQty, nf, spare, split } from '@/lib/calc';
-import { setBoxes, setMethod, setVegMode, toggleKit, toggleProtein } from '@/lib/actions';
+import { MAX_BOXES, setBoxes, setMethod, setVegMode, toggleKit, toggleProtein } from '@/lib/actions';
 import { useBatch } from '@/lib/useBatch';
 import { Num } from './Num';
 import { Segmented, spring, stagger } from './ui';
@@ -78,7 +78,7 @@ export function BoxCount() {
     {left.map((x) => (
       <p key={x.name} className="flex flex-wrap items-baseline gap-x-2 text-[13px] text-muted">
         <span>{t.spare(x.name, fmtG(x.bought), fmtG(x.need), x.extra)}</span>
-        <button className="hit underline" onClick={() => setBoxes(n + x.extra)}>{t.spareUse(n + x.extra)}</button>
+        {n < MAX_BOXES && <button className="hit underline" onClick={() => setBoxes(n + x.extra)}>{t.spareUse(Math.min(MAX_BOXES, n + x.extra))}</button>}
       </p>
     ))}
     </div>

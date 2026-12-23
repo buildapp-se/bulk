@@ -737,6 +737,13 @@ const after = resolveBoxes(P());
 const look = (b: Box) => [b.kit?.id, b.protein?.id, b.carb?.id, b.veg?.id];
 eq('swapBoxes', [same, look(before[0]), look(after[0]), look(after[4]), after[0].id, after[4].id],
   [true, [undefined, undefined, undefined, undefined], look(before[4]), look(before[0]), before[0].id, before[4].id]);
+// Swapping before any protein is picked must not pin "none": the boxes stayed empty when the protein was ticked afterwards.
+const midSwap = P();
+S.setPlan((p) => ({ ...p, kits: ['teriyaki', 'grekisk'], proteins: [], kitProtein: {}, overrides: {} }));
+A.swapBoxes(0, 5);
+S.setPlan((p) => ({ ...p, proteins: [{ id: 'kyckling', method: 'ugn' }] }));
+eq('swap before the protein is picked', resolveBoxes(P()).map((b) => `${b.kit?.id[0]}${missing(b).length}`), ['g0', 't0', 't0', 'g0', 'g0', 't0']);
+S.setPlan(midSwap);
 // Rensa allt: batch and cooking progress go, goal, box count, veg mode and region stay.
 S.setCook({ done: { a: true }, bought: { b: true }, sub: { c: true }, ready: '18:00', at: 1, last: 2, clocks: { x: { end: 5 } } });
 const cookSaved = JSON.parse(mem.get(CKEY)!).ready;
@@ -746,8 +753,8 @@ A.clearAll();
 eq('home survives clearAll', [mem.get('bulk:home:v1'), S.homeStore.get().have], ['{"have":{"sojasas":true}}', { sojasas: true }]);
 eq('clearAll', [cookSaved, P().kits, P().proteins, P().kitProtein, P().kitCarb, P().kitVeg, P().overrides, P().boxes, P().goal.weight, P().vegMode, P().region, S.cookStore.get()],
   ['18:00', [], [], {}, {}, {}, {}, 6, 90, 'frysta', 'Malmö', { done: {}, bought: {}, sub: {}, ready: null, at: null, last: null, clocks: {} }]);
-// Every button gives a tick: 23 light ones (8 ms), the two big changes (swap, Rensa allt) a longer one; setGoal and a no-op swap none.
-eq('haptics', [buzz.filter((ms) => ms === 8).length, buzz.filter((ms) => ms === 14).length, buzz.length], [23, 2, 25]);
+// Every button gives a tick: 23 light ones (8 ms), the big changes (two swaps, Rensa allt) a longer one; setGoal and a no-op swap none.
+eq('haptics', [buzz.filter((ms) => ms === 8).length, buzz.filter((ms) => ms === 14).length, buzz.length], [23, 3, 26]);
 // Fresh store instances (a query string gives a new module): nothing saved keeps the defaults object; a saved cook merges
 // over the defaults; a set before any read builds on the saved plan; no window (server render) never reads storage.
 const fresh = async (tag: string): Promise<typeof S> => import(`../src/lib/store.ts?${tag}`);
