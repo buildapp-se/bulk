@@ -7,6 +7,7 @@ import { BASES, byId, CARBS, KITS, PROTEINS, VEGS, type Kit, type Protein } from
 import { calcBox, fmtQty, nf, type Part } from '@/lib/calc';
 import { cost, nearZero, prepTree, protPrep, type Cost, type Job, type Pick, type PNode } from '@/lib/prep';
 import { sendPrep } from '@/lib/actions';
+import { prepStore, usePrep } from '@/lib/store';
 import { useBatch } from '@/lib/useBatch';
 import { haptic } from '@/lib/haptics';
 import { KitArt } from './KitArt';
@@ -21,7 +22,8 @@ interface View { kit: string; protein: string }
 /** The prep explorer: not a step in the flow. Browse each protein's tree, open recipes, mark kit × protein, send to Välj. */
 export function Prep() {
   const router = useRouter();
-  const [sel, setSel] = useState<Sel>({});
+  const { sel } = usePrep();
+  const setSel = (f: (s: Sel) => Sel) => prepStore.set((s) => ({ sel: f(s.sel) }));
   const [view, setView] = useState<View | null>(null);
   const picks = useMemo<Pick[]>(() => Object.entries(sel).map(([k, p]) => ({ kit: byId(KITS, k), protein: byId(PROTEINS, p) })), [sel]);
   const now = useMemo(() => cost(picks), [picks]);
@@ -29,12 +31,13 @@ export function Prep() {
   const bill = useMemo(() => (picks.length ? pr.shop(picks) : null), [pr, picks]);
   const mark = (kit: Kit, p: Protein) => {
     haptic();
-    setSel((s) => { const n = { ...s }; if (n[kit.id] === p.id) delete n[kit.id]; else n[kit.id] = p.id; return n; });
+    setSel((s) => { const n: Record<string, string> = { ...s }; if (n[kit.id] === p.id) delete n[kit.id]; else n[kit.id] = p.id; return n; });
   };
   const open = (kit: Kit, p: Protein) => { haptic(); setView((v) => (v?.kit === kit.id && v.protein === p.id ? null : { kit: kit.id, protein: p.id })); };
   const send = () => {
     haptic(14);
     sendPrep({ ...sel }, [...new Set(Object.values(sel))].map((id) => ({ id, method: protPrep(byId(PROTEINS, id)).m })));
+    setSel(() => ({}));
     router.push('/', { transitionTypes: ['nav-back'] });
   };
   const c: Ctx = { sel, picks, now, mark, view, open, pr };
@@ -83,7 +86,7 @@ export function Prep() {
                 {bill && bill.pantry.n > 0 && <span className="opacity-75">{t.price.pantry(bill.pantry.n, nf(bill.pantry.kr))}</span>}
               </div>
               <div className="flex items-center justify-end gap-2">
-                <button onClick={() => { haptic(); setSel({}); }} className="px-2 py-1.5 text-sm opacity-75 hover:opacity-100">{t.prep.clear}</button>
+                <button onClick={() => { haptic(); setSel(() => ({})); }} className="px-2 py-1.5 text-sm opacity-75 hover:opacity-100">{t.prep.clear}</button>
                 <motion.button whileTap={{ scale: 0.96 }} onClick={send} className="rounded-full bg-surface px-4 py-2 text-sm font-medium text-ink">{t.prep.send} →</motion.button>
               </div>
             </div>

@@ -792,6 +792,13 @@ const had = F4.planStore.get().boxes;
 mem.clear(); F4.planStore.onStorage({ key: null } as StorageEvent);
 eq('store: storage cleared', [had, F4.planStore.get().boxes, F4.homeStore.get()], [12, DEFAULT_PLAN.boxes, { have: {} }]);
 (globalThis as { window?: unknown }).window = win;
+// Prepp's marks: kept for the visit, in sessionStorage only; a kit or protein a deploy removed goes instead of crashing the page.
+const visit = new Map([['bulk:prep:v1', JSON.stringify({ sel: { pesto: 'kyckling', borta: 'kyckling', chili: 'borta' } })]]);
+(globalThis as { sessionStorage?: unknown }).sessionStorage = { getItem: (k: string) => visit.get(k) ?? null, setItem: (k: string, v: string) => void visit.set(k, v) };
+const F5 = await fresh('prep');
+const marks = F5.prepStore.get().sel;
+F5.prepStore.set((s) => ({ sel: { ...s.sel, dill: 'lax' } }));
+eq('prep marks survive a reload', [marks, JSON.parse(visit.get('bulk:prep:v1')!).sel, mem.has('bulk:prep:v1')], [{ pesto: 'kyckling' }, { pesto: 'kyckling', dill: 'lax' }, false]);
 // The hooks render the defaults on the server (static export), so hydration matches.
 const { createElement } = await import('react');
 const { renderToString } = await import('react-dom/server');
