@@ -497,8 +497,9 @@ export function schedule(calcs: BoxCalc[], p: Plan): Schedule {
   // Prep sits right before the oven session, after the long jobs are already going.
   const t0 = Math.min(0, ...steps.filter((s) => !isLong(s)).map((s) => s.t));
   const form = steps.some((s) => s.track === 'form');
-  steps.unshift({ id: 'prep', track: 'prep', t: t0 - prepDur, dur: prepDur, title: 'Förbered allt', rows: prepRows.length ? prepRows : undefined,
-    details: `${form || !oven ? '' : 'Sätt ugnen på 200 °C varmluft. '}${steps.filter((s) => s.track === 'sousvide' && !isLong(s)).map((s) => `Sätt sous vide-badet på ${s.temp} °C. `).join('')}${oven ? 'Det som ska in i ugnen: blanda med olja, salt, peppar och vitlökspulver. Ingen smaksättning ännu.' : ''}`.trim() });
+  const prepText = `${form || !oven ? '' : 'Sätt ugnen på 200 °C varmluft. '}${steps.filter((s) => s.track === 'sousvide' && !isLong(s)).map((s) => `Sätt sous vide-badet på ${s.temp} °C. `).join('')}${oven ? 'Det som ska in i ugnen: blanda med olja, salt, peppar och vitlökspulver. Ingen smaksättning ännu.' : ''}`.trim();
+  // Nothing to cut and no oven or bath to heat (pesto, fried färs, frozen veg): no empty step.
+  if (prepRows.length || prepText) steps.unshift({ id: 'prep', track: 'prep', t: t0 - prepDur, dur: prepDur, title: 'Förbered allt', rows: prepRows.length ? prepRows : undefined, details: prepText });
 
   for (const c of ovenCarbs) steps.push({ id: `carb-${c.id}`, track: 'ugn', t: E - c.oven!, dur: c.oven!, temp: 200, title: `${c.name} in`, what: `${c.name} i ugnen`, details: 'Ett lager på bakplåtspapper. Vänd halvvägs.' });
   // Whole fillets get their own id, so kyckling in bitar and hel can share one oven session.

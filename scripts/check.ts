@@ -631,14 +631,16 @@ eq('no frozen veg line', sch.steps.find((s) => s.id === 'portion')?.details, 'LÃ
 const noOven = sch2({ ...DEFAULT_PLAN, kits: ['carnitas'], proteins: [{ id: 'flaskkarre', method: 'form' }] }).steps;
 eq('no oven: portion after the rice', [noOven.find((s) => s.id === 'portion')?.t, noOven.some((s) => s.id === 'out'), noOven.find((s) => s.id === 'prep')?.details, noOven.find((s) => s.id === 'form-up')?.title], [15, false, '', 'Ta ut formen']);
 // Every kit with every protein, method, carb and veg mode: nothing is still cooking when the boxes are packed.
-const late: string[] = [];
+const late: string[] = [], blank: string[] = [];
 for (const k of KITS) for (const id of k.protein) for (const method of Object.keys(byId(PROTEINS, id).methods) as Plan['proteins'][number]['method'][]) for (const cb of CARBS) for (const vegMode of ['rostade', 'frysta'] as const) {
   const st = sch2({ ...DEFAULT_PLAN, boxes: 1, kits: [k.id], proteins: [{ id, method }], kitCarb: { [k.id]: cb.id }, vegMode }).steps;
+  if (st.some((s) => !s.details && !s.rows)) blank.push(`${k.id} ${id} ${method} ${cb.id} ${vegMode}`);
   const at = st.find((s) => s.id === 'portion')!.t;
   const s = st.find((x) => x.track !== 'klar' && x.t + x.dur > at);
   if (s) late.push(`${k.id} ${id} ${method} ${cb.id} ${vegMode}: ${s.id} ends after ${at}`);
 }
 eq('packed before everything is cooked', [late.length, late[0]], [0, undefined]);
+eq('steps with nothing in them', [blank.length, blank[0]], [0, undefined]);
 
 // Golden schedule (2026-11-24): two plans that between them use every method, every base, a sauce kit, stove, oven and
 // frozen veg, rendered as text and compared with scripts/check-schedule.txt. Read through by hand when written: the steps,
