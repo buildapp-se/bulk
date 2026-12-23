@@ -9,7 +9,7 @@ import { clearAll, resetBox, setKitCarb, setKitProtein, setKitVeg, setSlot, swap
 import { useBatch } from '@/lib/useBatch';
 import { haptic } from '@/lib/haptics';
 import { Num } from './Num';
-import { Pill, spring } from './ui';
+import { Pill, spring, useArmed } from './ui';
 import { KitArt } from './KitArt';
 
 export function BatchPanel() {
@@ -121,17 +121,11 @@ function Field({ label, value, onChange, children }: { label: string; value: str
   );
 }
 
-/** Two taps to clear: the first arms it for 3 s, so a stray tap never wipes the batch. */
 function ClearAll() {
-  const [armed, setArmed] = useState(false);
-  useEffect(() => {
-    if (!armed) return;
-    const id = setTimeout(() => setArmed(false), 3000);
-    return () => clearTimeout(id);
-  }, [armed]);
+  const [armed, tap] = useArmed(clearAll);
   return (
-    <motion.button layout transition={spring} onClick={() => { if (armed) { clearAll(); setArmed(false); } else { haptic(); setArmed(true); } }}
-      aria-label={t.box.clearAll} title={t.box.clearAll}
+    <motion.button layout transition={spring} onClick={tap}
+      aria-label={armed ? t.box.clearSure : t.box.clearAll} title={t.box.clearAll}
       className={`hit flex h-8 items-center justify-center rounded-full text-[13px] transition-colors ${armed ? 'bg-warn px-3 font-semibold text-on-ink' : 'w-8 text-muted hover:bg-sunken hover:text-ink'}`}>
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span key={String(armed)} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }}>

@@ -1,5 +1,6 @@
 'use client';
 import { motion } from 'motion/react';
+import { useEffect, useState } from 'react';
 import { haptic } from '@/lib/haptics';
 
 /** iOS-style segmented control with a sliding pill (shared layoutId per control). `two` = two columns, for four options in a narrow card. */
@@ -36,6 +37,17 @@ export function Pill({ on, onClick, children, hue }: { on: boolean; onClick: () 
       {children}
     </motion.button>
   );
+}
+
+/** Two taps for something that can't be undone: the first arms it for 3 s, so a stray tap never wipes anything. */
+export function useArmed(run: () => void): [armed: boolean, tap: () => void] {
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!armed) return;
+    const id = setTimeout(() => setArmed(false), 3000);
+    return () => clearTimeout(id);
+  }, [armed]);
+  return [armed, () => { if (armed) run(); else haptic(); setArmed(!armed); }];
 }
 
 export const spring = { type: 'spring', stiffness: 380, damping: 32 } as const;

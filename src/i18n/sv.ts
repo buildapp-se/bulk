@@ -34,7 +34,7 @@ export const sv = {
   toIngredients: 'Visa ingredienser',
   toCook: 'Börja laga',
   box: { title: (n: number) => `Låda ${n}`, clear: 'Töm', empty: 'Saknas', reset: 'Återställ lådan', drag: 'Håll inne och dra för att byta plats',
-    mixed: 'Blandat', pick: 'Välj', chosen: 'Valda', others: 'Övriga', frozen: '(fryst)', clearAll: 'Rensa allt', clearAsk: 'Rensa?' },
+    mixed: 'Blandat', pick: 'Välj', chosen: 'Valda', others: 'Övriga', frozen: '(fryst)', clearAll: 'Rensa allt', clearAsk: 'Rensa?', clearSure: 'Rensa allt? Tryck igen' },
   base: {
     own: 'Egen sås', ownHint: 'lagas var för sig', portion: '1 portion',
     tip: (n: number, name: string, pot: string) => `${n} kit på ${name.toLowerCase()} = 1 ${pot}`,
@@ -58,7 +58,7 @@ export const sv = {
     nothing: 'Ingen låda är komplett än, så det finns inget att laga. Välj smakkit och protein först.',
     summary: (trays: number, min: string) => `${pl(trays, 'plåt', 'plåtar')}, ca ${min} från start till kylskåp.`,
     progress: (d: number, n: number) => `${d} av ${n} klart`,
-    reset: 'Nollställ', start: 'Starta', stop: 'Stoppa', done: 'Klar', pause: 'Paus', resume: 'Fortsätt', paused: 'pausad', ack: 'Kvittera', plus: 'En minut till', minus: 'En minut mindre',
+    reset: 'Nollställ', resetAsk: 'Nollställ?', start: 'Starta', stop: 'Stoppa', done: 'Klar', pause: 'Paus', resume: 'Fortsätt', paused: 'pausad', ack: 'Kvittera', plus: 'En minut till', minus: 'En minut mindre',
     live: 'Live-läge', notify: 'Aviseringar', notifyOn: 'Aviseringar på', notifyHint: 'På iPhone: lägg till på hemskärmen först.',
     awake: 'Skärmen hålls vaken', tracks: { prep: 'Förberedelse', ugn: 'Ugn', spis: 'Spis', sousvide: 'Sous vide', form: 'Långkok', klar: 'Klart' } as Record<string, string>,
     labels: 'Etiketter', cooked: (d: string) => `Lagad ${d}`, fridge: (n: number, d: string) => `Kyl ×${n} · ät senast ${d}`, freezer: (n: number, d: string) => `Frys ×${n} · fryst ${d}`, recipes: 'Recept för hela batchen', recipesSub: 'Allt per rätt, uppräknat till dess lådor. Rå vikt om inget annat står.', heat: 'Värm', disclaimer: 'Näringsvärden är beräknade på rå vikt. Kontrollera viktiga siffror mot förpackningen.',

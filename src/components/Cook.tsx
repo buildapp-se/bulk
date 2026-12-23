@@ -10,7 +10,7 @@ import { FRESH_COOK, setCook, useCook } from '@/lib/store';
 import { haptic } from '@/lib/haptics';
 import { BoxCount, Check } from './Pickers';
 import { ShoppingList } from './Ingredients';
-import { Segmented, spring } from './ui';
+import { Segmented, spring, useArmed } from './ui';
 import { ClockPanel, Digits, clocks, useNow } from './Timers';
 
 const TRACK_COLOR: Record<string, string> = { prep: 'var(--muted)', ugn: 'var(--f)', spis: 'var(--c)', sousvide: 'oklch(0.62 0.1 240)', form: 'oklch(0.55 0.1 30)', klar: 'var(--p)' };
@@ -138,7 +138,7 @@ function CookPlan({ sched, incomplete }: { sched: ReturnType<typeof useBatch>['s
             {perm !== 'na' && perm !== 'granted' && (
               <button className="hit underline" onClick={async () => setPerm(await Notification.requestPermission())} title={t.cook.notifyHint}>{t.cook.notify}</button>
             )}
-            <button className="hit underline" onClick={() => { haptic(); setCook((c) => ({ ...c, ...FRESH_COOK })); }}>{t.cook.reset}</button>
+            <Reset />
           </div>
         </div>
         <div className="h-1 overflow-hidden rounded-full bg-line">
@@ -168,6 +168,12 @@ function CookPlan({ sched, incomplete }: { sched: ReturnType<typeof useBatch>['s
       <p className="text-[12px] text-muted">{t.cook.disclaimer}</p>
     </div>
   );
+}
+
+/** Clears every tick and running timer, a thumb's width from Aviseringar: two taps, as Rensa allt. */
+function Reset() {
+  const [armed, tap] = useArmed(() => { haptic(14); setCook((c) => ({ ...c, ...FRESH_COOK })); });
+  return <button className={`hit underline ${armed ? 'font-semibold text-warn' : ''}`} onClick={tap}>{armed ? t.cook.resetAsk : t.cook.reset}</button>;
 }
 
 const rowKey = (s: Step, i: number, r: StepLine) => `${s.id}:${i}:${r.name}`;
