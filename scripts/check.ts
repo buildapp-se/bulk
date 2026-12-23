@@ -75,6 +75,13 @@ eq('migrate drops unknown ids', [fixed.kits, fixed.proteins, fixed.kitProtein, f
 const bent = migratePlan({ ...DEFAULT_PLAN, goal: { mode: 'advanced', kind: 'bulka' } as unknown as Plan['goal'] });
 eq('migrate repairs the goal', [bent.goal, Number.isFinite(targets(bent.goal)!.kcal)], [{ ...DEFAULT_PLAN.goal, mode: 'advanced' }, true]);
 eq('migrate keeps a good goal', migratePlan({ ...DEFAULT_PLAN, goal: { ...DEFAULT_PLAN.goal, kind: 'deff', weight: 90 } }).goal, { ...DEFAULT_PLAN.goal, kind: 'deff', weight: 90 });
+// Every field survives when it is good and falls back on its own when it is bad; no goal at all gives the default.
+const goalOf = (goal: unknown) => migratePlan({ ...DEFAULT_PLAN, goal: goal as Plan['goal'] }).goal;
+const goodGoal: Plan['goal'] = { mode: 'advanced', kind: 'bulk', weight: 61, height: 171, age: 29, sex: 'k', activity: 1.375, perDay: 3, proteinBox: 44, kcalBox: 510 };
+for (const g of [goodGoal, { ...goodGoal, sex: 'm', mode: 'off', proteinBox: null, kcalBox: null }] as Plan['goal'][]) eq(`migrate keeps goal ${g.sex}`, goalOf(g), g);
+eq('migrate drops bad goal fields', goalOf({ mode: 'x', kind: 'x', weight: '61', height: NaN, age: null, sex: 'x', activity: {}, perDay: '3', proteinBox: '44', kcalBox: NaN }),
+  { ...DEFAULT_PLAN.goal, proteinBox: null, kcalBox: null });
+eq('migrate without a goal', goalOf(undefined), DEFAULT_PLAN.goal);
 
 // One box: kyckling 175 g (ugn) + ris 60 g + broccoli 140 g rostad + teriyaki kit.
 // Teriyaki sits on the asia base: teriyakisås 25 g + base soja 8 g.
@@ -725,6 +732,16 @@ const win = (globalThis as { window?: unknown }).window;
 delete (globalThis as { window?: unknown }).window;
 const F3 = await fresh('ssr');
 eq('store: no window, no storage', F3.planStore.get().boxes, 8);
+// The storage listener goes on with the first subscriber and off with the last; a cleared storage (key null) gives the defaults.
+const events: string[] = [];
+(globalThis as { window?: unknown }).window = { addEventListener: (t: string) => events.push('+' + t), removeEventListener: (t: string) => events.push('-' + t) };
+const F4 = await fresh('listener');
+const [offA, offB] = [F4.planStore.subscribe(() => {}), F4.planStore.subscribe(() => {})];
+offA(); const midway = [...events]; offB();
+eq('store: one storage listener', [midway, events], [['+storage'], ['+storage', '-storage']]);
+const had = F4.planStore.get().boxes;
+mem.clear(); F4.planStore.onStorage({ key: null } as StorageEvent);
+eq('store: storage cleared', [had, F4.planStore.get().boxes, F4.homeStore.get()], [12, DEFAULT_PLAN.boxes, { have: {} }]);
 (globalThis as { window?: unknown }).window = win;
 // The hooks render the defaults on the server (static export), so hydration matches.
 const { createElement } = await import('react');
