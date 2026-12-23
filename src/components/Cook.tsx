@@ -49,6 +49,7 @@ function CookPlan({ sched, incomplete }: { sched: ReturnType<typeof useBatch>['s
   const { shop } = useBatch();
   const now = useNow(true); // the clock at the top ticks whether or not a timer runs
   const awake = useWakeLock(true); // whole cooking view: phones must not lock mid-recipe, timer or not
+  const [blocked, setBlocked] = useState(false);
   const [perm, setPerm] = useState<NotificationPermission | 'na'>('na');
   useEffect(() => { setPerm(typeof Notification === 'undefined' ? 'na' : Notification.permission); }, []);
 
@@ -136,11 +137,13 @@ function CookPlan({ sched, incomplete }: { sched: ReturnType<typeof useBatch>['s
           <div className="flex items-center gap-3">
             {awake && <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[color:var(--p)]" />{t.cook.awake}</span>}
             {perm !== 'na' && perm !== 'granted' && (
-              <button className="hit underline" onClick={async () => setPerm(await Notification.requestPermission())} title={t.cook.notifyHint}>{t.cook.notify}</button>
+              <button className="hit underline" onClick={async () => { const r = await Notification.requestPermission(); setPerm(r); setBlocked(r === 'denied'); }} title={t.cook.notifyHint}>{t.cook.notify}</button>
             )}
             <Reset />
           </div>
         </div>
+        {/* A blocked permission never asks again: the button did nothing, tap after tap. */}
+        <p role="status" className="text-[13px] text-warn empty:hidden">{blocked && t.cook.notifyBlocked}</p>
         <div className="h-1 overflow-hidden rounded-full bg-line">
           <motion.div className="h-full bg-ink" animate={{ width: `${(doneN / Math.max(1, steps.length)) * 100}%` }} transition={spring} />
         </div>

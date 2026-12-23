@@ -59,7 +59,7 @@ export const sv = {
     summary: (trays: number, min: string) => `${pl(trays, 'plåt', 'plåtar')}, ca ${min} från start till kylskåp.`,
     progress: (d: number, n: number) => `${d} av ${n} klart`,
     reset: 'Nollställ', resetAsk: 'Nollställ?', start: 'Starta', stop: 'Stoppa', done: 'Klar', pause: 'Paus', resume: 'Fortsätt', paused: 'pausad', ack: 'Kvittera', plus: 'En minut till', minus: 'En minut mindre',
-    live: 'Live-läge', notify: 'Aviseringar', notifyOn: 'Aviseringar på', notifyHint: 'På iPhone: lägg till på hemskärmen först.',
+    live: 'Live-läge', notify: 'Aviseringar', notifyOn: 'Aviseringar på', notifyBlocked: 'Webbläsaren blockerar aviseringar. Tillåt dem i webbläsarens inställningar för sidan.', notifyHint: 'På iPhone: lägg till på hemskärmen först.',
     awake: 'Skärmen hålls vaken', tracks: { prep: 'Förberedelse', ugn: 'Ugn', spis: 'Spis', sousvide: 'Sous vide', form: 'Långkok', klar: 'Klart' } as Record<string, string>,
     labels: 'Etiketter', cooked: (d: string) => `Lagad ${d}`, fridge: (n: number, d: string) => `Kyl ×${n} · ät senast ${d}`, freezer: (n: number, d: string) => `Frys ×${n} · fryst ${d}`, recipes: 'Recept för hela batchen', recipesSub: 'Allt per rätt, uppräknat till dess lådor. Rå vikt om inget annat står.', heat: 'Värm', disclaimer: 'Näringsvärden är beräknade på rå vikt. Kontrollera viktiga siffror mot förpackningen.',
     notifDone: (s: string) => `Klart: ${s}`, calendar: 'Lägg i kalendern',
