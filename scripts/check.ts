@@ -134,6 +134,10 @@ const k6: Plan = { ...DEFAULT_PLAN, boxes: 6, proteins: [{ id: 'flaskkarre', met
 eq('karré rub for 1,5 kg', schedule(resolveBoxes(k6).map((b) => calcBox(b, k6, null)), k6).steps.find((s) => s.id === 'form-flaskkarre')?.rows?.map((r) => r.right),
   ['1,5 kg', '1,5 tsk', '2,5 tsk', '3 st', '2 tsk', '1,4 dl']);
 
+// The karré's own seasoning is on the shopping list too, for the 1,5 kg piece (it was only in the cooking step, so no juice at home).
+const k6Shop = shopping(resolveBoxes(k6).map((b) => calcBox(b, k6, null)));
+eq('karré rub is bought', [k6Shop.find((r) => r.key === 'apelsin'), k6Shop.find((r) => r.key === 'salt|krm')].map((r) => r && fmtNeed(r)), ['1,4 dl', '2 tsk']);
+
 // Splitting a base names each kit's share and its twist scaled to its boxes. 20 karré boxes, two krämiga kit -> 10 each.
 // Svampsås per box: 50 ml Flora, 75 ml mjölk, ½ msk fond, ½ msk soja, ¼ tsk dijon; ×10.
 const svMarry: Plan = { ...DEFAULT_PLAN, boxes: 20, kits: ['filips-svampsas', 'filips-marryme'], proteins: [{ id: 'flaskkarre', method: 'form' }] };
@@ -584,7 +588,7 @@ eq('veg without an oven time is never roasted', vegRoasted({ ...vg('broccoli'), 
 // Packs: two of one size; a tie on total and count keeps the first found (bigger size first).
 eq('packs', [pickPacks(1000, [500]), pickPacks(1000, [600, 400, 500])], [[{ size: 500, n: 2 }], [{ size: 600, n: 1 }, { size: 400, n: 1 }]]);
 // Shopping: ml counts by ingredient, pieces by name and unit; cooked weight only sums where it exists (roasted + frozen broccoli).
-const shopFake = shopping([{ parts: [{ role: 'kit', ingr: 'soja', name: 'Soja', q: 10, u: 'ml' }, { role: 'kit', ingr: 'ris', name: 'Ris x', q: 2, u: 'st' },
+const shopFake = shopping([{ box: {}, parts: [{ role: 'kit', ingr: 'soja', name: 'Soja', q: 10, u: 'ml' }, { role: 'kit', ingr: 'ris', name: 'Ris x', q: 2, u: 'st' },
   { role: 'topp', name: 'Lime', q: 1, u: 'st' }, { role: 'veg', ingr: 'broccoli', name: 'Broccoli', q: 140, u: 'g', cooked: 100 },
   { role: 'veg', ingr: 'broccoli', name: 'Broccoli (fryst)', q: 140, u: 'g' }] } as unknown as BoxCalc]);
 eq('shopping keys', shopFake.map((r) => [r.key, r.cat, r.need, r.cooked]), [['soja', 'skafferi', 10, undefined], ['ris x|st', 'skafferi', 2, undefined], ['lime|st', 'skafferi', 1, undefined], ['broccoli', 'grönt', 280, 100]]);

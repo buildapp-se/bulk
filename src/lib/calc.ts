@@ -287,10 +287,20 @@ export function pickPacks(need: number, sizes: readonly number[]): Pack[] {
 /** `taste`: the same thing is also wanted "efter smak" on top of `need`. */
 export interface ShopRow { key: string; name: string; need: number; u: Unit; cat: string; packs: Pack[]; cooked?: number; role: Role; taste?: boolean }
 export const fmtNeed = (r: ShopRow) => fmtQty(r.need, r.u) + (r.taste ? ' + efter smak' : '');
+/** A whole piece (karré) goes in as bought, so its rub is scaled to the packs, not to what the boxes need. */
+const pieceG = (pr: Protein, need: number) => {
+  const packs = INGR[pr.ingr].packs;
+  return pr.rub && packs ? pickPacks(need, packs).reduce((s, x) => s + x.n * x.size, 0) : need;
+};
+/** The rub for the batch's whole pieces: in the cooking step but in no box's parts. */
+const rubParts = (calcs: BoxCalc[]): Part[] => PROTEINS.filter((pr) => pr.rub).flatMap((pr) => {
+  const w = pieceG(pr, calcs.reduce((s, c) => s + (c.box.protein?.id === pr.id ? c.parts.filter((x) => x.role === 'protein').reduce((a, x) => a + x.q, 0) : 0), 0));
+  return w ? pr.rub!.map((x): Part => ({ role: 'kit', ingr: x.ingr, name: x.name, q: (x.q * w) / 1000, u: x.u })) : [];
+});
 const SPOON = { krm: 1, tsk: 5, msk: 15 };
 export function shopping(calcs: BoxCalc[]): ShopRow[] {
   const rows = new Map<string, ShopRow>();
-  for (const c of calcs) for (const p of c.parts) {
+  for (const p of [...calcs.flatMap((c) => c.parts), ...rubParts(calcs)]) {
     if (p.role === 'olja') continue;
     // Spoons in one unit, so "Timjan 1 tsk" and "Timjan 2 krm" from two kits are one row.
     const x = p.u in SPOON ? { ...p, q: p.q * SPOON[p.u as keyof typeof SPOON], u: 'krm' as const } : p;
@@ -469,10 +479,7 @@ export function schedule(calcs: BoxCalc[], p: Plan): Schedule {
   for (const { pr, m } of protMethods) {
     const md = pr.methods[m]!;
     if (m !== 'sousvide' && m !== 'form') continue;
-    const need = protRaw_(pr, m);
-    // A whole piece (karré) goes in as bought, so its rub is scaled to the packs, not to what the boxes need.
-    const packs = INGR[pr.ingr].packs;
-    const w = pr.rub && packs ? pickPacks(need, packs).reduce((s, x) => s + x.n * x.size, 0) : need;
+    const w = pieceG(pr, protRaw_(pr, m));
     const rows: StepLine[] = [{ name: INGR[pr.ingr].name, right: fmtG(w), note: md.prep }, ...(pr.rub ?? []).map((x) => ({ name: x.name, right: fmtQty((x.q * w) / 1000, x.u) }))];
     if (m === 'sousvide') {
       // A short bath (lax) is heated during prep, a long one when it starts.

@@ -246,7 +246,7 @@ export const PROTEINS: readonly Protein[] = [
     panna: { temp: 0, min: 10, note: 'Het panna med lite olja, högst 500 g åt gången så att färsen steks och inte kokar. Bryt isär och stek ca 5 min per omgång tills den fått färg. Minst 70 °C.' },
   } },
   { id: 'flaskkarre', name: 'Pulled fläskkarré', ingr: 'flaskkarre', raw: 190,
-    rub: [{ name: 'Spiskummin', q: 1, u: 'tsk' }, { name: 'Oregano', q: 1.5, u: 'tsk' }, { name: 'Vitlöksklyftor, pressade', q: 2, u: 'st' }, { name: 'Salt', q: 1.25, u: 'tsk' }, { name: 'Apelsinjuice', q: 90, u: 'ml' }],
+    rub: [{ name: 'Spiskummin', q: 1, u: 'tsk' }, { name: 'Oregano', q: 1.5, u: 'tsk' }, { name: 'Vitlöksklyftor, pressade', q: 2, u: 'st' }, { name: 'Salt', q: 1.25, u: 'tsk' }, { name: 'Apelsinjuice', ingr: 'apelsin', q: 90, u: 'ml' }],
     methods: {
       form: { temp: 150, min: 210, note: 'Gnid in kryddorna och vitlöken, lägg karrén i en form och häll juicen runt. Folie 3 h, sedan 30 min utan. Dra isär med gafflar.' },
       sousvide: { temp: 74, min: 1080, note: 'Gnid in kryddorna och vitlöken, lägg karrén i påse med juicen. 74 °C i 12–24 h.', sear: 'Dra isär och stek i het panna.' },
