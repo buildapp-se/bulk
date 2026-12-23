@@ -220,7 +220,14 @@ function BoxSheet({ c, onClose }: { c: BoxCalc; onClose: () => void }) {
   const hue = c.box.kit?.hue ?? 60;
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') return onClose();
+      if (e.key !== 'Tab' || !ref.current) return;
+      // Tab stays in the sheet: it went on to the page behind it, under the backdrop.
+      const all = [...ref.current.querySelectorAll('button')], cur = document.activeElement;
+      const edge = e.shiftKey ? all[0] : all[all.length - 1];
+      if (cur === edge || !ref.current.contains(cur) || (e.shiftKey && cur === ref.current)) { e.preventDefault(); all[e.shiftKey ? all.length - 1 : 0].focus(); }
+    };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [onClose]);
