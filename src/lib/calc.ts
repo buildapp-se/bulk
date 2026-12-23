@@ -1,6 +1,6 @@
 // Pure calculation engine: plan in, boxes/nutrition/shopping/schedule out. No React, no DOM.
 import {
-  BASES, byId, CARBS, DEFAULT_METHOD, INGR, isOven, KITS, OIL_G_PER_RAW_G, PROTEINS, TRAY_CAPACITY_G, VEGS,
+  BASES, byId, CARBS, DEFAULT_METHOD, HOMEMADE, INGR, isOven, KITS, OIL_G_PER_RAW_G, PROTEINS, TRAY_CAPACITY_G, VEGS,
   type Base, type Carb, type IngrId, type Kit, type KitItem, type Macro, type MethodId, type Protein, type Unit, type Veg,
 } from './data.ts';
 import { kind, noun } from './prep.ts';
@@ -301,7 +301,7 @@ const SPOON = { krm: 1, tsk: 5, msk: 15 };
 export function shopping(calcs: BoxCalc[]): ShopRow[] {
   const rows = new Map<string, ShopRow>();
   for (const p of [...calcs.flatMap((c) => c.parts), ...rubParts(calcs)]) {
-    if (p.role === 'olja') continue;
+    if (p.role === 'olja' || HOMEMADE.includes(p.name)) continue;
     // Spoons in one unit, so "Timjan 1 tsk" and "Timjan 2 krm" from two kits are one row.
     const x = p.u in SPOON ? { ...p, q: p.q * SPOON[p.u as keyof typeof SPOON], u: 'krm' as const } : p;
     // One thing under two names ("Torkad oregano", "Oregano") is one row, shown under the shortest name.

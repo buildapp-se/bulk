@@ -2,7 +2,7 @@
 // Expected numbers are hand-computed from the per-100 g values in data.ts (see comments).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { DEFAULT_METHOD, INGR, KITS, PROTEINS, CARBS, VEGS, byId, type Protein } from '../src/lib/data.ts';
+import { DEFAULT_METHOD, HOMEMADE, INGR, KITS, PROTEINS, CARBS, VEGS, byId, type Protein } from '../src/lib/data.ts';
 import { activeClocks, addDays, afterTick, fmtAtStr, fmtClock, forgotten, ics, leftMs, MIN, nudge, pause, readyAt, resume, ringing, running, staleCook, start, zeroAt } from '../src/lib/clock.ts';
 import { baseBatches, boxShare, calcBox, DEFAULT_PLAN, eatPerDay, fmtMin, fmtNeed, fmtPacks, fmtQty, isLong, migratePlan, missing, partMacro, pickPacks, pruneOverrides, recipes, resolveBoxes, schedule, shopping, spare, split, storage, targets, vegRoasted, type Box, type BoxCalc, type Plan, type Step } from '../src/lib/calc.ts';
 import { cost, kind, kitJobs, nearZero, noun, prepTree, protPrep, type PNode } from '../src/lib/prep.ts';
@@ -559,6 +559,8 @@ eq('fmtPacks ml', fmtPacks([{ size: 400, n: 1 }, { size: 250, n: 2 }], 'ml'), '1
 const stp = (track: Step['track'], dur: number) => ({ id: '', track, t: 0, dur, title: '', details: '' });
 eq('isLong', [isLong(stp('sousvide', 120)), isLong(stp('form', 119)), isLong(stp('ugn', 300))], [true, false, false]);
 // Shopping: oil is not a shopping row, unweighed items are keyed by kind (prep.ts) and unit, cooked weight is summed.
+// What the cooking gives (karré's juices, pasta water) is used but never bought; a renamed item would slip back on the list.
+eq('homemade is not shopped', [HOMEMADE.filter((n) => allRows.some((r) => r.name === n)), HOMEMADE.filter((n) => !KITS.some((k) => k.mix.some((x) => x.name === n)))], [[], []]);
 const shop = shopping(calcs);
 const row = (k: string) => shop.find((r) => r.key === k);
 eq('shopping rows', [shop.some((r) => r.role === 'olja'), [row('kycklingfile')?.need, row('kycklingfile')?.cooked, row('kycklingfile')?.packs],

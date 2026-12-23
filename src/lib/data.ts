@@ -306,6 +306,8 @@ export const VEGS: readonly Veg[] = [
 // ---------- Flavour kits ----------
 // Amounts are per box. Unit '' = efter smak. g/ml items with an ingr id count in nutrition.
 export type Unit = 'g' | 'ml' | 'krm' | 'tsk' | 'msk' | 'st' | '';
+/** Kit items the cooking itself gives: in the recipe and the steps, never on the shopping list. */
+export const HOMEMADE = ['Sky från karrén', 'Pastavatten'];
 export interface KitItem { name: string; ingr?: IngrId; q: number; u: Unit; prep?: string }
 export interface Kit {
   id: string;
