@@ -28,7 +28,7 @@ export const useNow = (active: boolean) => useSyncExternalStore(active ? tick : 
 // ---------- Alarm sound: Web Audio, unlocked by a tap (iOS needs a gesture) ----------
 let ctx: AudioContext | null = null;
 function unlockAudio() {
-  try { ctx ??= new AudioContext(); void ctx.resume(); } catch { /* no Web Audio */ }
+  try { ctx ??= new AudioContext(); if (ctx.state !== 'running') ctx.resume().catch(() => {}); } catch { /* no Web Audio */ }
 }
 function chime() {
   if (!ctx || ctx.state !== 'running') return;
@@ -161,10 +161,13 @@ export function TimerDock() {
     return () => clearInterval(id);
   }, [loud]);
 
-  // A tap anywhere unlocks audio, so a clock that finishes after a reload can still ring.
+  // A tap or key anywhere unlocks audio, so a clock that finishes after a reload can still ring. pointerup, not pointerdown:
+  // a finger landing is no user gesture to the browser, so the sound stayed locked on phones. Every time, not once: iOS
+  // suspends the sound again after a call or a locked screen. Capture: the rows stop their events from bubbling.
   useEffect(() => {
-    window.addEventListener('pointerdown', unlockAudio, { once: true });
-    return () => window.removeEventListener('pointerdown', unlockAudio);
+    const on = ['pointerup', 'keydown'] as const;
+    on.forEach((e) => window.addEventListener(e, unlockAudio, true));
+    return () => on.forEach((e) => window.removeEventListener(e, unlockAudio, true));
   }, []);
 
   // One notification per finish (keyed on end time, so +1 min that runs out again notifies again). Skip stale ones after a reload.
