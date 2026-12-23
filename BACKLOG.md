@@ -145,3 +145,18 @@ De fyra godkända förslagen (`75704e9ff81d9d9a`, `9337df95dc4fd5bb`, `4a7ec27d0
 - `[P3]` Git-historiken: Patriks privata mejladress står som författare på 56 commits (2026-09-24 till 2026-10-07) i det publika repot. Kan bara tas bort genom att skriva om publicerad historik, Patriks beslut. Senare commits har GitHubs noreply-adress.
 - `[P3]` Revisionsrader kvar: TLS-betyg (SSL Labs kräver en registrerad adress i `SSLLABS_EMAIL`), internet.nl (inte kört), Search Console (gsc-servern svarade inte på 30 minuter, två anrop).
 - `[P3]` motion 15 är en ny huvudversion, inte provad.
+
+## Kvotbatch omgång 3, 2026-12-23
+
+All källkod läst (src, public/sw.js, scripts, workflows). Varje fix återskapad på det gamla bygget: check, eller `aifabriken-lanes/kvot3-bulk/t.mjs` och `cap.mjs` (gammalt bygge FAIL, nytt PASS, 393 och 1280 px).
+
+- [x] (2026-12-23) `[P1]` Tillagning utan något i ugnen (t.ex. Carnitas med långkok, eller stekpanna och frysta grönsaker) sa "portionera" efter 5 minuter medan riset kokade i 15, och bad om ugn och "Ta ut allt". Schemat räknade bara ugnstider (`556b150`, check går igenom alla kit, proteiner, metoder och kolhydrater: 353 kombinationer föll före, 0 efter).
+- [x] (2026-12-23) `[P2]` Karréns kryddning (apelsinjuice, spiskummin, oregano, vitlök, salt) saknades i inköpslistan, den fanns bara i tillagningssteget (`2a00819`).
+- [x] (2026-12-23) `[P2]` "Börja om", som raderar timern, visades mitt i ett 18 timmars sous vide-bad, 12 h efter start. En gammal starttid från en stoppad timer visade tvärtom ingen Börja om. "Ät senast" blev fel dag nära midnatt vid sommar- och vintertid (`30bafe6`).
+- [x] (2026-12-23) `[P2]` Offline: svarade en sida eller fil med fel mitt i en deploy raderades ändå den gamla kompletta cachen, och Tillagning visade Välj offline. Den gamla cachen står kvar tills den nya är hel (`e21ca4a`).
+- [x] (2026-12-23) `[P3]` Lådor som bytte plats innan något protein var valt förblev tomma efteråt. Knappen "Gör 41 lådor" gjorde ingenting, taket är 40 (`ee38c7c`).
+- [x] (2026-12-23) `[P3]` Tangentbord: Tab lämnade lådans ark och gick bakom det (`5bfe5b2`); i Firefox och WebKit var haptikens osynliga kryssruta ett namnlöst tabbstopp (`0815127`).
+- [x] (2026-12-23) `[P3]` Priser: Coops "Gochujang Mayo", "Dressing Sriracha" och bönor i chilisås räknades som råvaran, och varor utan rabatt fick "−0 % rea". Syns från nästa prishämtning; gochujang står då som "saknar pris" (`127c58f`, provhämtning lokalt).
+- `[P3]` Inköpslistan tar med "Sky från karrén" och "Pastavatten", som inte går att köpa (Carnitas, Filips Philly cheese).
+- `[P3]` "Nötfärs 10 %" prissätts med billigaste nötfärsen, den 21 december 20 % fett hos både Willys och Coop, medan näringen är för 10 %. Behöver Patrik: byt näring, eller kräv 10 till 12 % i `BUY` (dyrare lådor).
+- `[P3]` Bockar i inköpslistan ligger kvar när en ny batch planeras utan Rensa allt; de kan bara tas bort en och en eller med Rensa allt.

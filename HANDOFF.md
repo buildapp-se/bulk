@@ -8,6 +8,12 @@ blockers: []
 ---
 # Handoff
 
+## 2026-12-23, kvotbatch omgång 3 (gren `kvot3/2026-12-23`, worktree `C:/dev/_wt/bulk-1223f`), klar
+
+Hela källkoden läst. Åtta commits (`556b150` till `127c58f`): schemat utan ugn, karréns kryddor i inköpslistan, Börja om under långa bad, datum över tidsomställning, offlinecachen vid en halv deploy, lådbyte före val, Tab i lådans ark, prismatchning. Detaljer, bevis och kvarvarande frågor i BACKLOG "Kvotbatch omgång 3".
+
+check, typecheck och build (`TZ=UTC`) gröna, `aifabriken-lanes/kvot3-bulk/t.mjs` PASS mot lokalt bygge på 393 och 1280 px. Den fristående granskaren kördes inte (sessionen saknade verktyg för underagenter), diffen lästes om av samma session. prices.json är orörd: prisfixen syns efter nästa `prices.yml`.
+
 ## 2026-12-23, kvotbatch omgång 2 (gren `kvot2/2026-12-23`, worktree `C:/dev/_wt/bulk-1223b`), klar
 
 Inga nya funktioner: de fyra godkända förslagen låg redan i koden sedan 2026-12-03. Beroenden uppdaterade (next 16.5.3, typescript 7.1.2), nya kontroller för sparat mål och lagringens lyssnare, revisionsraderna Lighthouse, Mutation och Git history mätta. Detaljer och det som är kvar i BACKLOG "Kvotbatch omgång 2".
