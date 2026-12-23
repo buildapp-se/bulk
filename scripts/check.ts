@@ -1,6 +1,7 @@
 // Self-check: `node scripts/check.ts`. Prints one line per failure, exits non-zero on any.
 // Expected numbers are hand-computed from the per-100 g values in data.ts (see comments).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { DEFAULT_METHOD, INGR, KITS, PROTEINS, CARBS, VEGS, byId, type Protein } from '../src/lib/data.ts';
 import { addDays, fmtAtStr, fmtClock, forgotten, ics, leftMs, MIN, nudge, pause, readyAt, resume, ringing, running, staleCook, start, zeroAt } from '../src/lib/clock.ts';
 import { baseBatches, boxShare, calcBox, DEFAULT_PLAN, eatPerDay, fmtMin, fmtNeed, fmtPacks, fmtQty, isLong, migratePlan, missing, partMacro, pickPacks, pruneOverrides, recipes, resolveBoxes, schedule, shopping, spare, split, storage, targets, vegRoasted, type Box, type BoxCalc, type Plan, type Step } from '../src/lib/calc.ts';
@@ -813,6 +814,40 @@ eq('ics', ics('form-flaskkarre', 'Fläskkarré i form, 150 °C', 'Klart: a;b\\c'
   'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Fläskkarré i form\\, 150 °C', 'TRIGGER:PT0S', 'END:VALARM',
   'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Klart: a\\;b\\\\c', 'TRIGGER;RELATED=END:PT0S', 'END:VALARM',
   'END:VEVENT', 'END:VCALENDAR', '']);
+
+// Service worker: whatever fails during a deploy, every cached page keeps all the files it names, or it is dead offline.
+// Two pages' worth of site in memory: deploy 'a' cached whole, then deploy 'b' with some requests failing.
+const swRun = async (fail: RegExp) => {
+  const boxes = new Map<string, Map<string, Response>>(), on: Record<string, (e: unknown) => void> = {};
+  let dep = 'a', bad = /^$/, clock = 1;
+  const path = (r: string | { url: string }) => (typeof r === 'string' ? r : new URL(r.url).pathname);
+  const open = async (n: string) => { const m = boxes.get(n) ?? new Map<string, Response>(); boxes.set(n, m);
+    return { match: async (r: string) => m.get(path(r))?.clone(), put: async (r: string, res: Response) => void m.set(path(r), res) }; };
+  const caches = { open, keys: async () => [...boxes.keys()], delete: async (n: string) => boxes.delete(n),
+    match: async (r: string) => [...boxes.values()].find((m) => m.has(path(r)))?.get(path(r))?.clone() };
+  const fetch = async (r: string) => (bad.test(path(r)) ? new Response('', { status: 503 }) : new Response(path(r).endsWith('/') ? `${dep} "/bulk/_next/static/${dep}.js"` : 'js'));
+  runInNewContext(readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8'), { caches, fetch, Response, URL, setTimeout, clearTimeout, Date: { now: () => clock++ },
+    self: { location: { origin: 'https://x' }, skipWaiting() {}, clients: { claim() {} }, addEventListener: (t: string, f: (e: unknown) => void) => { on[t] = f; } } });
+  const fire = async (type: string, url = '') => {
+    const waits: Promise<unknown>[] = [];
+    on[type]({ request: { method: 'GET', url: 'https://x' + url, mode: 'navigate' }, waitUntil: (p: Promise<unknown>) => waits.push(p), respondWith: (p: Promise<unknown>) => waits.push(p) });
+    for (let i = 0; i < waits.length; i++) await waits[i];
+    await new Promise((f) => setTimeout(f, 5)); // put() is not awaited by the worker
+  };
+  await fire('install');
+  [dep, bad] = ['b', fail];
+  await fire('fetch', '/bulk/tillagning/');
+  const look = () => Promise.all(['', 'ingredienser/', 'tillagning/', 'prepp/'].map(async (u) => {
+    const v = (await (await caches.match('/bulk/' + u))?.text())?.[0];
+    return !v ? 'gone' : (await caches.match(`/bulk/_next/static/${v}.js`)) ? v : v + ' broken';
+  }));
+  const now = await look();
+  bad = /^$/;
+  await fire('fetch', '/bulk/');
+  return [now.join(), (await look()).join()]; // the next view, of another page, completes the deploy
+};
+eq('offline after a deploy: whole, Prepp failing, its files failing', [await swRun(/^$/), await swRun(/prepp/), await swRun(/b\.js/)],
+  [['b,b,b,b', 'b,b,b,b'], ['b,b,b,a', 'b,b,b,b'], ['a,a,a,a', 'b,b,b,b']]);
 
 // Drift vs grammat (only where the sibling repo exists, i.e. locally).
 const gpath = new URL('../../recept/nutrients.json', import.meta.url);
