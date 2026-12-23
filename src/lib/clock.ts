@@ -11,6 +11,11 @@ export const ringing = (c: Clock, now: number) => 'end' in c && c.end <= now;
 export const STALE_MS = 12 * 3600000;
 /** Rang out long ago and never acknowledged: the dock drops it, or a week-old timer rang on every page. */
 export const forgotten = (c: Clock, now: number) => 'end' in c && now - c.end > STALE_MS;
+/** What the user last did or is still waiting for is over 12 h old: this progress is the last cooking. A clock counts until it
+ *  rings, or an 18 h sous vide offered Börja om (which wipes it) while it ran. A start time pinned by a stopped timer counts too. */
+export const staleCook = (c: { done: Record<string, boolean>; sub: Record<string, boolean>; clocks: Record<string, Clock>; at: number | null; last: number | null }, now: number) =>
+  now > 0 && c.last !== null && now - Math.max(c.last, ...Object.values(c.clocks).map((x) => ('end' in x ? x.end : 0))) > STALE_MS
+  && (c.at !== null || Object.keys(c.clocks).length > 0 || [c.done, c.sub].some((r) => Object.values(r).some(Boolean)));
 export const pause = (c: Clock, now: number): Clock => ('end' in c ? { left: Math.max(0, c.end - now) } : c);
 export const resume = (c: Clock, now: number): Clock => ('left' in c ? { end: now + c.left } : c);
 /** Add or remove time. Never below zero; +1 on a finished clock counts from now, not from when it rang. */
@@ -27,6 +32,9 @@ export function fmtClock(ms: number): string {
 
 // ---------- Wall-clock times for the schedule (device local time, which is the kitchen clock) ----------
 export const MIN = 60000;
+
+/** The same time of day `n` calendar days on: n × 24 h lands on the wrong date near midnight when the clocks change. */
+export const addDays = (ms: number, n: number) => { const d = new Date(ms); d.setDate(d.getDate() + n); return d.getTime(); };
 
 /** "HH:MM" as the next such moment: today, or tomorrow if it has already passed. */
 export function readyAt(hhmm: string, now: number): number {

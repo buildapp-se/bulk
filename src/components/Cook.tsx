@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { t } from '@/i18n/sv';
 import { eatPerDay, FRIDGE_DAYS, fmtMin, isLong, LAX_DAYS, recipes, storage, type Step, type StepLine } from '@/lib/calc';
-import { fmtAt, fmtAtStr, ics, leftMs, MIN, ringing, running, STALE_MS, zeroAt, type Clock } from '@/lib/clock';
+import { addDays, fmtAt, fmtAtStr, ics, leftMs, MIN, ringing, running, staleCook, zeroAt, type Clock } from '@/lib/clock';
 import { useBatch } from '@/lib/useBatch';
 import { FRESH_COOK, setCook, useCook } from '@/lib/store';
 import { haptic } from '@/lib/haptics';
@@ -71,7 +71,7 @@ function CookPlan({ sched, incomplete }: { sched: ReturnType<typeof useBatch>['s
   // only marks the steps after midnight, and an overnight sous vide marks only itself.
   const ref = at(Math.min(...steps.filter((s) => !isLong(s)).map((s) => s.t)));
   const late = pinned === null && !!cook.ready && at(first) < now;
-  const stale = now > 0 && cook.last !== null && now - cook.last > STALE_MS && (doneN > 0 || Object.keys(cook.clocks).length > 0 || Object.values(cook.sub).some(Boolean));
+  const stale = staleCook(cook, now);
   // Default "klart kl": the next half hour after the schedule would end if started now.
   const suggest = () => fmtAt(Math.ceil((now + (last - first) * MIN) / (30 * MIN)) * 30 * MIN, now).time;
 
@@ -407,7 +407,7 @@ function Labels() {
   const { calcs, plan } = useBatch();
   // useNow: 0 on the server, so the export's build date never meets the visitor's date in hydration (React #418).
   const ms = useNow(false);
-  const day = (n: number) => new Date(ms + n * 86400000).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' });
+  const day = (n: number) => new Date(addDays(ms, n)).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' });
   // One label per kit and protein, with how many of it go in the fridge and how many in the freezer.
   const kinds = storage(calcs.filter((c) => !c.missing.length), eatPerDay(plan.goal));
   if (!kinds.length || !ms) return null;

@@ -2,7 +2,7 @@
 // Expected numbers are hand-computed from the per-100 g values in data.ts (see comments).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { DEFAULT_METHOD, INGR, KITS, PROTEINS, CARBS, VEGS, byId, type Protein } from '../src/lib/data.ts';
-import { fmtAtStr, fmtClock, forgotten, ics, leftMs, MIN, nudge, pause, readyAt, resume, ringing, running, start, zeroAt } from '../src/lib/clock.ts';
+import { addDays, fmtAtStr, fmtClock, forgotten, ics, leftMs, MIN, nudge, pause, readyAt, resume, ringing, running, staleCook, start, zeroAt } from '../src/lib/clock.ts';
 import { baseBatches, boxShare, calcBox, DEFAULT_PLAN, eatPerDay, fmtMin, fmtNeed, fmtPacks, fmtQty, isLong, migratePlan, missing, partMacro, pickPacks, pruneOverrides, recipes, resolveBoxes, schedule, shopping, spare, split, storage, targets, vegRoasted, type Box, type BoxCalc, type Plan, type Step } from '../src/lib/calc.ts';
 import { cost, kind, kitJobs, nearZero, noun, prepTree, protPrep, type PNode } from '../src/lib/prep.ts';
 import { atStore, basket, boxCost, CHAINS, deals, forRegion, krPerProtein, live, matches, pieceKrKg, needs, norm, pantryCost, PRICES, regular, unit, type Prices, type Region } from '../src/lib/price.ts';
@@ -215,6 +215,18 @@ ck = nudge(ck, M, 10 * M);
 eq('pause + nudge end', 'end' in ck && ck.end, 24 * M);
 eq('rings at end', [ringing(ck, 24 * M - 1), ringing(ck, 24 * M)], [false, true]);
 eq('forgotten only 12 h after it rang, never paused', [forgotten(ck, 24 * M + 12 * 60 * M), forgotten(ck, 24 * M + 12 * 60 * M + 1), forgotten({ left: 0 }, 1e12)], [false, true, false]);
+// Progress is stale 12 h after the last tap or after the last clock rang; an 18 h bath never is while it runs. A start time
+// left by a stopped timer is stale progress too; nothing at all never is.
+const H = 3600000, ck0 = { done: {}, sub: {}, clocks: {}, at: null, last: H };
+eq('stale cooking', [staleCook({ ...ck0, done: { a: true } }, 13 * H + 1), staleCook({ ...ck0, done: { a: true } }, 13 * H), staleCook({ ...ck0, clocks: { sv: { end: 19 * H } }, at: 0 }, 18 * H),
+  staleCook({ ...ck0, clocks: { sv: { end: 19 * H } } }, 31 * H + 1), staleCook({ ...ck0, clocks: { a: { left: 5 } } }, 14 * H), staleCook({ ...ck0, at: 5 }, 14 * H), staleCook({ ...ck0, sub: { x: true } }, 14 * H),
+  staleCook({ ...ck0, done: { a: false } }, 14 * H), staleCook({ ...ck0, done: { a: true }, last: null }, 14 * H), staleCook({ ...ck0, done: { a: true } }, 0)], [true, false, false, true, true, true, true, false, false, false]);
+// "Ät senast" 3 days on is a date, not 72 h: 23:30 the Friday before summer time gave Tuesday, 00:30 before winter time the day too early.
+const tz = process.env.TZ;
+process.env.TZ = 'Europe/Stockholm';
+eq('days across summer and winter time', [new Date(2027, 2, 26, 23, 30), new Date(2027, 9, 30, 0, 30), new Date(2026, 11, 30, 12, 0)].map((d) => new Date(addDays(d.getTime(), 3)).toLocaleString('sv-SE')),
+  ['2027-03-29 23:30:00', '2027-11-02 00:30:00', '2027-01-02 12:00:00']);
+if (tz === undefined) delete process.env.TZ; else process.env.TZ = tz;
 eq('+1 on a rung clock counts from now', nudge(ck, M, 30 * M), { end: 31 * M });
 eq('−1 never below zero', nudge(start(0.5, 0), -M, 0), { end: 0 });
 eq('clock format', [fmtClock(65_000), fmtClock(3_723_000), fmtClock(400)], ['1:05', '1:02:03', '0:01']);

@@ -60,19 +60,19 @@ const edit = (id: string, f: (c: Clock | undefined, now: number) => Clock | unde
     const clocks = { ...s.clocks };
     const next = f(clocks[id], now);
     if (next) clocks[id] = next; else delete clocks[id];
-    return { ...s, clocks };
+    return { ...s, clocks, last: now };
   });
 };
 export const clocks = {
   // Starting a step also pins the schedule's clock times to now: that step starts this minute.
-  start: (s: Step) => { unlockAudio(); haptic(12); edit(s.id, (_, n) => start(s.dur, n)); setCook((c) => ({ ...c, at: now - s.t * 60000, last: now })); },
+  start: (s: Step) => { unlockAudio(); haptic(12); edit(s.id, (_, n) => start(s.dur, n)); setCook((c) => ({ ...c, at: now - s.t * 60000 })); },
   toggle: (id: string) => { unlockAudio(); haptic(); edit(id, (c, n) => c && (running(c) ? pause(c, n) : resume(c, n))); },
   nudge: (id: string, min: number) => { haptic(); edit(id, (c, n) => c && nudge(c, min * 60000, n)); },
   stop: (id: string) => { haptic(); edit(id, () => undefined); },
   /** Silence a finished clock and tick its step off. */
   ack: (id: string) => {
     haptic(14);
-    setCook((s) => { const c = { ...s.clocks }; delete c[id]; return { ...s, clocks: c, done: { ...s.done, [id]: true } }; });
+    setCook((s) => { const c = { ...s.clocks }; delete c[id]; return { ...s, clocks: c, done: { ...s.done, [id]: true }, last: Date.now() }; });
   },
 };
 
