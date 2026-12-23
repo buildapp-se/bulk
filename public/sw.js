@@ -13,18 +13,23 @@ const current = async () => (await caches.keys()).filter((k) => /^bulk-\d+$/.tes
 let refreshing = null;
 function refresh() {
   return (refreshing ??= (async () => {
+    const old = (await caches.keys()).filter(isOurs);
     const name = 'bulk-' + Date.now();
+    let whole = true;
     const c = await caches.open(name);
     await Promise.all(PAGES.map(async (u) => {
       const res = await fetch(u);
-      if (!res.ok) return;
+      if (!res.ok) { whole = false; return; }
       const html = await res.clone().text();
       await c.put(u, res);
       await Promise.all(assetsIn(html).map(async (a) => {
         const r = (await caches.match(a)) ?? (await fetch(a));
-        if (r.ok) await c.put(a, r);
+        if (r.ok) await c.put(a, r); else whole = false;
       }));
-    }));
+    })).catch(() => { whole = false; });
+    // A page or asset that failed (weak signal, mid-deploy): keep the complete older cache, or that page is gone offline.
+    // The next page view tries again.
+    if (!whole && old.length) return void (await caches.delete(name));
     await Promise.all((await caches.keys()).filter((k) => isOurs(k) && k !== name).map((k) => caches.delete(k)));
   })().catch(() => {}).finally(() => { refreshing = null; }));
 }
