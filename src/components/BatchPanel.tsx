@@ -31,7 +31,9 @@ export function BatchPanel() {
   const others = PROTEINS.filter((p) => !chosen.includes(p));
 
   return (
-    <aside className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 lg:sticky lg:top-24">
+    // Own scroll beside the choices: taller than the screen, its lower half (kit choices, the way on to step 2) came first
+    // when the whole page had been scrolled, 4 500 px on a laptop. layoutScroll: Motion measures the tiles inside a scroller.
+    <motion.aside layoutScroll className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
       <div className="flex items-baseline justify-between gap-3">
         <div className="flex items-center gap-1.5"><span className="text-[17px] font-semibold">{t.batch}</span><ClearAll /></div>
         <div className="font-mono text-xs text-muted">{t.trays(sched.trays, fmtMin(sched.total))}</div>
@@ -100,7 +102,7 @@ export function BatchPanel() {
       </Link>
 
       <AnimatePresence>{open !== null && calcs[open] && <BoxSheet c={calcs[open]} onClose={() => setOpen(null)} />}</AnimatePresence>
-    </aside>
+    </motion.aside>
   );
 }
 
