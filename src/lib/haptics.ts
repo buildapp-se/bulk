@@ -10,6 +10,8 @@ export function haptic(ms = 8) {
     const input = document.createElement('input');
     input.type = 'checkbox';
     input.setAttribute('switch', '');
+    input.tabIndex = -1; // an invisible, nameless Tab stop otherwise
+    iosSwitch.ariaHidden = 'true';
     iosSwitch.appendChild(input);
     document.body.appendChild(iosSwitch);
   }
