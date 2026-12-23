@@ -8,6 +8,12 @@ blockers: []
 ---
 # Handoff
 
+## 2026-12-23, kvotbatch omgång 4 (gren `kvot4/2026-12-23`, worktree `C:/dev/_wt/bulk-1223t`), klar
+
+Appen använd som en vanlig användare, nio commits (`61bdd24` till `27358c2`): tyst larm på telefon efter omladdning, timer som försvann vid ett felklick, Nollställ på två tryck, Din batch med egen skroll på dator, markeringar i Prepp som överlever omladdning, text vid blockerade aviseringar, två fel i inköpslistan, spärr mot tom prishämtning. Detaljer och bevis i BACKLOG "Kvotbatch omgång 4".
+
+check, typecheck och build (`TZ=UTC`) gröna, axe 0. Skript i `aifabriken-lanes/kvot4-bulk/`. Ingen fristående granskare (sessionen saknade verktyg för underagenter). Larmljudet är provat i Chromium med finger, inte på riktig telefon (BACKLOG P1).
+
 ## 2026-12-23, round 5 review (gren `kvot5/2026-12-23`, worktree `C:/dev/_wt/bulk-1223n`), klar
 
 Oberoende granskning av dagens commits (`af6020d` till `127c58f`). Rättat: offlinecachen (`e21ca4a` gjorde den besökta sidan obrukbar offline vid en halv deploy) och ett tomt "Förbered allt". Inget återställt. Granskat utan fynd: schemat, karréns kryddor, Börja om, datum, lådbyte, Tab i arket, haptiken, prismatchningen, beroendena. Detaljer i BACKLOG "Granskning omgång 5".

@@ -157,7 +157,7 @@ All källkod läst (src, public/sw.js, scripts, workflows). Varje fix återskapa
 - [x] (2026-12-23) `[P3]` Lådor som bytte plats innan något protein var valt förblev tomma efteråt. Knappen "Gör 41 lådor" gjorde ingenting, taket är 40 (`ee38c7c`).
 - [x] (2026-12-23) `[P3]` Tangentbord: Tab lämnade lådans ark och gick bakom det (`5bfe5b2`); i Firefox och WebKit var haptikens osynliga kryssruta ett namnlöst tabbstopp (`0815127`).
 - [x] (2026-12-23) `[P3]` Priser: Coops "Gochujang Mayo", "Dressing Sriracha" och bönor i chilisås räknades som råvaran, och varor utan rabatt fick "−0 % rea". Syns från nästa prishämtning; gochujang står då som "saknar pris" (`127c58f`, provhämtning lokalt).
-- `[P3]` Inköpslistan tar med "Sky från karrén" och "Pastavatten", som inte går att köpa (Carnitas, Filips Philly cheese).
+- [x] (2026-12-23) `[P3]` Inköpslistan tog med "Sky från karrén" och "Pastavatten", som inte går att köpa (Carnitas, Filips Philly cheese). `HOMEMADE` i data.ts håller dem borta (`67f549d`, check).
 - `[P3]` "Nötfärs 10 %" prissätts med billigaste nötfärsen, den 21 december 20 % fett hos både Willys och Coop, medan näringen är för 10 %. Behöver Patrik: byt näring, eller kräv 10 till 12 % i `BUY` (dyrare lådor).
 - `[P3]` Bockar i inköpslistan ligger kvar när en ny batch planeras utan Rensa allt; de kan bara tas bort en och en eller med Rensa allt.
 
@@ -167,4 +167,18 @@ Dagens ändringar granskade av en annan session: hela diffen från `93c7df1`, me
 
 - [x] (2026-12-23) `[P2]` Offline, infört i `e21ca4a`: misslyckades en annan sida mitt i en deploy sparades den besökta sidan utan sina skript, så Tillagning var död offline (9 skript saknades, fungerade före ändringen). Samma sak när nätet dog direkt efter sidans HTML, det felet är äldre. Nu sparas en sida bara ihop med sina filer, och en sida som inte går att hämta behåller sin gamla kopia (check fäller båda gamla sw.js, `sw.mjs` i Chromium: 9 till 0 skript som saknas).
 - [x] (2026-12-23) `[P3]` "Förbered allt" var ett tomt steg på 10 minuter när inget ska skäras och ugnen är av (Pesto med stekt nötfärs och frysta grönsaker). Steget visas inte då.
-- `[P3]` Japansk soja (även Senap) kan stå på två rader i inköpslistan, en i skedmått och en i gram. Fanns före i dag, kräver vikt per sked.
+- [x] (2026-12-23) `[P3]` Japansk soja och Senap kunde stå på två rader i inköpslistan, en i skedmått och en i gram; Honung och Gullök likaså med "efter smak". Nu en rad, skedmått räknas som gram (1 krm = 1 ml ≈ 1 g) (`3eb7670`, check). En bock eller Har hemma på en sådan skedrad nollställs en gång.
+
+## Kvotbatch omgång 4, 2026-12-23
+
+Appen använd som en vanlig användare i headless Chromium mot lokalt bygge, före och efter: `aifabriken-lanes/kvot4-bulk/` (`walk.mjs`, `panel.mjs`, `ui.mjs`, `ui2.mjs`, `axe.mjs`), 320 till 1280 px, finger, mus och tangentbord, 40 lådor, omladdning mitt i, 200 % zoom.
+
+- [x] (2026-12-23) `[P1]` Larmet var tyst på telefon efter en omladdning mitt i matlagningen: ljudet låstes upp på `pointerdown`, som inte räknas som gest för ett finger. Nu `pointerup` eller tangent, vid varje tryck (`61bdd24`, `walk.mjs`: AudioContext `suspended` före, `running` efter). Inte provat på riktig telefon.
+- [x] (2026-12-23) `[P2]` Ett tryck på raden för ett pågående steg bockade av det och raderade timern, och ångra gav inte tillbaka den. Klockan ligger nu kvar tyst tills den är slut, och delbockarna behålls om steget inte var helt bockat (`8e3e2ab`, check och `walk.mjs`).
+- [x] (2026-12-23) `[P2]` Nollställ raderade alla timers och bockar på ett tryck, tätt intill Aviseringar. Nu två tryck som Rensa allt, vars namn för skärmläsare också säger att den väntar på ett andra tryck (`4b59ab5`).
+- [x] (2026-12-23) `[P2]` Välj på dator: Din batch är högre än skärmen, så kitens val och "Visa ingredienser" kom fram först efter 4 500 px skroll (1280 × 800, standardplanen). Panelen skrollar nu själv: 300 px (`27358c2`, `panel.mjs`; lådbyte med drag, arket och tangentbord provade i skrollad panel).
+- [x] (2026-12-23) `[P3]` Markerade kit i Prepp försvann vid omladdning eller ett besök på en annan sida. De ligger nu i `sessionStorage` tills de skickas (`1bde823`, check).
+- [x] (2026-12-23) `[P3]` Aviseringar gjorde ingenting när webbläsaren blockerar dem. Nu säger sidan det (`dddfd88`).
+- [x] (2026-12-23) `[P2]` Test: en prishämtning där alla hyllpriser uteblev gick igenom varje kontroll och hade publicerats. check kräver nu minst 70 varor med vanligt pris (83 den 21 december), annars blir körningen röd och de gamla priserna ligger kvar (`919bb6b`, provad med tom hylla: gamla check grön, nya röd).
+- `[P3]` Segmentväljarna är `role=radio` men lyssnar inte på piltangenterna, och grupperna saknar namn. Tab och mellanslag fungerar.
+- Inga fynd: sidledsscroll på fyra sidor i 393, 640 och 1280 px med 40 lådor, lådans ark med finger på 320 till 660 px, axe 0 på fyra sidor i 393 och 1280 px, ljust och mörkt. `kvot3-bulk/t.mjs` ger samma enda FAIL på det gamla bygget ("next view completes the new cache"): omgång 5 ändrade vad cachen ska göra där.
