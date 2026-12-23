@@ -111,7 +111,7 @@ for (const [store, storeName] of WILLYS) {
     const n = Number(String(p.conditionLabel ?? '').match(/^(\d+) för/)?.[1] ?? 1);
     const promoUnit = num(p.rewardLabel) / n;
     const ord = x.priceUnit === 'kr/kg' ? num(x.price) : krKg * num(x.price) / promoUnit;
-    push({ chain: 'Willys', store: storeName, name: x.name, brand: x.manufacturer ?? '', pack: x.displayVolume ?? '', krKg, ordKrKg: ok(ord) ? r2(ord) : undefined,
+    push({ chain: 'Willys', store: storeName, name: x.name, brand: x.manufacturer ?? '', pack: x.displayVolume ?? '', krKg, ordKrKg: ok(ord) && r2(ord) > krKg ? r2(ord) : undefined,
       label: [p.conditionLabel, p.rewardLabel].filter(Boolean).join(' '), member: p.campaignType === 'LOYALTY', until: p.endDate?.replace(/(\d+)\/(\d+)-(\d+)/, '$3-$2-$1') ?? '' });
   }
 }
