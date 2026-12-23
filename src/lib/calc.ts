@@ -298,12 +298,16 @@ const rubParts = (calcs: BoxCalc[]): Part[] => PROTEINS.filter((pr) => pr.rub).f
   return w ? pr.rub!.map((x): Part => ({ role: 'kit', ingr: x.ingr, name: x.name, q: (x.q * w) / 1000, u: x.u })) : [];
 });
 const SPOON = { krm: 1, tsk: 5, msk: 15 };
+// The product a loose item is: "Japansk soja 1 tsk" is the same bottle as 8 g soja. Not the freezer: "Färsk spenat" is not frozen spinach.
+const PRODUCT = new Map((Object.keys(INGR) as IngrId[]).filter((id) => INGR[id].cat !== 'fryst').map((id) => [kind(INGR[id].name), id]));
 export function shopping(calcs: BoxCalc[]): ShopRow[] {
   const rows = new Map<string, ShopRow>();
   for (const p of [...calcs.flatMap((c) => c.parts), ...rubParts(calcs)]) {
     if (p.role === 'olja' || HOMEMADE.includes(p.name)) continue;
     // Spoons in one unit, so "Timjan 1 tsk" and "Timjan 2 krm" from two kits are one row.
-    const x = p.u in SPOON ? { ...p, q: p.q * SPOON[p.u as keyof typeof SPOON], u: 'krm' as const } : p;
+    // Of something sold by weight they count as grams (1 krm = 1 ml ≈ 1 g, as for the packs).
+    const product = p.ingr ?? (p.u in SPOON ? PRODUCT.get(kind(p.name)) : undefined);
+    const x: Part = p.u in SPOON ? { ...p, ingr: product, q: p.q * SPOON[p.u as keyof typeof SPOON], u: product ? 'g' : 'krm' } : p;
     // One thing under two names ("Torkad oregano", "Oregano") is one row, shown under the shortest name.
     const key = x.ingr && (x.u === 'g' || x.u === 'ml') ? x.ingr : `${kind(x.name)}|${x.u}`;
     const r = rows.get(key) ?? { key, name: x.ingr ? INGR[x.ingr].name : x.name, need: 0, u: x.u, cat: x.ingr ? INGR[x.ingr].cat : 'skafferi', packs: [], role: x.role, cooked: x.cooked === undefined ? undefined : 0 };
@@ -315,7 +319,7 @@ export function shopping(calcs: BoxCalc[]): ShopRow[] {
   // "Chiliflakes 2 krm" (a mix) and "Chiliflakes" efter smak (a topping) are one row: "2 krm + efter smak".
   for (const [key, r] of rows) {
     if (r.u) continue;
-    const m = [...rows.values()].find((o) => o.u && o.key.startsWith(key));
+    const m = [...rows.values()].find((o) => o.u && (o.key.startsWith(key) || o.key === PRODUCT.get(key.slice(0, -1))));
     if (!m) continue;
     m.taste = true;
     if (r.name.length < m.name.length) m.name = r.name;

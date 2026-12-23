@@ -213,7 +213,7 @@ export function ShoppingList({ shop }: { shop: ShopRow[] }) {
 
 function Row({ r, on, onToggle, onHome }: { r: ShopRow; on: boolean; onToggle: () => void; onHome: () => void }) {
   const main = r.packs.length ? fmtPacks(r.packs, r.u) : fmtNeed(r);
-  const sub = [r.packs.length ? t.ing.need(fmtQty(r.need, r.u)) : '', r.cooked ? t.ing.cooked(fmtG(r.cooked)) : ''].filter(Boolean).join(' · ');
+  const sub = [r.packs.length ? t.ing.need(fmtNeed(r)) : '', r.cooked ? t.ing.cooked(fmtG(r.cooked)) : ''].filter(Boolean).join(' · ');
   return (
     // The home button is a sibling, not a child: a button inside the checkbox is nested-interactive (WCAG 4.1.2).
     <div className="flex items-center gap-2 border-b border-line">

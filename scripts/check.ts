@@ -559,6 +559,11 @@ eq('fmtPacks ml', fmtPacks([{ size: 400, n: 1 }, { size: 250, n: 2 }], 'ml'), '1
 const stp = (track: Step['track'], dur: number) => ({ id: '', track, t: 0, dur, title: '', details: '' });
 eq('isLong', [isLong(stp('sousvide', 120)), isLong(stp('form', 119)), isLong(stp('ugn', 300))], [true, false, false]);
 // Shopping: oil is not a shopping row, unweighed items are keyed by kind (prep.ts) and unit, cooked weight is summed.
+// One bottle, one row: soja by weight (asian base), by tsk (currymango) and by msk add up in grams.
+// "Efter smak" of a weighed product joins it, but fresh spinach is not the frozen bag.
+eq('one row per product', allRows.map((r) => kind(r.name)).filter((n, i, a) => a.indexOf(n) !== i), ['spenat']);
+const soja = (kits: string[]) => shopping(resolveBoxes({ ...DEFAULT_PLAN, boxes: 1, kits }).map((b) => calcBox(b, { ...DEFAULT_PLAN, boxes: 1, kits }, null))).filter((r) => /soja/i.test(r.name)).map((r) => [r.key, r.need, r.u]);
+eq('soja tsk and msk as grams', [soja(['filips-currymango']), soja(['teriyaki'])[0][0]], [[['soja', 5, 'g']], 'soja']);
 // What the cooking gives (karré's juices, pasta water) is used but never bought; a renamed item would slip back on the list.
 eq('homemade is not shopped', [HOMEMADE.filter((n) => allRows.some((r) => r.name === n)), HOMEMADE.filter((n) => !KITS.some((k) => k.mix.some((x) => x.name === n)))], [[], []]);
 const shop = shopping(calcs);
