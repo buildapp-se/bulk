@@ -1,5 +1,5 @@
 ---
-reviewedAt: 2026-12-09
+reviewedAt: 2026-12-23
 schemaVersion: 1
 status: active
 currentGoal: "Bulk är live på buildapp.se/bulk: matlådeplanering med smakkit, inköp, tillagning och veckans priser i Umeå."
@@ -7,6 +7,12 @@ nextAction: "BACKLOG P1, test på riktig telefon. Filips-kiten ska provlagas och
 blockers: []
 ---
 # Handoff
+
+## 2026-12-23, kvotbatch omgång 2 (gren `kvot2/2026-12-23`, worktree `C:/dev/_wt/bulk-1223b`), klar
+
+Inga nya funktioner: de fyra godkända förslagen låg redan i koden sedan 2026-12-03. Beroenden uppdaterade (next 16.5.3, typescript 7.1.2), nya kontroller för sparat mål och lagringens lyssnare, revisionsraderna Lighthouse, Mutation och Git history mätta. Detaljer och det som är kvar i BACKLOG "Kvotbatch omgång 2".
+
+check, typecheck, build (`TZ=UTC`) och `aifabriken-lanes/kvot2-bulk/smoke.mjs` gröna mot lokalt bygge, 393 och 1280 px.
 
 ## 2026-12-09, nattpass 14 (gren `natt14/2026-12-09`, worktree `C:/dev/_wt/bulk-1209h`), klar
 

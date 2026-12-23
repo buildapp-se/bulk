@@ -134,3 +134,14 @@ Skript i `aifabriken-lanes/natt10-bulk/` (`slow.mjs`, `kbd.mjs`, `hunt.mjs`) mot
 - [x] (2026-12-09) `[P2]` Ett sparat mål med okänd `kind` eller saknade fält kraschade alla fyra sidor (blank sida, `reading 'delta'`) eller visade "ø NaN kcal" och kraschade Välj. Butiken slår ihop planen grunt, så `goal` från lagringen ersatte standardmålet helt. `migratePlan` lagar nu målet fält för fält (`fixGoal` i calc.ts, check `migrate repairs the goal`).
 - [x] (2026-12-09) `[P3]` Kopiera lista gjorde ingenting när urklippet var spärrat (behörighet, osäker kontext): knappen säger nu "Kunde inte kopiera". Med allt på listan som Har hemma var listan tom utan text och Kopiera lista kopierade en tom sträng: nu "Allt på listan finns hemma." och knappen är avstängd.
 - Inga fynd: localStorage som kastar, trasig JSON, `null` och tom plan ger standardplanen eller tomma lägen utan sidfel; 0 och 1 000 lådor ger inga sidfel. Enda konsolfelet är den kända Windows-prefetchen (`__next.*.txt` 404, se P3).
+
+## Kvotbatch omgång 2, 2026-12-23
+
+De fyra godkända förslagen (`75704e9ff81d9d9a`, `9337df95dc4fd5bb`, `4a7ec27d085b8e7c`, `93637301880a444a`) var redan byggda 2026-12-03, se avsnittet ovan. Provade igen i `aifabriken-lanes/kvot2-bulk/smoke.mjs`, 393 och 1280 px: PASS.
+
+- [x] (2026-12-23) Beroenden: next 16.4.6 till 16.5.3, typescript 7.0.2 till 7.1.2, typpaketen inom intervallen. check, typecheck, build (`TZ=UTC`) och `smoke.mjs` gröna, npm audit 0.
+- [x] (2026-12-23) Tester: `fixGoal` och lagringens lyssnare hade överlevande mutanter. Nya kontroller i check, Stryker 94,24 till 95,43 % (store 77,97 till 93,22 %).
+- [x] (2026-12-23) Lighthouse mätt lokalt på alla fyra sidor, se CONTEXT.
+- `[P3]` Git-historiken: Patriks privata mejladress står som författare på 56 commits (2026-09-24 till 2026-10-07) i det publika repot. Kan bara tas bort genom att skriva om publicerad historik, Patriks beslut. Senare commits har GitHubs noreply-adress.
+- `[P3]` Revisionsrader kvar: TLS-betyg (SSL Labs kräver en registrerad adress i `SSLLABS_EMAIL`), internet.nl (inte kört), Search Console (gsc-servern svarade inte på 30 minuter, två anrop).
+- `[P3]` motion 15 är en ny huvudversion, inte provad.
