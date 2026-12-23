@@ -435,7 +435,11 @@ export function schedule(calcs: BoxCalc[], p: Plan): Schedule {
   const ovenVegs = used((b) => (b.veg && vegRoasted(b.veg, p.vegMode) ? b.veg : undefined));
   const frozen = used((b) => (b.veg && !vegRoasted(b.veg, p.vegMode) ? b.veg : undefined));
 
-  const E = Math.max(0, ...ovenProt.map((x) => x.pr.methods[x.m]!.min), ...ovenCarbs.map((c) => c.oven!), ...ovenVegs.map((v) => v.oven!));
+  // Minute everything is cooked: the longest job in the oven or on the stove (batches with nothing in the oven exist).
+  const batches = baseBatches(calcs);
+  const oven = ovenProt.length + ovenCarbs.length + ovenVegs.length > 0;
+  const E = Math.max(0, ...ovenProt.map((x) => x.pr.methods[x.m]!.min), ...ovenCarbs.map((c) => c.oven!), ...ovenVegs.map((v) => v.oven!),
+    ...protMethods.filter((x) => x.m === 'gryta' || x.m === 'panna').map((x) => x.pr.methods[x.m]!.min), ...stoveCarbs.map((c) => c.stoveMin ?? 10), ...batches.map((b) => b.base.min));
   const steps: Step[] = [];
   const warnings: string[] = [];
 
@@ -449,7 +453,6 @@ export function schedule(calcs: BoxCalc[], p: Plan): Schedule {
 
   // Prep list: every ingredient that needs knife work before cooking, with the batch's raw amount.
   // Sous vide and form proteins carry their own prep in their step, since the long ones start before this list.
-  const batches = baseBatches(calcs);
   const protRaw_ = (pr: Protein, m: MethodId) => raw((c, x) => x.role === 'protein' && c.box.protein?.id === pr.id && c.box.method === m);
   const prepRows: StepLine[] = [
     ...protMethods.filter(({ pr, m }) => pr.methods[m]!.prep && m !== 'sousvide' && m !== 'form').map(({ pr, m }) =>
@@ -479,7 +482,8 @@ export function schedule(calcs: BoxCalc[], p: Plan): Schedule {
       if (md.sear) steps.push({ id: `sear-${pr.id}`, track: 'spis', t: E, dur: 5, title: `Bryn ${pr.name.toLowerCase()}`, details: md.sear });
     } else {
       steps.push({ id: `form-${pr.id}`, track: 'form', t: -md.min - 15, dur: md.min, temp: md.temp, title: `${pr.name} i form`, what: `${pr.name} i formen`, details: `Sätt ugnen på ${md.temp} °C. ${md.note}`, rows });
-      steps.push({ id: `form-up`, track: 'ugn', t: -15, dur: 15, temp: 200, title: 'Ta ut formen, höj ugnen till 200 °C', details: 'Låt köttet vila under folien medan ugnen blir varm.' });
+      steps.push({ id: `form-up`, track: 'ugn', t: -15, dur: 15, ...(oven ? { temp: 200, title: 'Ta ut formen, höj ugnen till 200 °C', details: 'Låt köttet vila under folien medan ugnen blir varm.' }
+        : { title: 'Ta ut formen', details: 'Låt köttet vila under folien.' }) });
     }
   }
   if (steps.filter((s) => s.track === 'sousvide').length > 1) warnings.push('Flera proteiner i sous vide: ett bad per temperatur, eller kör dem efter varandra.');
@@ -487,28 +491,28 @@ export function schedule(calcs: BoxCalc[], p: Plan): Schedule {
   const t0 = Math.min(0, ...steps.filter((s) => !isLong(s)).map((s) => s.t));
   const form = steps.some((s) => s.track === 'form');
   steps.unshift({ id: 'prep', track: 'prep', t: t0 - prepDur, dur: prepDur, title: 'Förbered allt', rows: prepRows.length ? prepRows : undefined,
-    details: `${form ? '' : 'Sätt ugnen på 200 °C varmluft. '}${steps.filter((s) => s.track === 'sousvide' && !isLong(s)).map((s) => `Sätt sous vide-badet på ${s.temp} °C. `).join('')}Det som ska in i ugnen: blanda med olja, salt, peppar och vitlökspulver. Ingen smaksättning ännu.` });
+    details: `${form || !oven ? '' : 'Sätt ugnen på 200 °C varmluft. '}${steps.filter((s) => s.track === 'sousvide' && !isLong(s)).map((s) => `Sätt sous vide-badet på ${s.temp} °C. `).join('')}${oven ? 'Det som ska in i ugnen: blanda med olja, salt, peppar och vitlökspulver. Ingen smaksättning ännu.' : ''}`.trim() });
 
   for (const c of ovenCarbs) steps.push({ id: `carb-${c.id}`, track: 'ugn', t: E - c.oven!, dur: c.oven!, temp: 200, title: `${c.name} in`, what: `${c.name} i ugnen`, details: 'Ett lager på bakplåtspapper. Vänd halvvägs.' });
   // Whole fillets get their own id, so kyckling in bitar and hel can share one oven session.
   for (const { pr, m } of ovenProt) { const md = pr.methods[m]!; const nm = m === 'hel' ? `${pr.name}, hela filéer` : pr.name; steps.push({ id: m === 'ugn' ? `prot-${pr.id}` : `prot-${pr.id}-${m}`, track: 'ugn', t: E - md.min, dur: md.min, temp: md.temp, title: `${nm} in`, what: `${nm} i ugnen`, details: md.note }); }
   if (ovenVegs.length) steps.push({ id: 'veg', track: 'ugn', t: E - Math.max(...ovenVegs.map((v) => v.oven!)), dur: Math.max(...ovenVegs.map((v) => v.oven!)), temp: 200, title: 'Grönsaker in', what: 'Grönsaker i ugnen', details: cap(and(ovenVegs.map((v) => v.name))) + ' på egen plåt.' });
-  for (const { pr } of protMethods.filter((x) => x.m === 'gryta')) { const md = pr.methods.gryta!; steps.push({ id: `gryta-${pr.id}`, track: 'spis', t: Math.max(0, E - md.min), dur: md.min, title: `Koka ${pr.name.toLowerCase()}`, what: `${pr.name} kokar`, details: md.note }); }
+  for (const { pr } of protMethods.filter((x) => x.m === 'gryta')) { const md = pr.methods.gryta!; steps.push({ id: `gryta-${pr.id}`, track: 'spis', t: E - md.min, dur: md.min, title: `Koka ${pr.name.toLowerCase()}`, what: `${pr.name} kokar`, details: md.note }); }
   // Frying pan: on the stove, done when the oven is.
-  for (const { pr } of protMethods.filter((x) => x.m === 'panna')) { const md = pr.methods.panna!; steps.push({ id: `panna-${pr.id}`, track: 'spis', t: Math.max(0, E - md.min), dur: md.min, title: `Stek ${pr.name.toLowerCase()}`, what: `${pr.name} i stekpannan`, details: md.note }); }
+  for (const { pr } of protMethods.filter((x) => x.m === 'panna')) { const md = pr.methods.panna!; steps.push({ id: `panna-${pr.id}`, track: 'spis', t: E - md.min, dur: md.min, title: `Stek ${pr.name.toLowerCase()}`, what: `${pr.name} i stekpannan`, details: md.note }); }
   if (stoveCarbs.length) {
     const d = Math.max(...stoveCarbs.map((c) => c.stoveMin ?? 10));
     const names = and(stoveCarbs.map((c) => c.name));
-    steps.push({ id: 'stove', track: 'spis', t: Math.max(0, E - d), dur: d, title: 'Koka ' + names, what: cap(names) + ' på spisen', details: stoveCarbs.map((c) => c.stove).join('. ') + '.' });
+    steps.push({ id: 'stove', track: 'spis', t: E - d, dur: d, title: 'Koka ' + names, what: cap(names) + ' på spisen', details: stoveCarbs.map((c) => c.stove).join('. ') + '.' });
   }
   // Each shared base is cooked once for all its boxes while the oven runs.
   for (const { base, n } of batches) {
-    steps.push({ id: `base-${base.id}`, track: 'spis', t: Math.max(0, E - base.min), dur: base.min, title: `${base.title} för ${lador(n)}`,
+    steps.push({ id: `base-${base.id}`, track: 'spis', t: E - base.min, dur: base.min, title: `${base.title} för ${lador(n)}`,
       what: base.min >= 5 ? `${base.name} puttrar` : undefined, details: base.how,
       rows: base.items.map((x) => ({ name: x.name, right: fmtQty(x.q * n, x.u) })) });
   }
-  steps.push({ id: 'out', track: 'ugn', t: E, dur: 5, title: 'Ta ut allt', details: 'Låt ånga av.' });
-  let T = E + 5;
+  if (oven) steps.push({ id: 'out', track: 'ugn', t: E, dur: 5, title: 'Ta ut allt', details: 'Låt ånga av.' });
+  let T = E + (oven || steps.some((s) => s.id.startsWith('sear-')) ? 5 : 0);
   // Split each base between its kits, then the sauce kits that have no base. One row per kit.
   // Amounts scaled to the kit's boxes; when a base is split, how much of it this kit takes.
   const kitRow = (kit: Kit, share?: string): StepLine => {
