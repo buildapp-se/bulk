@@ -415,6 +415,10 @@ eq('match colour first', [matches('gullok', 'Gul lök'), matches('gullok', 'Lök
   [true, true, false, true, true, false]);
 // The fetched file has the shape the app reads (every shelf price positive, every offer on a known ingredient).
 for (const [chain, rows] of Object.entries(PRICES.shelf)) for (const [id, r] of Object.entries(rows)) if (!(id in INGR) || !(r!.krKg >= 3)) fails.push(`prices.json: dålig hyllrad ${chain} ${id}`);
+// prices.ts skips a chain that fails, and a run where both did wrote an empty shelf that passed every check and went live:
+// "pris saknas" on every dish. Red run instead: last week's prices stay. 83 of 84 had a price on 2026-12-21.
+const priced = new Set(Object.values(PRICES.shelf).flatMap((rows) => Object.keys(rows))).size;
+if (priced < 70) fails.push(`prices.json: bara ${priced} varor har ett vanligt pris, hämtningen misslyckades`);
 for (const o of PRICES.offers) if (!PRICES.stores.some((st) => st.name === o.store)) fails.push(`prices.json: okänd butik ${o.store}`);
 for (const o of PRICES.offers) if (!(o.ingr in INGR) || !(o.krKg > 0) || !/^\d{4}-\d\d-\d\d$/.test(o.until)) fails.push(`prices.json: dåligt erbjudande ${o.store} ${o.name}`);
 
