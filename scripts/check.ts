@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { DEFAULT_METHOD, INGR, KITS, PROTEINS, CARBS, VEGS, byId, type Protein } from '../src/lib/data.ts';
-import { addDays, fmtAtStr, fmtClock, forgotten, ics, leftMs, MIN, nudge, pause, readyAt, resume, ringing, running, staleCook, start, zeroAt } from '../src/lib/clock.ts';
+import { activeClocks, addDays, afterTick, fmtAtStr, fmtClock, forgotten, ics, leftMs, MIN, nudge, pause, readyAt, resume, ringing, running, staleCook, start, zeroAt } from '../src/lib/clock.ts';
 import { baseBatches, boxShare, calcBox, DEFAULT_PLAN, eatPerDay, fmtMin, fmtNeed, fmtPacks, fmtQty, isLong, migratePlan, missing, partMacro, pickPacks, pruneOverrides, recipes, resolveBoxes, schedule, shopping, spare, split, storage, targets, vegRoasted, type Box, type BoxCalc, type Plan, type Step } from '../src/lib/calc.ts';
 import { cost, kind, kitJobs, nearZero, noun, prepTree, protPrep, type PNode } from '../src/lib/prep.ts';
 import { atStore, basket, boxCost, CHAINS, deals, forRegion, krPerProtein, live, matches, pieceKrKg, needs, norm, pantryCost, PRICES, regular, unit, type Prices, type Region } from '../src/lib/price.ts';
@@ -222,6 +222,12 @@ const H = 3600000, ck0 = { done: {}, sub: {}, clocks: {}, at: null, last: H };
 eq('stale cooking', [staleCook({ ...ck0, done: { a: true } }, 13 * H + 1), staleCook({ ...ck0, done: { a: true } }, 13 * H), staleCook({ ...ck0, clocks: { sv: { end: 19 * H } }, at: 0 }, 18 * H),
   staleCook({ ...ck0, clocks: { sv: { end: 19 * H } } }, 31 * H + 1), staleCook({ ...ck0, clocks: { a: { left: 5 } } }, 14 * H), staleCook({ ...ck0, at: 5 }, 14 * H), staleCook({ ...ck0, sub: { x: true } }, 14 * H),
   staleCook({ ...ck0, done: { a: false } }, 14 * H), staleCook({ ...ck0, done: { a: true }, last: null }, 14 * H), staleCook({ ...ck0, done: { a: true } }, 0)], [true, false, false, true, true, true, true, false, false, false]);
+// A stray tap ticks a step off: its clock goes silent but stays, so un-ticking gives the time back. One that rang is spent,
+// a ticked step's clock does not hold back "Förra tillagningen", and other steps' clocks are left alone.
+const run2 = { a: { end: 10 }, b: { end: 5 }, c: { left: 3 } };
+eq('tick keeps the clock', [activeClocks({ done: { a: true, b: false }, clocks: run2 }), afterTick(run2, 'a', 9), afterTick(run2, 'a', 10), afterTick(run2, 'c', 99)],
+  [{ b: { end: 5 }, c: { left: 3 } }, run2, { b: { end: 5 }, c: { left: 3 } }, run2]);
+eq('stale ignores a ticked clock', staleCook({ ...ck0, done: { sv: true }, clocks: { sv: { end: 19 * H } } }, 14 * H), true);
 // "Ät senast" 3 days on is a date, not 72 h: 23:30 the Friday before summer time gave Tuesday, 00:30 before winter time the day too early.
 const tz = process.env.TZ;
 process.env.TZ = 'Europe/Stockholm';

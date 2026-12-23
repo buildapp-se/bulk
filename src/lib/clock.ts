@@ -11,11 +11,17 @@ export const ringing = (c: Clock, now: number) => 'end' in c && c.end <= now;
 export const STALE_MS = 12 * 3600000;
 /** Rang out long ago and never acknowledged: the dock drops it, or a week-old timer rang on every page. */
 export const forgotten = (c: Clock, now: number) => 'end' in c && now - c.end > STALE_MS;
+/** Clocks of steps not ticked off. A ticked step keeps its clock, so un-ticking it (a stray tap on the row) gives the time back. */
+export const activeClocks = (c: { done: Record<string, boolean>; clocks: Record<string, Clock> }) =>
+  Object.fromEntries(Object.entries(c.clocks).filter(([id]) => !c.done[id]));
+/** The clocks after a step is ticked or un-ticked: one that has rung is spent, one with time left stays. */
+export const afterTick = (clocks: Record<string, Clock>, id: string, now: number) =>
+  Object.fromEntries(Object.entries(clocks).filter(([k, c]) => k !== id || leftMs(c, now) > 0));
 /** What the user last did or is still waiting for is over 12 h old: this progress is the last cooking. A clock counts until it
  *  rings, or an 18 h sous vide offered Börja om (which wipes it) while it ran. A start time pinned by a stopped timer counts too. */
 export const staleCook = (c: { done: Record<string, boolean>; sub: Record<string, boolean>; clocks: Record<string, Clock>; at: number | null; last: number | null }, now: number) =>
-  now > 0 && c.last !== null && now - Math.max(c.last, ...Object.values(c.clocks).map((x) => ('end' in x ? x.end : 0))) > STALE_MS
-  && (c.at !== null || Object.keys(c.clocks).length > 0 || [c.done, c.sub].some((r) => Object.values(r).some(Boolean)));
+  now > 0 && c.last !== null && now - Math.max(c.last, ...Object.values(activeClocks(c)).map((x) => ('end' in x ? x.end : 0))) > STALE_MS
+  && (c.at !== null || Object.keys(activeClocks(c)).length > 0 || [c.done, c.sub].some((r) => Object.values(r).some(Boolean)));
 export const pause = (c: Clock, now: number): Clock => ('end' in c ? { left: Math.max(0, c.end - now) } : c);
 export const resume = (c: Clock, now: number): Clock => ('left' in c ? { end: now + c.left } : c);
 /** Add or remove time. Never below zero; +1 on a finished clock counts from now, not from when it rang. */

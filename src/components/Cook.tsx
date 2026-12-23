@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { t } from '@/i18n/sv';
 import { eatPerDay, FRIDGE_DAYS, fmtMin, isLong, LAX_DAYS, recipes, storage, type Step, type StepLine } from '@/lib/calc';
-import { addDays, fmtAt, fmtAtStr, ics, leftMs, MIN, ringing, running, staleCook, zeroAt, type Clock } from '@/lib/clock';
+import { addDays, afterTick, fmtAt, fmtAtStr, ics, leftMs, MIN, ringing, running, staleCook, zeroAt, type Clock } from '@/lib/clock';
 import { useBatch } from '@/lib/useBatch';
 import { FRESH_COOK, setCook, useCook } from '@/lib/store';
 import { haptic } from '@/lib/haptics';
@@ -60,7 +60,7 @@ function CookPlan({ sched, incomplete }: { sched: ReturnType<typeof useBatch>['s
   // schedule; after that the time stored when a timer started; before any timer, "start now" or "klart kl".
   const first = Math.min(...steps.map((s) => s.t));
   const last = Math.max(...steps.map((s) => s.t + s.dur));
-  const anchor = steps.filter((s) => cook.clocks[s.id] && running(cook.clocks[s.id]) && !ringing(cook.clocks[s.id], now))
+  const anchor = steps.filter((s) => cook.clocks[s.id] && !cook.done[s.id] && running(cook.clocks[s.id]) && !ringing(cook.clocks[s.id], now))
     .sort((a, b) => leftMs(cook.clocks[a.id], now) - leftMs(cook.clocks[b.id], now))[0];
   const live = anchor ? now + leftMs(cook.clocks[anchor.id], now) - (anchor.t + anchor.dur) * MIN : null;
   const pinned = live ?? cook.at;
@@ -78,11 +78,10 @@ function CookPlan({ sched, incomplete }: { sched: ReturnType<typeof useBatch>['s
   const toggleDone = (s: Step) => {
     haptic(cook.done[s.id] ? 6 : 14);
     setCook((c) => {
-      const cl = { ...c.clocks }; delete cl[s.id];
       const undo = !!c.done[s.id];
-      // Un-ticking a step also clears its row ticks, so it doesn't sit there fully ticked but open.
-      const sub = undo ? Object.fromEntries(Object.entries(c.sub).filter(([k]) => !k.startsWith(`${s.id}:`))) : c.sub;
-      return { ...c, done: { ...c.done, [s.id]: !undo }, clocks: cl, sub, last: Date.now() };
+      // Un-ticking a fully ticked step also clears its row ticks, so it doesn't sit there ticked but open. Half done, they stay.
+      const sub = undo && (s.rows ?? []).every((r, i) => c.sub[rowKey(s, i, r)]) ? Object.fromEntries(Object.entries(c.sub).filter(([k]) => !k.startsWith(`${s.id}:`))) : c.sub;
+      return { ...c, done: { ...c.done, [s.id]: !undo }, clocks: afterTick(c.clocks, s.id, Date.now()), sub, last: Date.now() };
     });
   };
   // Ticking the last row of a step ticks the step (which folds it); un-ticking a row reopens it.
@@ -91,8 +90,7 @@ function CookPlan({ sched, incomplete }: { sched: ReturnType<typeof useBatch>['s
     setCook((c) => {
       const sub = { ...c.sub, [key]: !c.sub[key] };
       const all = (s.rows ?? []).every((r, i) => sub[rowKey(s, i, r)]);
-      const cl = { ...c.clocks }; if (all) delete cl[s.id];
-      return { ...c, sub, clocks: cl, done: { ...c.done, [s.id]: all }, last: Date.now() };
+      return { ...c, sub, clocks: all || c.done[s.id] ? afterTick(c.clocks, s.id, Date.now()) : c.clocks, done: { ...c.done, [s.id]: all }, last: Date.now() };
     });
   };
 
