@@ -8,6 +8,12 @@ blockers: []
 ---
 # Handoff
 
+## 2026-12-23, round 5 review (gren `kvot5/2026-12-23`, worktree `C:/dev/_wt/bulk-1223n`), klar
+
+Oberoende granskning av dagens commits (`af6020d` till `127c58f`). Rättat: offlinecachen (`e21ca4a` gjorde den besökta sidan obrukbar offline vid en halv deploy) och ett tomt "Förbered allt". Inget återställt. Granskat utan fynd: schemat, karréns kryddor, Börja om, datum, lådbyte, Tab i arket, haptiken, prismatchningen, beroendena. Detaljer i BACKLOG "Granskning omgång 5".
+
+check, typecheck och build (`TZ=UTC`) gröna, `kvot3-bulk/t.mjs` och `kvot5-bulk/sw.mjs` PASS mot lokalt bygge. prices.json hämtas om av nästa `prices.yml`; de nya prismatchningarna är inte körda på GitHub än.
+
 ## 2026-12-23, kvotbatch omgång 3 (gren `kvot3/2026-12-23`, worktree `C:/dev/_wt/bulk-1223f`), klar
 
 Hela källkoden läst. Åtta commits (`556b150` till `127c58f`): schemat utan ugn, karréns kryddor i inköpslistan, Börja om under långa bad, datum över tidsomställning, offlinecachen vid en halv deploy, lådbyte före val, Tab i lådans ark, prismatchning. Detaljer, bevis och kvarvarande frågor i BACKLOG "Kvotbatch omgång 3".

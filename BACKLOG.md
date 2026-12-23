@@ -160,3 +160,11 @@ All källkod läst (src, public/sw.js, scripts, workflows). Varje fix återskapa
 - `[P3]` Inköpslistan tar med "Sky från karrén" och "Pastavatten", som inte går att köpa (Carnitas, Filips Philly cheese).
 - `[P3]` "Nötfärs 10 %" prissätts med billigaste nötfärsen, den 21 december 20 % fett hos både Willys och Coop, medan näringen är för 10 %. Behöver Patrik: byt näring, eller kräv 10 till 12 % i `BUY` (dyrare lådor).
 - `[P3]` Bockar i inköpslistan ligger kvar när en ny batch planeras utan Rensa allt; de kan bara tas bort en och en eller med Rensa allt.
+
+## Granskning omgång 5, 2026-12-23
+
+Dagens ändringar granskade av en annan session: hela diffen från `93c7df1`, med anropare, plus 20 000 slumpade planer (`aifabriken-lanes/kvot5-bulk/fuzz.mjs`).
+
+- [x] (2026-12-23) `[P2]` Offline, infört i `e21ca4a`: misslyckades en annan sida mitt i en deploy sparades den besökta sidan utan sina skript, så Tillagning var död offline (9 skript saknades, fungerade före ändringen). Samma sak när nätet dog direkt efter sidans HTML, det felet är äldre. Nu sparas en sida bara ihop med sina filer, och en sida som inte går att hämta behåller sin gamla kopia (check fäller båda gamla sw.js, `sw.mjs` i Chromium: 9 till 0 skript som saknas).
+- [x] (2026-12-23) `[P3]` "Förbered allt" var ett tomt steg på 10 minuter när inget ska skäras och ugnen är av (Pesto med stekt nötfärs och frysta grönsaker). Steget visas inte då.
+- `[P3]` Japansk soja (även Senap) kan stå på två rader i inköpslistan, en i skedmått och en i gram. Fanns före i dag, kräver vikt per sked.
