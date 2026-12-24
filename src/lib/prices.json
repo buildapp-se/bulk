@@ -1,5 +1,5 @@
 {
- "at": "2026-12-21",
+ "at": "2026-12-24",
  "stores": [
   {
    "chain": "Willys",
@@ -897,8 +897,8 @@
     "code": "7315802052038"
    },
    "sotpotatis": {
-    "krKg": 23.9,
-    "kr": 23.9,
+    "krKg": 24.9,
+    "kr": 24.9,
     "pack": "300 gram ungefärlig vikt",
     "name": "Sötpotatis",
     "brand": "",
@@ -913,8 +913,8 @@
     "code": "7340191152670"
    },
    "paprika": {
-    "krKg": 74.9,
-    "kr": 74.9,
+    "krKg": 99,
+    "kr": 99,
     "pack": "220 gram ungefärlig vikt",
     "name": "Paprika Röd",
     "brand": "",
@@ -992,21 +992,13 @@
     "brand": "GoGreen",
     "code": "7310130009464"
    },
-   "kidney": {
-    "krKg": 25.51,
-    "kr": 9.95,
-    "pack": "390 G",
-    "name": "Kidneybönor chili",
-    "brand": "Coop",
-    "code": "7340191144484"
-   },
    "salsa": {
-    "krKg": 51.96,
-    "kr": 11.95,
-    "pack": "230 g",
+    "krKg": 43.79,
+    "kr": 12.26,
+    "pack": "280 G",
     "name": "Tacosås Medium",
-    "brand": "Coop",
-    "code": "7340191148758"
+    "brand": "Xtra",
+    "code": "7340191142794"
    },
    "tacokrydda": {
     "krKg": 178.57,
@@ -1121,12 +1113,12 @@
     "code": "7340191163089"
    },
    "soja": {
-    "krKg": 256.67,
-    "kr": 38.5,
-    "pack": "150ml",
-    "name": "Sojasås Japansk",
-    "brand": "Blue Dragon",
-    "code": "5010338404406"
+    "krKg": 227.64,
+    "kr": 56.91,
+    "pack": "250 ml",
+    "name": "Shoyu Japansk Soja",
+    "brand": "Renée Voltaire",
+    "code": "7340130502283"
    },
    "ostronsas": {
     "krKg": 132.5,
@@ -1183,14 +1175,6 @@
     "name": "Apelsinjuice",
     "brand": "Coop",
     "code": "7340191150843"
-   },
-   "gurka": {
-    "krKg": 60.36,
-    "kr": 16.9,
-    "pack": "280 g",
-    "name": "Gurka",
-    "brand": "",
-    "code": "7300170029980"
    },
    "champinjoner": {
     "krKg": 59.9,
@@ -1256,14 +1240,6 @@
     "brand": "Xtra",
     "code": "7340191130272"
    },
-   "gochujang": {
-    "krKg": 162.6,
-    "kr": 40.65,
-    "pack": "250ml",
-    "name": "Gochujang Mayo",
-    "brand": "UMA",
-    "code": "7350142550011"
-   },
    "chipotle": {
     "krKg": 205,
     "kr": 20.5,
@@ -1273,12 +1249,12 @@
     "code": "7311312007384"
    },
    "sriracha": {
-    "krKg": 71.74,
-    "kr": 16.5,
-    "pack": "230g",
-    "name": "Dressing Sriracha",
-    "brand": "Kavli",
-    "code": "7311442162755"
+    "krKg": 83.41,
+    "kr": 37.95,
+    "pack": "455 ml",
+    "name": "Sriracha Chili Sauce Hot",
+    "brand": "Coop",
+    "code": "7340011483069"
    },
    "honung": {
     "krKg": 93.8,
@@ -1377,7 +1353,6 @@
    "brand": "MUTTI",
    "pack": "4x400g",
    "krKg": 29.31,
-   "ordKrKg": 29.31,
    "label": "46,90/st",
    "member": false,
    "until": "2026-12-25"
@@ -1468,7 +1443,6 @@
    "brand": "MUTTI",
    "pack": "4x400g",
    "krKg": 29.31,
-   "ordKrKg": 29.31,
    "label": "46,90/st",
    "member": false,
    "until": "2026-12-25"
@@ -1559,7 +1533,6 @@
    "brand": "MUTTI",
    "pack": "4x400g",
    "krKg": 29.31,
-   "ordKrKg": 29.31,
    "label": "46,90/st",
    "member": false,
    "until": "2026-12-25"
@@ -1689,7 +1662,6 @@
    "brand": "MUTTI",
    "pack": "4x400g",
    "krKg": 29.31,
-   "ordKrKg": 29.31,
    "label": "46,90/st",
    "member": false,
    "until": "2026-12-25"
@@ -1780,7 +1752,6 @@
    "brand": "MUTTI",
    "pack": "4x400g",
    "krKg": 29.31,
-   "ordKrKg": 29.31,
    "label": "46,90/st",
    "member": false,
    "until": "2026-12-25"
@@ -1871,7 +1842,6 @@
    "brand": "MUTTI",
    "pack": "4x400g",
    "krKg": 29.31,
-   "ordKrKg": 29.31,
    "label": "46,90/st",
    "member": false,
    "until": "2026-12-25"
@@ -2115,7 +2085,7 @@
    "chain": "Lidl",
    "store": "Lidl",
    "name": "Senapssill",
-   "brand": "Nautica",
+   "brand": "NAUTICA",
    "pack": "550 g",
    "krKg": 90.55,
    "label": "24,9 kr",
