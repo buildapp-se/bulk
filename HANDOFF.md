@@ -12,7 +12,9 @@ blockers: []
 
 Tre färdiga batcher överst på Välj (`src/lib/ideas.ts`, `src/components/Ideas.tsx`, `applyIdea` och `restore` i actions.ts), se CONTEXT "Färdiga förslag" och BACKLOG "Färdiga förslag 2026-12-29". `nf` återanvänder sin talformaterare, vilket gjorde uträkningen ungefär fem gånger snabbare och målreglagen dubbelt så snabba.
 
-check, typecheck och build (`TZ=UTC`) gröna, `aifabriken-lanes/forska-bulk/t.mjs` mot lokalt bygge: hela flödet i 393 och 1280 px, 320 till 700 px utan layoutskifte, alla regioner, 2 och 40 lådor, mål av och avancerat, timer, tangentbord, axe. Med 4x CPU syns korten 0,8 till 1,0 s efter första målningen. Inte provat på riktig telefon eller med skärmläsare.
+check, typecheck och build (`TZ=UTC`) gröna, `aifabriken-lanes/forska-bulk/t.mjs` mot lokalt bygge: hela flödet i 393 och 1280 px, 320 till 700 px utan layoutskifte, alla regioner, 2 och 40 lådor, mål av och avancerat, timer, tangentbord, axe. Med 4x CPU syns korten 0,8 till 1,0 s efter första målningen lokalt, 1,4 s live (skripten hämtas då över nätet). Inte provat på riktig telefon eller med skärmläsare.
+
+Live efter deploy (körning 52410807128, grön på första försöket): samma `t.mjs` mot buildapp.se/bulk, allt grönt utom gränsen 1,2 s för hastigheten ovan.
 
 ## 2026-12-23, kvotbatch omgång 4 (gren `kvot4/2026-12-23`, worktree `C:/dev/_wt/bulk-1223t`), klar
 
