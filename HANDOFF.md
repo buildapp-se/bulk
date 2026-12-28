@@ -8,6 +8,12 @@ blockers: []
 ---
 # Handoff
 
+## 2026-12-29, granskning av färdiga förslag (gren `forska-prov/2026-12-29`, worktree `C:/dev/_wt/bulk-1229ar`), klar
+
+Oberoende granskning av `ed31f38` och `e159fa0`: hela diffen läst, inget främmande i den (inga beroenden, externa anrop, CI- eller CSP-ändringar), inget återställt. Fyra fel rättade: Ångra efter ett besök på Ingredienser, hoppet när inget förslag når målet, varor utan pris i Billigast, fokus i Safari och Firefox. Detaljer i BACKLOG "Färdiga förslag 2026-12-29".
+
+check, typecheck och build (`TZ=UTC`) gröna. `aifabriken-lanes/forska-prov-bulk/r.mjs` (Chromium och WebKit, 393 och 1280 px, gamla planer, två flikar, omladdning): 18 FAIL på det gamla bygget, PASS på det nya. `forska-bulk/t.mjs` PASS på det nya. Inte provat på riktig telefon eller med skärmläsare.
+
 ## 2026-12-29, färdiga förslag (gren `forska/2026-12-29`, worktree `C:/dev/_wt/bulk-1229a`), klar
 
 Tre färdiga batcher överst på Välj (`src/lib/ideas.ts`, `src/components/Ideas.tsx`, `applyIdea` och `restore` i actions.ts), se CONTEXT "Färdiga förslag" och BACKLOG "Färdiga förslag 2026-12-29". `nf` återanvänder sin talformaterare, vilket gjorde uträkningen ungefär fem gånger snabbare och målreglagen dubbelt så snabba.

@@ -189,6 +189,11 @@ Jämfört med bland annat Eat This Much, Batch Cooking, Workweek Lunch, Mealie o
 
 - [x] (2026-12-29) Tre färdiga batcher överst på Välj, räknade på mål och veckans priser: ett tryck fyller planen, Byt visar nästa, Ångra ger tillbaka planen och bockarna. axe 0 i ljust och mörkt, layoutskifte under 0,01, 01 Mål syns fortfarande på första skärmen i 393 px.
 - [x] (2026-12-29) Målreglagen följer fingret snabbare: varje tal byggde en ny talformaterare (`nf` i calc.ts). Mediantid mellan två bilder när viktreglaget dras, 393 px och 4x CPU: 270 till 384 ms live före, 121 till 140 ms lokalt efter (`forska-bulk/drag.mjs`).
+- [x] (2026-12-29, granskning) `[P2]` Ångra försvann efter "Visa ingredienser" och tillbaka, så den egna planen var borta för gott. Den ligger nu kvar tills nästa ändring eller omladdning (`forska-prov-bulk/r.mjs`: FAIL före, PASS efter, Chromium och WebKit, 393 och 1280 px).
+- [x] (2026-12-29, granskning) `[P2]` Nådde inget förslag målet (energireglaget längst ner, eller Deffa och Avancerad med en låda per dag vid 130 kg) försvann hela raden utan ord och sidan hoppade 243 px på dator och 518 px på telefon mitt under reglaget. Korten står nu kvar och säger "inget förslag når ditt mål" (`r.mjs`).
+- [x] (2026-12-29, granskning) `[P2]` Billigast: batcher med gochujang eller jordnötspulver, som saknar pris, räknades för billiga och låg bland de 15 första vid Byt (4 av 15 med standardplanen). De kommer nu efter alla med fullt pris (check, röd före).
+- [x] (2026-12-29, granskning) `[P2]` Tangentbord i Safari och Firefox, äldre fel: varje knapp med haptik flyttade fokus till en osynlig kryssruta, så Enter tre gånger på + gav en låda i stället för tre. Fokus går nu tillbaka (`haptics.ts`, `r.mjs` i WebKit, `g.mjs` i Firefox).
+- `needs-triage` Förslagen säger "i en butik" men inte vilken. Butiken är redan uträknad (`Idea.store`).
 - `needs-triage` Pris per låda och för hela batchen i Din batch och på smakkitskorten. I dag syns det bara i förslagen och i Prepp.
 - `needs-triage` Kockläge i Tillagning: ett steg i taget i stor text med en Nästa-knapp.
 - `needs-triage` Ange antal plåtar och kokplattor, så att schemat delas i omgångar. I dag varnar det bara när plåtarna inte ryms.
