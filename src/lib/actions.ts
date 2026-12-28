@@ -1,7 +1,9 @@
 'use client';
 import { DEFAULT_METHOD, PROTEINS, byId, type MethodId } from './data.ts';
 import { pruneOverrides, resolveBoxes, type Goal, type Plan, type Slot } from './calc.ts';
-import { FRESH_COOK, setCook, setPlan } from './store.ts';
+import { planFor } from './ideas.ts';
+import type { Pick } from './prep.ts';
+import { cookStore, FRESH_COOK, planStore, setCook, setPlan, type Cook } from './store.ts';
 import { haptic } from './haptics.ts';
 
 // Structural changes (boxes/kits/proteins) keep per-box edits: overrides are keyed by stable box ids. Only boxes that are gone lose theirs.
@@ -48,13 +50,23 @@ export const sendPrep = (kitProtein: Record<string, string>, proteins: { id: str
     kitProtein: { ...p.kitProtein, ...kitProtein },
   }));
 export const setKitVeg = (kit: string, veg: string) => { haptic(); setPlan((p) => ({ ...p, kitVeg: { ...p.kitVeg, [kit]: veg } })); };
-/** Empty the batch: kits, proteins, per-kit and per-box choices. Goal, box count and veg mode stay. */
 // A new batch starts clean: cooking progress and the shopping ticks go too, goal and box count stay.
+const freshCook = () => setCook((c) => ({ ...c, ...FRESH_COOK, bought: {}, ready: null }));
+/** Empty the batch: kits, proteins, per-kit and per-box choices. Goal, box count and veg mode stay. */
 export const clearAll = () => {
   haptic(14);
   setPlan((p) => ({ ...p, kits: [], proteins: [], kitProtein: {}, kitCarb: {}, kitVeg: {}, overrides: {} }));
-  setCook((c) => ({ ...c, ...FRESH_COOK, bought: {}, ready: null }));
+  freshCook();
 };
+/** One tap on a ready batch: its plan in place of this one, and a new batch starts clean. Returns what was there, for `restore`. */
+export const applyIdea = (picks: readonly Pick[]): { plan: Plan; cook: Cook } => {
+  haptic(14);
+  const before = { plan: planStore.get(), cook: cookStore.get() };
+  setPlan((p) => planFor(p, picks));
+  freshCook();
+  return before;
+};
+export const restore = (before: { plan: Plan; cook: Cook }) => { haptic(); setPlan(before.plan); setCook(before.cook); };
 export const setKitCarb = (kit: string, carb: string) => { haptic(); setPlan((p) => ({ ...p, kitCarb: { ...p.kitCarb, [kit]: carb } })); };
 export const setRegion = (region: Plan['region']) => { haptic(); setPlan((p) => ({ ...p, region })); };
 export const setVegMode =(vegMode: Plan['vegMode']) => { haptic(); setPlan((p) => ({ ...p, vegMode })); };

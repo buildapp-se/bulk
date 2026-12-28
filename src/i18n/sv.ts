@@ -8,6 +8,15 @@ export const sv = {
   summary: (boxes: number, kits: number) => `${pl(boxes, 'låda', 'lådor')} · ${pl(kits, 'smak', 'smaker')} · ø`,
   hero: { title: 'Laga en bas. Byt smak per låda.', sub: 'Välj protein, antal lådor och smakkit. Mängder, makros, inköp och ugnsschema räknas ut direkt.' },
   sec: { goal: 'Mål', protein: 'Protein', boxes: 'Antal lådor', kits: 'Smakkit', veg: 'Grönsaker' },
+  ideas: {
+    title: 'Färdiga förslag', sub: (n: number) => `Två smaker för ${pl(n, 'låda', 'lådor')}, räknade på ditt mål och veckans priser.`,
+    angle: { billig: 'Billigast', snabb: 'Snabbast', kort: 'Kortast lista' },
+    kr: (v: string) => `ca ${v} kr/låda`, rows: (n: number) => pl(n, 'vara', 'varor'),
+    use: 'Använd', useOne: (angle: string) => `Använd förslaget ${angle}`, swap: 'Byt', swapOne: (angle: string) => `Byt förslaget ${angle}`,
+    swapped: (angle: string, dishes: string[]) => `${angle}: ${dishes.join(', ')}`,
+    chosen: (kits: string[], n: number) => `Din batch: ${kits.join(' och ')}, ${pl(n, 'låda', 'lådor')}.`, undo: 'Ångra',
+    fine: 'Pris = det som går åt, i en butik, exkl. kryddor och garnityr.', busy: 'En timer går. Avsluta tillagningen först.',
+  },
   spare: (name: string, bought: string, need: string, extra: number) => `${name}: du köper ${bought}, lådorna tar ${need}. Räcker till ca ${extra} ${extra === 1 ? 'låda' : 'lådor'} till.`,
   spareUse: (n: number) => `Gör ${n} lådor`,
   goal: {

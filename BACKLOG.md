@@ -182,3 +182,13 @@ Appen använd som en vanlig användare i headless Chromium mot lokalt bygge, fö
 - [x] (2026-12-23) `[P2]` Test: en prishämtning där alla hyllpriser uteblev gick igenom varje kontroll och hade publicerats. check kräver nu minst 70 varor med vanligt pris (83 den 21 december), annars blir körningen röd och de gamla priserna ligger kvar (`919bb6b`, provad med tom hylla: gamla check grön, nya röd).
 - `[P3]` Segmentväljarna är `role=radio` men lyssnar inte på piltangenterna, och grupperna saknar namn. Tab och mellanslag fungerar.
 - Inga fynd: sidledsscroll på fyra sidor i 393, 640 och 1280 px med 40 lådor, lådans ark med finger på 320 till 660 px, axe 0 på fyra sidor i 393 och 1280 px, ljust och mörkt. `kvot3-bulk/t.mjs` ger samma enda FAIL på det gamla bygget ("next view completes the new cache"): omgång 5 ändrade vad cachen ska göra där.
+
+## Färdiga förslag 2026-12-29
+
+Jämfört med bland annat Eat This Much, Batch Cooking, Workweek Lunch, Mealie och Tandoor. Bevis: check (egna kontroller för förslagen med fast pristabell) och `aifabriken-lanes/forska-bulk/t.mjs` mot lokalt bygge, 320 till 1280 px.
+
+- [x] (2026-12-29) Tre färdiga batcher överst på Välj, räknade på mål och veckans priser: ett tryck fyller planen, Byt visar nästa, Ångra ger tillbaka planen och bockarna. axe 0 i ljust och mörkt, layoutskifte under 0,01, 01 Mål syns fortfarande på första skärmen i 393 px.
+- [x] (2026-12-29) Målreglagen följer fingret snabbare: varje tal byggde en ny talformaterare (`nf` i calc.ts). Mediantid mellan två bilder när viktreglaget dras, 393 px och 4x CPU: 270 till 384 ms live före, 121 till 140 ms lokalt efter (`forska-bulk/drag.mjs`).
+- `needs-triage` Pris per låda och för hela batchen i Din batch och på smakkitskorten. I dag syns det bara i förslagen och i Prepp.
+- `needs-triage` Kockläge i Tillagning: ett steg i taget i stor text med en Nästa-knapp.
+- `needs-triage` Ange antal plåtar och kokplattor, så att schemat delas i omgångar. I dag varnar det bara när plåtarna inte ryms.

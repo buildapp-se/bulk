@@ -6,6 +6,7 @@ import { DEFAULT_METHOD, HOMEMADE, INGR, KITS, PROTEINS, CARBS, VEGS, byId, type
 import { activeClocks, addDays, afterTick, fmtAtStr, fmtClock, forgotten, ics, leftMs, MIN, nudge, pause, readyAt, resume, ringing, running, staleCook, start, zeroAt } from '../src/lib/clock.ts';
 import { baseBatches, boxShare, calcBox, DEFAULT_PLAN, eatPerDay, fmtMin, fmtNeed, fmtPacks, fmtQty, isLong, migratePlan, missing, partMacro, pickPacks, pruneOverrides, recipes, resolveBoxes, schedule, shopping, spare, split, storage, targets, vegRoasted, type Box, type BoxCalc, type Plan, type Step } from '../src/lib/calc.ts';
 import { cost, kind, kitJobs, nearZero, noun, prepTree, protPrep, type PNode } from '../src/lib/prep.ts';
+import { ANGLES, firstCards, ideas, nextIdea, planFor, type Idea } from '../src/lib/ideas.ts';
 import { atStore, basket, boxCost, CHAINS, deals, forRegion, krPerProtein, live, matches, pieceKrKg, needs, norm, pantryCost, PRICES, regular, unit, type Prices, type Region } from '../src/lib/price.ts';
 import type { ShopRow } from '../src/lib/calc.ts';
 import { t as txt } from '../src/i18n/sv.ts';
@@ -398,6 +399,54 @@ const rows = [
   { key: 'kycklingfile', need: 350, cat: 'kött', role: 'protein', packs: pickPacks(350, [500]) },
 ] as unknown as ShopRow[];
 eq('pantry cost', pantryCost(rows, FIX, fixLive, one.store), { kr: 25.8, n: 2 });
+// Ready batches, on a fixed table at one Coop: proteins 100 kr/kg, everything else 30, linser 20, so the cheapest batch has
+// lentils. With fläskfärs at 1 kr/kg it has fläskfärs too, so the prices decide.
+const flat = (o: Record<string, number>): Prices => ({ at: '', stores: [{ chain: 'Coop', name: 'C' }], offers: [], shelf: { Coop: shelfOf({ ...Object.fromEntries(Object.keys(INGR).map((id) => [id, PROTEINS.some((p) => p.ingr === id) ? 100 : 30])), linser: 20, ...o }), Willys: {}, ICA: {}, Lidl: {} } });
+const IP = flat({});
+const ideaOf = (p: Partial<Plan>, P = IP) => ideas({ ...DEFAULT_PLAN, ...p }, P, []);
+/** A batch counted from scratch, the way the pages do. */
+const fresh0 = (p: Plan) => {
+  const cs = resolveBoxes(p).map((b) => calcBox(b, p, targets(p.goal)));
+  const s = schedule(cs, p);
+  return { kr: basket(needs(cs.map((c) => ({ c, n: 1 }))), IP, [])!.kr / p.boxes, min: s.total, rows: shopping(cs).length, warn: s.warnings.length, miss: cs.some((c) => c.missing.length) };
+};
+const base0 = ideaOf({});
+eq('ideas: every angle has some', ANGLES.map((a) => base0[a].length > 20), [true, true, true]);
+// Cheapest of ALL pairs, not only of the shortlist, counted from scratch.
+const allPairs = KITS.filter((k) => !k.id.startsWith('filips-')).flatMap((kit) => kit.protein.map((id) => ({ kit, protein: byId(PROTEINS, id) })))
+  .flatMap((x, i, xs) => xs.slice(i + 1).filter((y) => y.kit !== x.kit && y.protein !== x.protein).map((y) => [x, y]));
+const krs = allPairs.flatMap((picks) => {
+  const p = planFor(DEFAULT_PLAN, picks), g = targets(p.goal)!, cs = resolveBoxes(p).map((b) => calcBox(b, p, g));
+  return schedule(cs, p).warnings.length || cs.some((c) => c.m[1] < g.protein - 3 || Math.abs(c.m[0] - g.kcal) > 60) ? [] : [fresh0(p).kr];
+});
+near('ideas: cheapest pair wins', base0.billig[0].kr, Math.min(...krs), 1e-9);
+eq('ideas: the prices decide', [base0, ideaOf({}, flat({ flaskfars: 1 }))].map((x) => ['linser', 'flaskfars'].map((id) => x.billig[0].picks.some((y) => y.protein.id === id))), [[true, false], [true, true]]);
+const CASES: Record<string, Partial<Plan>> = {
+  default: {}, two: { boxes: 2 }, odd: { boxes: 9 }, forty: { boxes: 40 }, off: { goal: { ...DEFAULT_PLAN.goal, mode: 'off' } },
+  advanced: { goal: { ...DEFAULT_PLAN.goal, mode: 'advanced', kind: 'deff' } }, frysta: { vegMode: 'frysta' },
+};
+for (const [name, o] of Object.entries(CASES)) {
+  const p = { ...DEFAULT_PLAN, ...o }, all = ideaOf(o);
+  const every = ANGLES.flatMap((a) => all[a]);
+  eq(`ideas ${name}: two kits, two proteins, no filips`, every.filter(({ picks: [x, y] }) => x.kit === y.kit || x.protein === y.protein || `${x.kit.id}${y.kit.id}`.includes('filips-')).length, 0);
+  // The card shows what the plan becomes; warnings come last in every angle.
+  const f = every.map((x) => fresh0(planFor(p, x.picks)));
+  eq(`ideas ${name}: figures = the plan's`, every.filter((x, i) => Math.abs(x.kr - f[i].kr) > 1e-9 || x.min !== f[i].min || x.rows !== f[i].rows || f[i].miss).map((x) => x.id), []);
+  const by = (k: 'kr' | 'min' | 'rows', xs: Idea[]) => xs.every((x, i) => { if (!i) return true; const [w, v] = [xs[i - 1], x].map((y) => f[every.indexOf(y)]); return w.warn < v.warn || (w.warn === v.warn && w[k] <= v[k] + 1e-9); });
+  eq(`ideas ${name}: ranked`, [by('kr', all.billig), by('min', all.snabb), by('rows', all.kort)], [true, true, true]);
+  const cards = Object.values(firstCards(all));
+  eq(`ideas ${name}: three cards, six kits`, new Set(cards.flatMap((x) => x.picks.map((y) => y.kit.id))).size, 6);
+}
+eq('ideas: one box, impossible goal, no prices', [ideaOf({ boxes: 1 }), ideaOf({ goal: { ...DEFAULT_PLAN.goal, proteinBox: 80, kcalBox: 300 } }), ideas(DEFAULT_PLAN, { ...IP, stores: [] }, [])].map((x) => [ANGLES.map((a) => x[a].length), Object.values(firstCards(x)).filter(Boolean).length]), Array(3).fill([[0, 0, 0], 0]));
+eq('ideas: the plan\'s own kits do not matter', JSON.stringify(ideaOf({ kits: ['chili'], proteins: [], kitProtein: { chili: 'lax' }, kitCarb: { tikka: 'mos' }, kitVeg: { tikka: 'majs' }, overrides: { 'chili:0': { kit: null } } })) === JSON.stringify(base0), true);
+const mineP: Plan = { ...DEFAULT_PLAN, boxes: 6, region: 'Malmö', vegMode: 'frysta', goal: { ...DEFAULT_PLAN.goal, weight: 90 }, kitCarb: { tikka: 'mos' }, overrides: { 'tikka:0': { veg: null } } };
+const duo = [{ kit: byId(KITS, 'tikka'), protein: byId(PROTEINS, 'linser') }, { kit: byId(KITS, 'krapow'), protein: byId(PROTEINS, 'kyckling') }];
+eq('planFor', planFor(mineP, duo), { ...mineP, proteins: [{ id: 'linser', method: 'gryta' }, { id: 'kyckling', method: 'hel' }], kits: ['tikka', 'krapow'], kitProtein: { tikka: 'linser', krapow: 'kyckling' }, kitCarb: {}, kitVeg: {}, overrides: {} });
+// Byt: next in rank, not a kit from the other cards, not one already shown; nothing left = null, the card starts over.
+const mk = (id: string, ...kits: string[]) => ({ id, picks: kits.map((k) => ({ kit: byId(KITS, k), protein: PROTEINS[0] })) }) as unknown as Idea;
+const deck = [mk('1', 'tikka', 'krapow'), mk('2', 'tikka', 'pesto'), mk('3', 'dahl', 'chili'), mk('4', 'bbq', 'dill')];
+eq('nextIdea', [nextIdea(deck, [mk('x', 'pesto', 'keema')], new Set(['1']))?.id, nextIdea(deck, [mk('x', 'pesto', 'keema')], new Set(['1', '3', '4']))], ['3', null]);
+eq('firstCards: a used kit is passed over, an empty angle has no card', Object.values(firstCards({ billig: deck, snabb: deck, kort: [deck[1]] })).map((x) => x?.id), ['1', '3', undefined]);
 // Green is measured against the usual cheapest across chains: kyckling 80 vs Coop's 90 = 11 %, vs its own 110 = 27 %.
 const dk = deals(FIX, fixLive).find((d) => d.id === 'kycklingfile')!;
 near('vs usual cheapest', dk.vsShelf ?? 0, 1 - 80 / 90, 0.001);
@@ -778,6 +827,14 @@ eq('clearAll', [cookSaved, P().kits, P().proteins, P().kitProtein, P().kitCarb, 
   ['18:00', [], [], {}, {}, {}, {}, 6, 90, 'frysta', 'Malmö', { done: {}, bought: {}, sub: {}, ready: null, at: null, last: null, clocks: {} }]);
 // Every button gives a tick: 23 light ones (8 ms), the big changes (two swaps, Rensa allt) a longer one; setGoal and a no-op swap none.
 eq('haptics', [buzz.filter((ms) => ms === 8).length, buzz.filter((ms) => ms === 14).length, buzz.length], [23, 3, 26]);
+// A ready batch replaces the plan's kits and clears the ticks as Rensa allt does; restore gives both back, home is untouched.
+S.setCook((c) => ({ ...c, done: { prep: true }, bought: { ris: true }, sub: { a: true }, ready: '18:00', at: 5, last: 6 }));
+const own = [P(), S.cookStore.get()];
+const prevState = A.applyIdea(duo);
+eq('applyIdea', [P().kits, P().kitProtein, P().boxes, P().region, JSON.stringify(Object.entries(S.cookStore.get()).sort()), prevState.plan === own[0], prevState.cook === own[1]],
+  [['tikka', 'krapow'], { tikka: 'linser', krapow: 'kyckling' }, 6, 'Malmö', JSON.stringify(Object.entries(S.cookStore.initial).sort()), true, true]);
+A.restore(prevState);
+eq('restore', [mem.get(PKEY), mem.get(CKEY), mem.get('bulk:home:v1')], [JSON.stringify(own[0]), JSON.stringify(own[1]), '{"have":{"sojasas":true}}']);
 // Fresh store instances (a query string gives a new module): nothing saved keeps the defaults object; a saved cook merges
 // over the defaults; a set before any read builds on the saved plan; no window (server render) never reads storage.
 const fresh = async (tag: string): Promise<typeof S> => import(`../src/lib/store.ts?${tag}`);

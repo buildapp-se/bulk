@@ -261,6 +261,9 @@ export function calcBox(b: Box, p: Plan, t: Targets | null): BoxCalc {
   return { box: b, parts, m: sumParts(parts), missing: missing(b) };
 }
 
+/** A whole box that misses the goal: over 3 g short of protein or 60 kcal off. */
+export const offGoal = (c: BoxCalc, t: Targets | null) => !!t && !c.missing.length && (c.m[1] < t.protein - 3 || Math.abs(c.m[0] - t.kcal) > 60);
+
 // ---------- Shopping ----------
 
 export interface Pack { size: number; n: number }
@@ -580,7 +583,9 @@ export function recipes(calcs: BoxCalc[]): { name: string; n: number; hue: numbe
 /** Names in running text: lower case, the last two joined by och ("pasta, ris och mos"). cap() for the start of a sentence. */
 const and = (xs: string[]) => xs.map((x) => x.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' och $1');
 const cap = (x: string) => x[0].toUpperCase() + x.slice(1);
-export const nf = (v: number, d = 0) => v.toLocaleString('sv-SE', { maximumFractionDigits: d, minimumFractionDigits: 0 });
+// One formatter per precision: toLocaleString builds a new one per call, 85 % of the time ideas() took.
+const NF = [0, 1, 2].map((d) => new Intl.NumberFormat('sv-SE', { maximumFractionDigits: d, minimumFractionDigits: 0 }));
+export const nf = (v: number, d: 0 | 1 | 2 = 0) => NF[d].format(v);
 // Small amounts (sesame, feta) in whole grams; larger ones to the nearest 5.
 export const fmtG = (g: number) => (g >= 1000 ? nf(g / 1000, 1) + ' kg' : g < 20 ? nf(Math.max(1, Math.round(g))) + ' g' : nf(r5(g)) + ' g');
 export function fmtQty(q: number, u: Unit): string {

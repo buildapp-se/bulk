@@ -5,6 +5,7 @@ import { GoalPanel } from '@/components/GoalPanel';
 import { BoxCount, KitPicker, ProteinPicker, VegMode } from '@/components/Pickers';
 import { BatchPanel } from '@/components/BatchPanel';
 import { KitHint } from '@/components/KitHint';
+import { Ideas } from '@/components/Ideas';
 
 export default function Home() {
   return (
@@ -14,6 +15,7 @@ export default function Home() {
         <h1 className="sr-only">{t.hero.title}</h1>
         <p className="max-w-[56ch] text-muted [text-wrap:pretty]">{t.hero.sub}</p>
       </div>
+      <Ideas />
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-7 lg:grid-cols-[minmax(0,1.35fr)_minmax(340px,1fr)]">
         <div className="flex flex-col gap-7">
           <Section n={1} title={t.sec.goal}><GoalPanel /></Section>
