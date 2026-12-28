@@ -16,6 +16,9 @@ import { spring } from './ui';
 
 type Cards = Partial<Record<Angle, Idea>>;
 type Before = ReturnType<typeof applyIdea>;
+type Applied = Before & { idea: Idea; before: Before };
+// Outside the component: a look at Ingredienser and back must not cost the visitor the plan they had. A reload does.
+let lastApplied: Applied | null = null;
 const today = () => new Date().toLocaleDateString('sv-SE');
 
 /** Ready batches at the top of Välj: one tap fills the plan. Nothing is saved but the plan itself. */
@@ -25,7 +28,8 @@ export function Ideas() {
   const [got, setGot] = useState<{ all: Lists; cards: Cards; seen: Partial<Record<Angle, string[]>> } | null>(null);
   const [day, setDay] = useState('');
   const [said, setSaid] = useState('');
-  const [applied, setApplied] = useState<(Before & { idea: Idea; before: Before }) | null>(null);
+  const [applied, setApplied] = useState(lastApplied);
+  const mark = (a: Applied | null) => { lastApplied = a; setApplied(a); };
   const list = useRef<HTMLUListElement>(null);
 
   // Offers expire at midnight, and the app can stay open on the phone overnight.
@@ -55,7 +59,7 @@ export function Ideas() {
   const now = useNow(clocks.length > 0);
   const busy = clocks.some((c) => !forgotten(c, now));
 
-  if (plan.boxes < 2 || (got && !ANGLES.some((a) => got.cards[a]))) return null;
+  if (plan.boxes < 2) return null;
 
   // Any later edit makes a new plan or cook object: the mark goes, and undo can't overwrite the edit.
   const on = applied && applied.plan === plan && applied.cook === cook ? applied : null;
@@ -63,13 +67,13 @@ export function Ideas() {
     if (on?.idea.id === idea.id) return;
     const before = applyIdea(idea.picks);
     // Trying a second card: undo still leads back to the visitor's own plan.
-    setApplied({ idea, before: on ? on.before : before, plan: planStore.get(), cook: cookStore.get() });
+    mark({ idea, before: on ? on.before : before, plan: planStore.get(), cook: cookStore.get() });
   };
   const undo = () => {
     // The button is about to go: leave focus on the card it belonged to.
     (list.current?.querySelector<HTMLElement>('[aria-pressed=true]') ?? list.current?.querySelector('button'))?.focus();
     if (on) restore(on.before);
-    setApplied(null);
+    mark(null);
   };
   const others = (a: Angle) => ANGLES.flatMap((b) => (b !== a && got?.cards[b]) || []);
   const swap = (a: Angle, idea: Idea) => {
@@ -92,8 +96,8 @@ export function Ideas() {
       <ul ref={list} className="grid grid-cols-[minmax(0,1fr)] gap-2 lg:grid-cols-3 lg:gap-3">
         {ANGLES.map((a) => {
           const idea = got?.cards[a];
-          // Same height before the result, so nothing below moves.
-          if (!idea) return got ? null : <li key={a} className="h-[112px] rounded-xl border border-line-soft" />;
+          // Same height before the result and when no idea reaches the goal, so nothing below moves while a slider is dragged.
+          if (!idea) return <li key={a} className="flex h-[112px] items-center rounded-xl border border-line-soft px-3 text-[13px] text-muted">{got && t.ideas.none(t.ideas.angle[a])}</li>;
           return (
             <Card key={a} angle={a} idea={idea} on={on?.idea.id === idea.id} busy={busy} onUse={() => use(idea)}
               onSwap={nextIdea(got.all[a], others(a), new Set([idea.id])) ? () => swap(a, idea) : undefined} />

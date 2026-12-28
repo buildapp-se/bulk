@@ -421,6 +421,10 @@ const krs = allPairs.flatMap((picks) => {
 });
 near('ideas: cheapest pair wins', base0.billig[0].kr, Math.min(...krs), 1e-9);
 eq('ideas: the prices decide', [base0, ideaOf({}, flat({ flaskfars: 1 }))].map((x) => ['linser', 'flaskfars'].map((id) => x.billig[0].picks.some((y) => y.protein.id === id))), [[true, false], [true, true]]);
+// An ingredient nobody sells makes a batch look cheaper than it is: those come after every batch with a full price.
+const noPrice = flat({}); delete noPrice.shelf.Coop.spenat;
+const gaps = ideaOf({}, noPrice).billig.map((x) => basket(needs(resolveBoxes(planFor(DEFAULT_PLAN, x.picks)).map((b) => ({ c: calcBox(b, DEFAULT_PLAN, targets(DEFAULT_PLAN.goal)), n: 1 }))), noPrice, [])!.missing.length);
+eq('ideas: a missing price never wins', gaps, [...gaps].sort((x, y) => x - y));
 const CASES: Record<string, Partial<Plan>> = {
   default: {}, two: { boxes: 2 }, odd: { boxes: 9 }, forty: { boxes: 40 }, off: { goal: { ...DEFAULT_PLAN.goal, mode: 'off' } },
   advanced: { goal: { ...DEFAULT_PLAN.goal, mode: 'advanced', kind: 'deff' } }, frysta: { vegMode: 'frysta' },

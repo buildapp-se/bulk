@@ -15,6 +15,7 @@ export const sv = {
     use: 'Använd', useOne: (angle: string) => `Använd förslaget ${angle}`, swap: 'Byt', swapOne: (angle: string) => `Byt förslaget ${angle}`,
     swapped: (angle: string, dishes: string[]) => `${angle}: ${dishes.join(', ')}`,
     chosen: (kits: string[], n: number) => `Din batch: ${kits.join(' och ')}, ${pl(n, 'låda', 'lådor')}.`, undo: 'Ångra',
+    none: (angle: string) => `${angle}: inget förslag når ditt mål.`,
     fine: 'Pris = det som går åt, i en butik, exkl. kryddor och garnityr.', busy: 'En timer går. Avsluta tillagningen först.',
   },
   spare: (name: string, bought: string, need: string, extra: number) => `${name}: du köper ${bought}, lådorna tar ${need}. Räcker till ca ${extra} ${extra === 1 ? 'låda' : 'lådor'} till.`,

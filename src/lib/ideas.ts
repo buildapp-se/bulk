@@ -21,9 +21,10 @@ export const planFor = (plan: Plan, picks: readonly Pick[]): Plan => ({
 
 const idOf = (picks: readonly Pick[]) => picks.map((x) => `${x.kit.id}:${x.protein.id}`).join('+');
 
-type Scored = Idea & { warn: number; knife: number };
+/** gap: ingredients no chain has a price for, so `kr` is too low. */
+type Scored = Idea & { warn: number; gap: number; knife: number };
 const RANK: Record<Angle, (x: Scored) => number[]> = {
-  billig: (x) => [x.warn, x.kr],
+  billig: (x) => [x.warn, x.gap, x.kr],
   snabb: (x) => [x.warn, x.min, x.knife, x.kr],
   kort: (x) => [x.warn, x.rows, x.kr],
 };
@@ -50,7 +51,7 @@ export function ideas(plan: Plan, P: Prices, offers: readonly Offer[], short = 1
     const b = basket(needs(boxTypes(calcs)), P, offers);
     if (!b) return null;
     const s = schedule(calcs, p);
-    return { id: idOf(picks), picks, kr: b.kr / calcs.length, store: b.store.name, min: s.total, rows: shopping(calcs).length, warn: s.warnings.length, knife: cost(picks).knife };
+    return { id: idOf(picks), picks, kr: b.kr / calcs.length, store: b.store.name, min: s.total, rows: shopping(calcs).length, warn: s.warnings.length, gap: b.missing.length, knife: cost(picks).knife };
   };
   const none: Ideas = { billig: [], snabb: [], kort: [] };
   if (plan.boxes < 2) return none; // two kits don't fit in one box
