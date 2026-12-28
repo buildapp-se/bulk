@@ -15,5 +15,8 @@ export function haptic(ms = 8) {
     iosSwitch.appendChild(input);
     document.body.appendChild(iosSwitch);
   }
+  // The label's click moves focus to the hidden switch in WebKit and Firefox: give it back, or the keyboard user loses their place.
+  const at = document.activeElement;
   iosSwitch.click();
+  if (at instanceof HTMLElement && at !== document.activeElement) at.focus({ preventScroll: true });
 }
