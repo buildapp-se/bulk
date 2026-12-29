@@ -14,6 +14,8 @@ Oberoende granskning av `08f4ba0`, `4e806e2` och `7031bdf`: hela diffen läst, i
 
 check, typecheck och build (`TZ=UTC`) gröna. Mot lokalt bygge: `aifabriken-lanes/forska6-prov-bulk/x.mjs` (Chromium och WebKit, 393 och 1280 px, liggande 852 × 393: omladdning, gammal sparad tillagning, två flikar, Klart kl, ändrad plan mitt i), `forska6-bulk/t.mjs` och `forska4-bulk/t.mjs` PASS. Inte provat på riktig telefon eller med skärmläsare.
 
+Live efter deploy (körning 52487390987, grön på första försöket): `x.mjs` PASS mot buildapp.se/bulk.
+
 ## 2026-12-29, laga steg för steg (gren `forska6/2026-12-29`, worktree `C:/dev/_wt/bulk-1229i`), klar
 
 Tillagning har "Laga steg för steg" (`Walk` i Cook.tsx, `src/lib/walk.ts`, `walkStore`) och ett smaksättningssteg för kit utan bas och sås (`mix` i `schedule`). Beslut i CONTEXT "Laga steg för steg" och "Smaksätt utan bas", bevis och kvar i BACKLOG "Laga steg för steg 2026-12-29".
