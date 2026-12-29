@@ -217,6 +217,10 @@ Jämfört med bland annat Mela, Crouton, PrepFlow och Mealime. Bevis: check (`mi
 - [x] (2026-12-29) `[P1]` Sex kit smaksattes aldrig i Tillagning: Tex-mex, Grekisk citron, Fuskkålpudding, Carnitas, Pesto och Filips cheeseburger. Standardplanen har två av dem. Nytt steg "Smaksätt …" med mängderna (check röd på gamla koden). Standardplanen tar fortfarande 90 min, en plan med bara sådana kit blir 5 min längre, även på korten på Välj.
 - [x] (2026-12-29) Laga steg för steg: hela standardplanen från Förbered allt till Klart! med stora knappen och Kvittera, omladdning mitt i, dockans chip, tangentbord, 40 lådor på 320 px, 18 h sous vide, 200 % text, blockerad lagring, utskrift som förut, axe 0 i ljust och mörkt.
 - [x] (2026-12-29) Avbockade rader och steg i Tillagning var för bleka (halv genomskinlighet, axe color-contrast). Nu `text-muted`.
+- [x] (2026-12-29, granskning) `[P2]` Klar utan timer på potatisen sa "Kyckling in, Nu" i stället för om 15 minuter, så allt gick in samtidigt. Schemat låses nu från det trycket (`aifabriken-lanes/forska6-prov-bulk/x.mjs`, Chromium och WebKit, 393 och 1280 px: FAIL före, PASS efter).
+- [x] (2026-12-29, granskning) `[P2]` Inget steg sa hur mycket ris, pasta, bulgur, matvete, couscous, färs eller hela filéer som skulle lagas ("Ris ca 15 min"). Nu "Ris (240 g) ca 15 min" (check, 2 128 kombinationer röda före).
+- [x] (2026-12-29, granskning) `[P3]` Liggande telefon: de fasta knapparna dolde allt under rubriken. De ligger nu efter texten när skärmen är lägre än 480 px (`x.mjs`).
+- `needs-triage` Inget ljud när nästa sak ska in i ugnen: bara startade timers ringer, så den som lämnar köket under "Om 15 min" missar kycklingen. Ska appen ringa även då?
 - `needs-triage` Ska Tillagning öppnas direkt i steg för steg på telefon? I dag öppnas listan, med knappen överst.
 - `needs-triage` Ätschema: vilken låda vilken dag, och när de frysta ska tas fram. Ligger nära Lådlager, som fick nej 2026-12-02.
 - Övriga förslag från jämförelsen finns redan ovan: pris per låda på Välj, antal plåtar och kokplattor, pris för rätt förpackning.
