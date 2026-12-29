@@ -85,7 +85,7 @@ export const sv = {
     awake: 'Skärmen hålls vaken', tracks: { prep: 'Förberedelse', ugn: 'Ugn', spis: 'Spis', sousvide: 'Sous vide', form: 'Långkok', klar: 'Klart' } as Record<string, string>,
     labels: 'Etiketter', cooked: (d: string) => `Lagad ${d}`, fridge: (n: number, d: string) => `Kyl ×${n} · ät senast ${d}`, freezer: (n: number, d: string) => `Frys ×${n} · fryst ${d}`, recipes: 'Recept för hela batchen', recipesSub: 'Allt per rätt, uppräknat till dess lådor. Rå vikt om inget annat står.', heat: 'Värm', disclaimer: 'Näringsvärden är beräknade på rå vikt. Kontrollera viktiga siffror mot förpackningen.',
     notifDone: (s: string) => `Klart: ${s}`, calendar: 'Lägg i kalendern',
-    nowLabel: 'Klockan nu', startNow: 'Börja nu', readyAt: 'Klart kl', follows: 'följer timern',
+    nowLabel: 'Klockan nu', startNow: 'Börja nu', readyAt: 'Klart kl', follows: 'följer det du startat',
     plan: (start: string, end: string) => `Start ${start} · klart ${end}`,
     stale: (when: string) => `Förra tillagningen: ${when}.`, restart: 'Börja om',
     walk: {

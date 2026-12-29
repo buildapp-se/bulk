@@ -728,15 +728,19 @@ eq('no frozen veg line', sch.steps.find((s) => s.id === 'portion')?.details, 'L�
 const noOven = sch2({ ...DEFAULT_PLAN, kits: ['carnitas'], proteins: [{ id: 'flaskkarre', method: 'form' }] }).steps;
 eq('no oven: portion after the rice', [noOven.find((s) => s.id === 'mix')?.t, noOven.find((s) => s.id === 'portion')?.t, noOven.some((s) => s.id === 'out'), noOven.find((s) => s.id === 'prep')?.details, noOven.find((s) => s.id === 'form-up')?.title], [15, 20, false, '', 'Ta ut formen']);
 // Every kit with every protein, method, carb and veg mode: nothing is still cooking when the boxes are packed.
-const late: string[] = [], blank: string[] = [];
+const late: string[] = [], blank: string[] = [], bare: string[] = [];
 for (const k of KITS) for (const id of k.protein) for (const method of Object.keys(byId(PROTEINS, id).methods) as Plan['proteins'][number]['method'][]) for (const cb of CARBS) for (const vegMode of ['rostade', 'frysta'] as const) {
   const st = sch2({ ...DEFAULT_PLAN, boxes: 1, kits: [k.id], proteins: [{ id, method }], kitCarb: { [k.id]: cb.id }, vegMode }).steps;
   if (st.some((s) => !s.details && !s.rows)) blank.push(`${k.id} ${id} ${method} ${cb.id} ${vegMode}`);
+  // Rice, pasta and färs were cooked with no step saying how much.
+  const said = JSON.stringify(st.filter((s) => s.track !== 'klar'));
+  if (!said.includes(`${cb.raw} g`) || (method !== 'form' && method !== 'sousvide' && !said.includes(`${byId(PROTEINS, id).raw} g`))) bare.push(`${k.id} ${id} ${method} ${cb.id} ${vegMode}`);
   const at = st.find((s) => s.id === 'portion')!.t;
   const s = st.find((x) => x.track !== 'klar' && x.t + x.dur > at);
   if (s) late.push(`${k.id} ${id} ${method} ${cb.id} ${vegMode}: ${s.id} ends after ${at}`);
 }
 eq('packed before everything is cooked', [late.length, late[0]], [0, undefined]);
+eq('food cooked without an amount', [bare.length, bare[0]], [0, undefined]);
 eq('steps with nothing in them', [blank.length, blank[0]], [0, undefined]);
 
 // Kits with neither base nor sauce were never seasoned: default plan, Grekisk citron ×3 and Tex-mex ×2, at minute 40

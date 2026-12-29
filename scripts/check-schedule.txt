@@ -28,14 +28,14 @@ sv-lax sousvide -10+45 52 | Lax i sous vide | Lax i sous vide | Portionsbitar i 
    Laxfilé=300 g {Skär i portionsbitar, salta och lägg i påse}
 carb-potatis ugn 0+35 200 | Potatisklyftor in | Potatisklyftor i ugnen | Ett lager på bakplåtspapper. Vänd halvvägs.
 veg ugn 15+20 200 | Grönsaker in | Grönsaker i ugnen | Champinjoner på egen plåt.
-stove spis 15+20  | Koka pasta, potatismos och ris | Pasta, potatismos och ris på spisen | Pasta ca 10 min, spola kallt. Potatis till mos ca 20 min. Ris ca 15 min.
+stove spis 15+20  | Koka pasta, potatismos och ris | Pasta, potatismos och ris på spisen | Pasta (140 g) ca 10 min, spola kallt. Potatis till mos ca 20 min. Ris (240 g) ca 15 min.
 gryta-linser spis 20+15  | Koka röda linser | Röda linser kokar | Skölj, koka i kitets sås 15 min tills de faller sönder.
 base-tomat spis 20+15  | Koka tomatbasen för 2 lådor | Tomatbas puttrar | Fräs löken mjuk, sedan vitlök och tomatpuré 1 min tills purén mörknar. Häll i tomaterna och puttra 15 min.
    Krossade tomater=200 g
    Tomatpuré=16 g
    Gul lök=60 g
    Vitlöksklyfta=1 st
-panna-notfars spis 25+10  | Stek nötfärs | Nötfärs i stekpannan | Het panna med lite olja, högst 500 g åt gången så att färsen steks och inte kokar. Bryt isär och stek ca 5 min per omgång tills den fått färg. Minst 70 °C.
+panna-notfars spis 25+10  | Stek nötfärs | Nötfärs i stekpannan | 350 g. Het panna med lite olja, högst 500 g åt gången så att färsen steks och inte kokar. Bryt isär och stek ca 5 min per omgång tills den fått färg. Minst 70 °C.
 base-asia spis 32+3  | Fräs den asiatiska basen för 2 lådor | - | Fräs riven ingefära och vitlök 30 s, slå i sojan och ta av värmen.
    Japansk soja=16 g
    Riven ingefära=1 tsk
@@ -149,7 +149,7 @@ prep prep -30+30  | Förbered allt | - | Sätt ugnen på 200 °C varmluft. Det s
    Persilja=efter smak [Shawarma] {Hacka}
 carb-potatis ugn 0+35 200 | Potatisklyftor in | Potatisklyftor i ugnen | Ett lager på bakplåtspapper. Vänd halvvägs.
 carb-sotpotatis ugn 5+30 200 | Sötpotatis in | Sötpotatis i ugnen | Ett lager på bakplåtspapper. Vänd halvvägs.
-prot-kyckling-hel ugn 10+25 200 | Kyckling, hela filéer in | Kyckling, hela filéer i ugnen | Hela filéer på plåt, ca 22–25 min till 72 °C i mitten. Låt vila 5 min och skiva när du portionerar.
+prot-kyckling-hel ugn 10+25 200 | Kyckling, hela filéer in | Kyckling, hela filéer i ugnen | 350 g. Hela filéer på plåt, ca 22–25 min till 72 °C i mitten. Låt vila 5 min och skiva när du portionerar.
 veg ugn 10+25 200 | Grönsaker in | Grönsaker i ugnen | Vitkål och broccoli på egen plåt.
 prot-halloumi ugn 20+15 200 | Halloumi in | Halloumi i ugnen | Tärningar på bakplåtspapper, ca 15 min tills kanterna är gyllene. Värm kort i lådan, den blir seg av mycket värme.
 base-tomat spis 20+15  | Koka tomatbasen för 4 lådor | Tomatbas puttrar | Fräs löken mjuk, sedan vitlök och tomatpuré 1 min tills purén mörknar. Häll i tomaterna och puttra 15 min.
@@ -157,7 +157,7 @@ base-tomat spis 20+15  | Koka tomatbasen för 4 lådor | Tomatbas puttrar | Frä
    Tomatpuré=30 g
    Gul lök=120 g
    Vitlöksklyfta=2 st
-stove spis 30+5  | Koka couscous | Couscous på spisen | Couscous: häll över kokande vatten, 5 min.
+stove spis 30+5  | Koka couscous | Couscous på spisen | Couscous (120 g): häll över kokande vatten, 5 min.
 base-rub spis 34+1  | Rosta rubben för 2 lådor | - | Rosta kryddorna torrt i en panna 30 s tills de doftar.
    Spiskummin=1 tsk
    Rökt paprikapulver=1 tsk

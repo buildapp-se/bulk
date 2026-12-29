@@ -481,6 +481,8 @@ export function schedule(calcs: BoxCalc[], p: Plan): Schedule {
     ...knifeRows(batches, used((b) => b.kit).map((kit) => ({ kit, n: calcs.filter((c) => c.box.kit?.id === kit.id).length }))),
   ];
   const prepDur = clamp(prepRows.length * 5, 10, 30);
+  // Food that skips the prep list (färs, whole fillets) says its amount where it is cooked, or no step would.
+  const noteOf = (pr: Protein, m: MethodId) => { const md = pr.methods[m]!; return md.prep ? md.note : `${fmtG(protRaw_(pr, m))}. ${md.note}`; };
 
   // Sous vide and form. Long ones run before the oven session and end as it starts; short ones (lax) end with the oven.
   for (const { pr, m } of protMethods) {
@@ -510,15 +512,15 @@ export function schedule(calcs: BoxCalc[], p: Plan): Schedule {
 
   for (const c of ovenCarbs) steps.push({ id: `carb-${c.id}`, track: 'ugn', t: E - c.oven!, dur: c.oven!, temp: 200, title: `${c.name} in`, what: `${c.name} i ugnen`, details: 'Ett lager på bakplåtspapper. Vänd halvvägs.' });
   // Whole fillets get their own id, so kyckling in bitar and hel can share one oven session.
-  for (const { pr, m } of ovenProt) { const md = pr.methods[m]!; const nm = m === 'hel' ? `${pr.name}, hela filéer` : pr.name; steps.push({ id: m === 'ugn' ? `prot-${pr.id}` : `prot-${pr.id}-${m}`, track: 'ugn', t: E - md.min, dur: md.min, temp: md.temp, title: `${nm} in`, what: `${nm} i ugnen`, details: md.note }); }
+  for (const { pr, m } of ovenProt) { const md = pr.methods[m]!; const nm = m === 'hel' ? `${pr.name}, hela filéer` : pr.name; steps.push({ id: m === 'ugn' ? `prot-${pr.id}` : `prot-${pr.id}-${m}`, track: 'ugn', t: E - md.min, dur: md.min, temp: md.temp, title: `${nm} in`, what: `${nm} i ugnen`, details: noteOf(pr, m) }); }
   if (ovenVegs.length) steps.push({ id: 'veg', track: 'ugn', t: E - Math.max(...ovenVegs.map((v) => v.oven!)), dur: Math.max(...ovenVegs.map((v) => v.oven!)), temp: 200, title: 'Grönsaker in', what: 'Grönsaker i ugnen', details: cap(and(ovenVegs.map((v) => v.name))) + ' på egen plåt.' });
   for (const { pr } of protMethods.filter((x) => x.m === 'gryta')) { const md = pr.methods.gryta!; steps.push({ id: `gryta-${pr.id}`, track: 'spis', t: E - md.min, dur: md.min, title: `Koka ${pr.name.toLowerCase()}`, what: `${pr.name} kokar`, details: md.note }); }
   // Frying pan: on the stove, done when the oven is.
-  for (const { pr } of protMethods.filter((x) => x.m === 'panna')) { const md = pr.methods.panna!; steps.push({ id: `panna-${pr.id}`, track: 'spis', t: E - md.min, dur: md.min, title: `Stek ${pr.name.toLowerCase()}`, what: `${pr.name} i stekpannan`, details: md.note }); }
+  for (const { pr } of protMethods.filter((x) => x.m === 'panna')) { const md = pr.methods.panna!; steps.push({ id: `panna-${pr.id}`, track: 'spis', t: E - md.min, dur: md.min, title: `Stek ${pr.name.toLowerCase()}`, what: `${pr.name} i stekpannan`, details: noteOf(pr, 'panna') }); }
   if (stoveCarbs.length) {
     const d = Math.max(...stoveCarbs.map((c) => c.stoveMin ?? 10));
     const names = and(stoveCarbs.map((c) => c.name));
-    steps.push({ id: 'stove', track: 'spis', t: E - d, dur: d, title: 'Koka ' + names, what: cap(names) + ' på spisen', details: stoveCarbs.map((c) => c.stove).join('. ') + '.' });
+    steps.push({ id: 'stove', track: 'spis', t: E - d, dur: d, title: 'Koka ' + names, what: cap(names) + ' på spisen', details: stoveCarbs.map((cb) => (cb.prep ? cb.stove! : cb.stove!.replace(cb.name, `${cb.name} (${fmtG(raw((c, x) => x.role === 'carb' && c.box.carb?.id === cb.id))})`))).join('. ') + '.' });
   }
   // Each shared base is cooked once for all its boxes while the oven runs.
   for (const { base, n } of batches) {

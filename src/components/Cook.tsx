@@ -276,6 +276,8 @@ function Walk({ steps, id, opened, now, doneN, at, fixed, late, notice, onDone, 
   // Where following leads. Itself = only this clock is left: then the button ticks it, or it would do nothing.
   const stuck = c && shownStep(steps, cook, null, now)?.id === s.id;
   const finish = () => { onDone(s); go(null); };
+  // Potatoes in on the oven's own clock: the rest is due from now, as after Starta, or the chicken read "Nu" at once.
+  const noTimer = () => { finish(); setCook((x) => ({ ...x, at: x.at ?? now - s.t * MIN })); };
   const [label, act] = done || (c && !stuck) ? [t.cook.walk.next, () => { haptic(); go(null); }]
     : timed(s) && !c ? [t.cook.walk.start(fmtMin(s.dur)), () => { clocks.start(s); go(null); }]
     : [after ? t.cook.walk.done : t.cook.walk.last, finish];
@@ -294,12 +296,12 @@ function Walk({ steps, id, opened, now, doneN, at, fixed, late, notice, onDone, 
       {s.rows && <Lines big rows={s.rows} keyOf={(n, r) => rowKey(s, n, r)} ticked={cook.sub} onTick={(k) => onTick(s, k)} />}
       {s.details && <p className="text-[18px] [text-wrap:pretty]">{s.details}</p>}
       {after && <p className="text-[15px] text-muted">{t.cook.walk.then(after.title, dueIn(at(after.t), now, fixed) ? clock(at(after.t)) : '')}</p>}
-      <div role="group" aria-label={t.cook.walk.bar} className="sticky bottom-0 z-10 -mx-4 mt-auto flex flex-col gap-1 border-t border-line bg-bg px-4 pt-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:mx-0 sm:px-0">
+      <div role="group" aria-label={t.cook.walk.bar} className="sticky bottom-0 z-10 [@media(max-height:480px)]:static -mx-4 mt-auto flex flex-col gap-1 border-t border-line bg-bg px-4 pt-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:mx-0 sm:px-0">
         <button onClick={once(act)} className="min-h-14 w-full rounded-2xl bg-ink px-5 py-3 text-[19px] font-semibold text-on-ink">{label}</button>
         <div className="flex flex-wrap items-center justify-between gap-x-1">
           <button className={side} disabled={i === 0} onClick={() => { haptic(); go(steps[i - 1].id); }}>{t.cook.walk.back}</button>
           {done ? <button className={side} onClick={() => { onDone(s); go(s.id); }}>{t.cook.walk.undo}</button>
-            : timed(s) && !c && <button className={side} onClick={once(finish)}>{t.cook.walk.noTimer}</button>}
+            : timed(s) && !c && <button className={side} onClick={once(noTimer)}>{t.cook.walk.noTimer}</button>}
           <button className={side} disabled={i === steps.length - 1} onClick={() => { haptic(); go(steps[i + 1].id); }}>{t.cook.walk.ahead}</button>
         </div>
       </div>
