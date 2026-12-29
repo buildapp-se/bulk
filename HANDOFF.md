@@ -8,6 +8,12 @@ blockers: []
 ---
 # Handoff
 
+## 2026-12-29, granskning av pris på inköpslistan (gren `forska4-prov/2026-12-29`, worktree `C:/dev/_wt/bulk-1229gr`), klar
+
+Oberoende granskning av `aa0c7e6`, `e7d2b23` och `4ff30b5`: hela diffen läst, inget främmande i den, inget återställt. Två fel rättade: "2 för"-erbjudanden på en enda förpackning, och kortens pris som inte följde vald kedja. Detaljer och en öppen fråga om förvald kedja i BACKLOG "Pris på inköpslistan 2026-12-29".
+
+check, typecheck och build (`TZ=UTC`) gröna. Mot lokalt bygge: `aifabriken-lanes/forska4-prov-bulk/r.mjs` (Chromium och WebKit, 393 och 1280 px: gammal sparad data, tangentbord, omladdning, två flikar, trasig lagring), `forska4-bulk/t.mjs` och `forska-prov-bulk/r.mjs`. Inte provat på riktig telefon eller med skärmläsare.
+
 ## 2026-12-29, pris på inköpslistan (gren `forska4/2026-12-29`, worktree `C:/dev/_wt/bulk-1229g`), klar
 
 Ingredienser visar vad hela listan kostar hos Willys och Coop och pris per rad, korten på Välj visar kedja och listans pris. `listPrices` i price.ts, `Totals` i Ingredients.tsx, `useToday` i useBatch.ts ersätter datumkoden i Ideas och Prices. Beslut och gränser i CONTEXT "Pris på inköpslistan", kvar i BACKLOG "Pris på inköpslistan 2026-12-29".

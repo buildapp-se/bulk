@@ -204,5 +204,8 @@ Jämfört med bland annat Frugalicious, Cora, Menu Planner och Grocy. Bevis: che
 
 - [x] (2026-12-29) Ingredienser: Willys och Coop bredvid varandra med hela listans pris, pris och erbjudande per rad, valet sparas, Har hemma sänker summorna. Korten på Välj visar listans pris och kedja. axe 0 i ljust och mörkt, utskriften har priserna med.
 - [x] (2026-12-29) Två förpackningsstorlekar på en rad ("2 × 1 kg + 3 × 250 g") låg över Har hemma på 320 px, och alla mängder gjorde det vid 200 % text. De radbryts nu.
+- [x] (2026-12-29, granskning) `[P2]` "2 för 35 kr" räknades även när listan bara köper en förpackning, så raden och summan blev lägre än butikens pris. Räknas nu bara när listan köper så mycket (`reached` i price.ts, check röd före).
+- [x] (2026-12-29, granskning) `[P2]` Den som valt Coop på Ingredienser fick ändå Willys pris på korten på Välj, och listan öppnades sedan på en annan summa. Korten följer nu valet, och Har hemma i en annan flik (`forska4-prov-bulk/r.mjs`, Chromium och WebKit, 393 och 1280 px: FAIL före, PASS efter).
+- `needs-triage` Standardplanen öppnar på Coop, ca 550 kr, fast Willys kostar ca 437 kr och bara saknar edamame. Regeln är att en butik som har allt vinner (Patrik 2026-09-26). Ska den billigaste listan vara förvald när bara någon vara saknas?
 - `needs-triage` Jämför listans pris med ett riktigt kvitto, för att se hur långt "från ca" ligger från kassan.
 - `needs-triage` Hämta priset för den förpackningsstorlek listan säger, så att "från ca" kommer närmare. Kräver ändringar i `scripts/prices.ts` och mer matchning.
