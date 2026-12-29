@@ -70,10 +70,16 @@ export const prepStore = createStore<{ sel: Record<string, string> }>('bulk:prep
   sel: Object.fromEntries(Object.entries(s.sel).filter(([k, p]) => KITS.some((x) => x.id === k) && PROTEINS.some((x) => x.id === p))),
 }), () => sessionStorage);
 
+/** Tillagning one step at a time. `step` null = follow the next step to do. This visit only, like the marks above. */
+export const walkStore = createStore<{ on: boolean; step: string | null }>('bulk:walk:v1', { on: false, step: null },
+  (s) => ({ on: s.on === true, step: typeof s.step === 'string' ? s.step : null }), () => sessionStorage);
+
 export const usePlan = () => useSyncExternalStore(planStore.subscribe, planStore.get, () => planStore.initial);
 export const useCook = () => useSyncExternalStore(cookStore.subscribe, cookStore.get, () => cookStore.initial);
 export const setPlan = planStore.set;
 export const setCook = cookStore.set;
 export const useHome = () => useSyncExternalStore(homeStore.subscribe, homeStore.get, () => homeStore.initial);
 export const setHome = homeStore.set;
+export const useWalk = () => useSyncExternalStore(walkStore.subscribe, walkStore.get, () => walkStore.initial);
+export const setWalk = walkStore.set;
 export const usePrep = () => useSyncExternalStore(prepStore.subscribe, prepStore.get, () => prepStore.initial);

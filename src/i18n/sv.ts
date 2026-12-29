@@ -88,6 +88,13 @@ export const sv = {
     nowLabel: 'Klockan nu', startNow: 'Börja nu', readyAt: 'Klart kl', follows: 'följer timern',
     plan: (start: string, end: string) => `Start ${start} · klart ${end}`,
     stale: (when: string) => `Förra tillagningen: ${when}.`, restart: 'Börja om',
+    walk: {
+      open: 'Laga steg för steg', resume: (i: number, n: number) => `Fortsätt laga · steg ${i} av ${n}`,
+      step: (i: number, n: number) => `Steg ${i} av ${n}`, list: 'Visa hela listan', bar: 'Stega i tillagningen',
+      now: 'Nu', going: 'Igång', at: (time: string) => `kl ${time}`, in: (min: number, when: string) => `Om ${min} min · ${when}`, then: (title: string, when: string) => `Sedan: ${title}${when ? ` · ${when}` : ''}`,
+      start: (min: string) => `Starta ${min}`, noTimer: 'Klar utan timer', done: 'Klart, nästa', last: 'Klart', next: 'Nästa', undo: 'Ångra',
+      back: 'Förra', ahead: 'Hoppa fram', allDone: 'Klart!',
+    },
     late: (end: string) =>`Hinner inte: börjar du nu blir det klart ${end}`,
   },
   prep: {

@@ -7,6 +7,7 @@ import { activeClocks, addDays, afterTick, fmtAtStr, fmtClock, forgotten, ics, l
 import { baseBatches, boxTypes, boxShare, calcBox, DEFAULT_PLAN, eatPerDay, fmtMin, fmtNeed, fmtPacks, fmtQty, isLong, migratePlan, missing, partMacro, pickPacks, pruneOverrides, recipes, resolveBoxes, schedule, shopping, spare, split, storage, targets, vegRoasted, type Box, type BoxCalc, type Plan, type Step } from '../src/lib/calc.ts';
 import { cost, kind, kitJobs, nearZero, noun, prepTree, protPrep, type PNode } from '../src/lib/prep.ts';
 import { ANGLES, firstCards, ideas, nextIdea, planFor, type Idea } from '../src/lib/ideas.ts';
+import { dueIn, nextStep, shownStep, stepAfter } from '../src/lib/walk.ts';
 import { atStore, basket, boxCost, CHAINS, deals, forRegion, krPerProtein, listPrices, live, matches, pieceKrKg, needs, norm, pantryCost, PRICES, regular, unit, type Prices, type Region } from '../src/lib/price.ts';
 import type { ShopRow } from '../src/lib/calc.ts';
 import { t as txt } from '../src/i18n/sv.ts';
@@ -723,9 +724,9 @@ eq('no frozen veg line', sch.steps.find((s) => s.id === 'portion')?.details, 'L�
 
 
 // Nothing in the oven (karré in the form, ris, frozen majs): the schedule ended at the oven's 0 min, so the boxes were packed at
-// minute 5 while the rice took 15, and it still said to heat the oven and take everything out. Now rice 0-15, then portion.
+// minute 5 while the rice took 15, and it still said to heat the oven and take everything out. Now rice 0-15, season 15-20, then portion.
 const noOven = sch2({ ...DEFAULT_PLAN, kits: ['carnitas'], proteins: [{ id: 'flaskkarre', method: 'form' }] }).steps;
-eq('no oven: portion after the rice', [noOven.find((s) => s.id === 'portion')?.t, noOven.some((s) => s.id === 'out'), noOven.find((s) => s.id === 'prep')?.details, noOven.find((s) => s.id === 'form-up')?.title], [15, false, '', 'Ta ut formen']);
+eq('no oven: portion after the rice', [noOven.find((s) => s.id === 'mix')?.t, noOven.find((s) => s.id === 'portion')?.t, noOven.some((s) => s.id === 'out'), noOven.find((s) => s.id === 'prep')?.details, noOven.find((s) => s.id === 'form-up')?.title], [15, 20, false, '', 'Ta ut formen']);
 // Every kit with every protein, method, carb and veg mode: nothing is still cooking when the boxes are packed.
 const late: string[] = [], blank: string[] = [];
 for (const k of KITS) for (const id of k.protein) for (const method of Object.keys(byId(PROTEINS, id).methods) as Plan['proteins'][number]['method'][]) for (const cb of CARBS) for (const vegMode of ['rostade', 'frysta'] as const) {
@@ -737,6 +738,26 @@ for (const k of KITS) for (const id of k.protein) for (const method of Object.ke
 }
 eq('packed before everything is cooked', [late.length, late[0]], [0, undefined]);
 eq('steps with nothing in them', [blank.length, blank[0]], [0, undefined]);
+
+// Kits with neither base nor sauce were never seasoned: default plan, Grekisk citron ×3 and Tex-mex ×2, at minute 40
+// with the asia split, so the total stays 90. And every kit that has a mix is named in the step that adds it.
+const mixStep = sch.steps.find((s) => s.id === 'mix');
+eq('mix step', [sch.total, mixStep?.t, mixStep?.dur, mixStep?.title, mixStep?.rows?.map((r) => [r.name, r.right, r.sub])],
+  [90, 40, 5, 'Smaksätt Grekisk citron och Tex-mex', [['Grekisk citron', '×3', '+ citronsaft 3 msk, olivolja 15 g, torkad oregano 1,5 tsk, vitlöksklyfta 1,5 st'], ['Tex-mex', '×2', '+ salsa 100 g, svarta bönor 120 g, majs 80 g, tacokrydda 14 g']]]);
+const mixOnly = (kits: string[]) => sch2({ ...DEFAULT_PLAN, kits });
+eq('mix titles', [['texmex'], ['texmex', 'grekisk', 'pesto']].map((k) => mixOnly(k).steps.find((s) => s.id === 'mix')?.title), ['Smaksätt Tex-mex', 'Smaksätt 3 rätter']);
+eq('mix takes 5 min', ['out', 'mix', 'portion'].map((id) => mixOnly(['texmex']).steps.find((s) => s.id === id)?.t), [20, 25, 30]); // färs and paprika take 20 min in the oven
+eq('every mix is added in some step', KITS.filter((k) => k.mix.length && !mixOnly([k.id]).steps.some((s) => (s.id === 'mix' || s.id === 'sauce' || s.id.startsWith('split-')) && s.rows?.some((r) => r.name === k.name))).map((k) => k.id), []);
+
+// Step by step (walk.ts). a and b timed, c not. Started and ticked steps are passed over; a step asked for wins; an id the plan no
+// longer has falls back; with only clocks left, the one that ends first (paused ones by what is left).
+const W = ['a', 'b', 'c'].map((id, i) => ({ id, t: i * 10 })) as Step[];
+const at0 = (m: Parameters<typeof nextStep>[1], id: string | null = null) => shownStep(W, m, id, 0)?.id;
+const m1 = { done: { a: true }, clocks: { b: { end: 9 } } };
+eq('walk steps', [at0({ done: {}, clocks: {} }), at0(m1), at0(m1, 'a'), at0(m1, 'gone'), at0({ done: { c: true }, clocks: { a: { end: 9 }, b: { left: 5 } } }), at0({ done: { a: true, b: true, c: true }, clocks: { a: { end: 9 } } })],
+  ['a', 'c', 'a', 'c', 'b', undefined]);
+eq('walk after', [stepAfter(W, { done: {}, clocks: {} }, 'a')?.id, stepAfter(W, { done: {}, clocks: {} }, 'b')?.id, stepAfter(W, m1, 'c')?.id], ['b', 'a', undefined]);
+eq('walk due', [dueIn(60000, 0, true), dueIn(60000, 0, false), dueIn(30000, 0, true), dueIn(30001, 0, true), dueIn(5, 60000, true)], [60000, 0, 0, 30001, 0]);
 
 // Golden schedule (2026-11-24): two plans that between them use every method, every base, a sauce kit, stove, oven and
 // frozen veg, rendered as text and compared with scripts/check-schedule.txt. Read through by hand when written: the steps,
@@ -897,6 +918,15 @@ const F5 = await fresh('prep');
 const marks = F5.prepStore.get().sel;
 F5.prepStore.set((s) => ({ sel: { ...s.sel, dill: 'lax' } }));
 eq('prep marks survive a reload', [marks, JSON.parse(visit.get('bulk:prep:v1')!).sel, mem.has('bulk:prep:v1')], [{ pesto: 'kyckling' }, { pesto: 'kyckling', dill: 'lax' }, false]);
+// Step by step: this visit only, wrong types become the default, and a new batch leaves it while Börja om only goes to the first step.
+visit.set('bulk:walk:v1', JSON.stringify({ on: 1, step: 7 }));
+const F6 = await fresh('walk');
+const bad = F6.walkStore.get();
+F6.walkStore.set({ on: true, step: 'veg' });
+eq('walk store', [bad, JSON.parse(visit.get('bulk:walk:v1')!), mem.has('bulk:walk:v1')], [{ on: false, step: null }, { on: true, step: 'veg' }, false]);
+S.setWalk({ on: true, step: 'veg' }); A.restartCook();
+const again = S.walkStore.get(); A.clearAll();
+eq('walk: Börja om stays in the view, Rensa allt leaves it', [again, S.walkStore.get()], [{ on: true, step: null }, { on: false, step: null }]);
 // The hooks render the defaults on the server (static export), so hydration matches.
 const { createElement } = await import('react');
 const { renderToString } = await import('react-dom/server');

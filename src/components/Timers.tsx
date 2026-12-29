@@ -7,7 +7,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { t } from '@/i18n/sv';
 import type { Step } from '@/lib/calc';
 import { activeClocks, fmtClock, forgotten, leftMs, nudge, pause, resume, ringing, running, start, type Clock } from '@/lib/clock';
-import { setCook, useCook } from '@/lib/store';
+import { setCook, setWalk, useCook } from '@/lib/store';
 import { useBatch } from '@/lib/useBatch';
 import { haptic } from '@/lib/haptics';
 import { spring } from './ui';
@@ -193,7 +193,7 @@ export function TimerDock() {
                 return (
                   <motion.div key={s.id} layout initial={{ opacity: 0, scale: 0.8, y: -8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.8 }} transition={spring}
                     className={`flex shrink-0 items-center gap-2 rounded-full py-1 pl-3 pr-1 ${ring ? 'bg-ink text-on-ink' : 'bg-surface ring-1 ring-line'}`}>
-                    <Link href={`/tillagning#step-${s.id}`} className="flex items-center gap-2">
+                    <Link href={`/tillagning#step-${s.id}`} onClick={() => setWalk((w) => (w.on ? { ...w, step: s.id } : w)) /* the list it links to is hidden then */} className="flex items-center gap-2">
                       {ring
                         ? <motion.span className="font-mono text-[15px] font-semibold" animate={reduce ? undefined : { opacity: [1, 0.4, 1] }} transition={{ repeat: Infinity, duration: 1 }}>{t.cook.done}</motion.span>
                         : <Digits ms={left} className={`text-[15px] font-semibold ${running(c) ? '' : 'text-muted'}`} />}

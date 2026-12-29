@@ -3,7 +3,7 @@ import { DEFAULT_METHOD, PROTEINS, byId, type MethodId } from './data.ts';
 import { pruneOverrides, resolveBoxes, type Goal, type Plan, type Slot } from './calc.ts';
 import { planFor } from './ideas.ts';
 import type { Pick } from './prep.ts';
-import { cookStore, FRESH_COOK, planStore, setCook, setPlan, type Cook } from './store.ts';
+import { cookStore, FRESH_COOK, planStore, setCook, setPlan, setWalk, type Cook } from './store.ts';
 import { haptic } from './haptics.ts';
 
 // Structural changes (boxes/kits/proteins) keep per-box edits: overrides are keyed by stable box ids. Only boxes that are gone lose theirs.
@@ -51,7 +51,9 @@ export const sendPrep = (kitProtein: Record<string, string>, proteins: { id: str
   }));
 export const setKitVeg = (kit: string, veg: string) => { haptic(); setPlan((p) => ({ ...p, kitVeg: { ...p.kitVeg, [kit]: veg } })); };
 // A new batch starts clean: cooking progress and the shopping ticks go too, goal and box count stay.
-const freshCook = () => setCook((c) => ({ ...c, ...FRESH_COOK, bought: {}, ready: null }));
+const freshCook = () => { setCook((c) => ({ ...c, ...FRESH_COOK, bought: {}, ready: null })); setWalk({ on: false, step: null }); };
+/** Nollställ and Börja om: the same batch from its first step. */
+export const restartCook = () => { haptic(14); setCook((c) => ({ ...c, ...FRESH_COOK })); setWalk((w) => ({ ...w, step: null })); };
 /** Empty the batch: kits, proteins, per-kit and per-box choices. Goal, box count and veg mode stay. */
 export const clearAll = () => {
   haptic(14);

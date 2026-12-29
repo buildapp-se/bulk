@@ -542,7 +542,11 @@ export function schedule(calcs: BoxCalc[], p: Plan): Schedule {
   }
   const sauceKits = used((b) => (b.kit?.sauce && !b.kit.base ? b.kit : undefined));
   if (sauceKits.length) steps.push({ id: 'sauce', track: 'spis', t: T, dur: 10, title: 'Koka ihop såserna', details: '', rows: sauceKits.map((k) => kitRow(k)) });
-  T += Math.max(splitDur, sauceKits.length ? 10 : 0);
+  // Kits with neither base nor sauce: their seasoning is only stirred in, but it still has to be said.
+  const plainKits = used((b) => (b.kit && !b.kit.base && !b.kit.sauce && b.kit.mix.length ? b.kit : undefined));
+  if (plainKits.length) steps.push({ id: 'mix', track: 'spis', t: T, dur: 5, title: `Smaksätt ${plainKits.length > 2 ? `${plainKits.length} rätter` : plainKits.map((k) => k.name).join(' och ')}`,
+    details: '', rows: plainKits.map((k) => kitRow(k)) });
+  T += Math.max(splitDur, sauceKits.length ? 10 : 0, plainKits.length ? 5 : 0);
   // What goes in each box, by box type: cooked weights (what goes on the scale), frozen veg as is, toppings on the side.
   const perKit = (id: string) => calcs.filter((c) => c.box.kit?.id === id).length;
   const portionRows: StepLine[] = boxTypes(calcs).map(({ c, n }) => {

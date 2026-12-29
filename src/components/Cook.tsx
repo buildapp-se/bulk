@@ -1,12 +1,14 @@
 'use client';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { t } from '@/i18n/sv';
 import { eatPerDay, FRIDGE_DAYS, fmtMin, isLong, LAX_DAYS, recipes, storage, type Step, type StepLine } from '@/lib/calc';
-import { addDays, afterTick, fmtAt, fmtAtStr, ics, leftMs, MIN, ringing, running, staleCook, zeroAt, type Clock } from '@/lib/clock';
+import { activeClocks, addDays, afterTick, fmtAt, fmtAtStr, ics, leftMs, MIN, forgotten, ringing, running, staleCook, zeroAt, type Clock } from '@/lib/clock';
 import { useBatch } from '@/lib/useBatch';
-import { FRESH_COOK, setCook, useCook } from '@/lib/store';
+import { cookStore, setCook, setWalk, useCook, useWalk } from '@/lib/store';
+import { restartCook } from '@/lib/actions';
+import { dueIn, nextStep, shownStep, stepAfter } from '@/lib/walk';
 import { haptic } from '@/lib/haptics';
 import { BoxCount, Check } from './Pickers';
 import { ShoppingList } from './Ingredients';
@@ -46,6 +48,7 @@ export function Cook() {
 
 function CookPlan({ sched, incomplete }: { sched: ReturnType<typeof useBatch>['sched']; incomplete: number }) {
   const cook = useCook();
+  const walk = useWalk();
   const { shop } = useBatch();
   const now = useNow(true); // the clock at the top ticks whether or not a timer runs
   const awake = useWakeLock(true); // whole cooking view: phones must not lock mid-recipe, timer or not
@@ -55,7 +58,8 @@ function CookPlan({ sched, incomplete }: { sched: ReturnType<typeof useBatch>['s
 
   const steps = sched.steps;
   const doneN = steps.filter((s) => cook.done[s.id]).length;
-  const next = steps.find((s) => !cook.done[s.id] && !cook.clocks[s.id]);
+  const next = nextStep(steps, cook);
+  const shown = shownStep(steps, cook, null, now);
 
   // Clock times. A running timer (least time left; rung ones may be stale) pins minute 0 live, so pause and ±1 move the
   // schedule; after that the time stored when a timer started; before any timer, "start now" or "klart kl".
@@ -85,27 +89,54 @@ function CookPlan({ sched, incomplete }: { sched: ReturnType<typeof useBatch>['s
       return { ...c, done: { ...c.done, [s.id]: !undo }, clocks: afterTick(c.clocks, s.id, Date.now()), sub, last: Date.now() };
     });
   };
-  // Ticking the last row of a step ticks the step (which folds it); un-ticking a row reopens it.
-  const toggleSub = (s: Step, key: string) => {
+  // Ticking the last row of a step ticks the step (which folds it); un-ticking a row reopens it. Not a step with a timer
+  // when stepping through: the view would move on from the tomato base before anyone started its clock.
+  const toggleSub = (s: Step, key: string, stepping = false) => {
     haptic(cook.sub[key] ? 6 : 10);
     setCook((c) => {
       const sub = { ...c.sub, [key]: !c.sub[key] };
-      const all = (s.rows ?? []).every((r, i) => sub[rowKey(s, i, r)]);
+      const all = (s.rows ?? []).every((r, i) => sub[rowKey(s, i, r)]) && !(stepping && timed(s) && !c.done[s.id]);
       return { ...c, sub, clocks: all || c.done[s.id] ? afterTick(c.clocks, s.id, Date.now()) : c.clocks, done: { ...c.done, [s.id]: all }, last: Date.now() };
     });
   };
 
+  const lateText = t.cook.late(fmtAtStr(now + (last - first) * MIN, now));
+  // Progress left from an earlier cooking day: offer a clean start instead of wiping it behind the user's back.
+  const staleNote = stale && cook.last !== null && (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-bg px-4 py-3 text-[13px] print:hidden">
+      <span className="text-muted">{t.cook.stale(new Date(cook.last).toLocaleString('sv-SE', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</span>
+      <button className="rounded-full bg-ink px-3 py-1.5 font-semibold text-on-ink" onClick={restartCook}>{t.cook.restart}</button>
+    </div>
+  );
+
+  // Leaving the step view puts keyboard and screen reader at the top of the list; its own button is gone.
+  const tapped = useRef(false);
+  const title = useRef<HTMLHeadingElement>(null);
+  const show = (on: boolean) => { haptic(); tapped.current = true; setWalk({ on, step: null }); };
+  useEffect(() => { if (tapped.current && !walk.on) { scrollTo(0, 0); title.current?.focus({ preventScroll: true }); } }, [walk.on]);
+
   return (
-    <div className="mx-auto flex max-w-[760px] flex-col gap-7">
+    <div className="mx-auto max-w-[760px]">
+    {walk.on && (
+      <Walk steps={steps} id={walk.step} opened={tapped} now={now} doneN={doneN} at={at} fixed={pinned !== null || !!cook.ready} late={now > 0 && late ? lateText : null} notice={staleNote}
+        onDone={toggleDone} onTick={(s, k) => { toggleSub(s, k, true); if (cookStore.get().done[s.id]) setWalk((w) => ({ ...w, step: null })); }} onClose={() => show(false)} />
+    )}
+    {/* Hidden, not gone, while stepping: paper still gets the shopping list and every step. */}
+    <div className={`flex-col gap-7 ${walk.on ? 'hidden print:flex' : 'flex'}`}>
       {/* Only on paper: the shopping list on its own first page, then the steps. */}
       <div className="hidden break-after-page print:block"><ShoppingList shop={shop} /></div>
       <div className="flex flex-col gap-1.5">
-        <h1 className="text-[clamp(26px,5vw,38px)] font-semibold tracking-[-0.03em]">{t.cook.title}</h1>
+        <h1 ref={title} tabIndex={-1} className="text-[clamp(26px,5vw,38px)] font-semibold tracking-[-0.03em] outline-none">{t.cook.title}</h1>
         <p className="text-muted">{t.cook.summary(sched.trays, fmtMin(sched.total))}</p>
         <button onClick={() => window.print()} className="hit self-start text-[13px] underline">{t.print}</button>
         {sched.warnings.map((w) => <p key={w} className="text-[13px] text-warn">{w}</p>)}
         {incomplete > 0 && <Link href="/" transitionTypes={['nav-back']} className="text-[13px] text-warn underline">{t.missing(incomplete)}</Link>}
       </div>
+      {shown && (
+        <button onClick={() => show(true)} className="min-h-14 w-full rounded-2xl bg-ink px-5 py-3 text-[17px] font-semibold text-on-ink print:hidden">
+          {doneN > 0 || Object.keys(activeClocks(cook)).length > 0 ? t.cook.walk.resume(steps.indexOf(shown) + 1, steps.length) : t.cook.walk.open}
+        </button>
+      )}
       <div className="flex flex-col gap-2 print:hidden"><div className="label">{t.sec.boxes}</div><BoxCount /></div>
 
       {/* Hidden, not absent, until the clock is known (server and hydration render now = 0): mounting it after
@@ -115,7 +146,7 @@ function CookPlan({ sched, incomplete }: { sched: ReturnType<typeof useBatch>['s
           <div className="flex flex-col gap-1.5">
             <span className="font-mono text-[34px] font-semibold leading-none tabular-nums"><span className="sr-only">{t.cook.nowLabel} </span>{now ? fmtAt(now, now).time : '--:--'}</span>
             <span className={`text-[13px] ${late ? 'text-warn' : 'text-muted'}`}>
-              {!now ? t.cook.plan('--:--', '--:--') : late ? t.cook.late(fmtAtStr(now + (last - first) * MIN, now)) : t.cook.plan(fmtAtStr(at(first), now), fmtAtStr(end, now))}
+              {!now ? t.cook.plan('--:--', '--:--') : late ? lateText : t.cook.plan(fmtAtStr(at(first), now), fmtAtStr(end, now))}
               {pinned !== null && ` · ${t.cook.follows}`}
             </span>
           </div>
@@ -144,18 +175,10 @@ function CookPlan({ sched, incomplete }: { sched: ReturnType<typeof useBatch>['s
         </div>
         {/* A blocked permission never asks again: the button did nothing, tap after tap. */}
         <p role="status" className="text-[13px] text-warn empty:hidden">{blocked && t.cook.notifyBlocked}</p>
-        <div className="h-1 overflow-hidden rounded-full bg-line">
-          <motion.div className="h-full bg-ink" animate={{ width: `${(doneN / Math.max(1, steps.length)) * 100}%` }} transition={spring} />
-        </div>
+        <Bar done={doneN} of={steps.length} />
       </div>
 
-      {/* Progress left from an earlier cooking day: offer a clean start instead of wiping it behind the user's back. */}
-      {stale && cook.last !== null && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-bg px-4 py-3 text-[13px] print:hidden">
-          <span className="text-muted">{t.cook.stale(new Date(cook.last).toLocaleString('sv-SE', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</span>
-          <button className="rounded-full bg-ink px-3 py-1.5 font-semibold text-on-ink" onClick={() => { haptic(); setCook((c) => ({ ...c, ...FRESH_COOK })); }}>{t.cook.restart}</button>
-        </div>
-      )}
+      {staleNote}
 
       <Timeline steps={steps} clocks={cook.clocks} done={cook.done} now={now} nowT={live === null ? null : (now - live) / MIN} at={at} ref={ref} />
 
@@ -170,12 +193,123 @@ function CookPlan({ sched, incomplete }: { sched: ReturnType<typeof useBatch>['s
       <Labels />
       <p className="text-[12px] text-muted">{t.cook.disclaimer}</p>
     </div>
+    </div>
+  );
+}
+
+const timed = (s: Step) => !!s.what && s.dur > 0;
+
+function Bar({ done, of }: { done: number; of: number }) {
+  return (
+    <div className="h-1 overflow-hidden rounded-full bg-line">
+      <motion.div className="h-full bg-ink" initial={false} animate={{ width: `${(done / Math.max(1, of)) * 100}%` }} transition={spring} />
+    </div>
+  );
+}
+
+/** Where a step happens, in its colour. Darkened: white text needs 4.5:1; the timeline bars keep the pure colour. */
+function Track({ s, className = 'text-[10px]' }: { s: Step; className?: string }) {
+  return <span className={`rounded-full px-2 py-0.5 font-mono text-white ${className}`} style={{ background: `color-mix(in oklab, ${TRACK_COLOR[s.track]}, black 20%)` }}>{t.cook.tracks[s.track]}{s.temp ? ` · ${s.temp} °C` : ''}</span>;
+}
+
+/**
+ * One step at a time in large text, for a phone on the counter. Replaces the list on screen (no overlay), so the header
+ * with its timers stays. Which step: walk.ts. Every action goes back to following the next step, so a skipped one returns.
+ */
+function Walk({ steps, id, opened, now, doneN, at, fixed, late, notice, onDone, onTick, onClose }: {
+  steps: Step[]; id: string | null; opened: React.RefObject<boolean>; now: number; doneN: number; at: (m: number) => number; fixed: boolean; late: string | null; notice: React.ReactNode;
+  onDone: (s: Step) => void; onTick: (s: Step, key: string) => void; onClose: () => void;
+}) {
+  const cook = useCook();
+  const s = shownStep(steps, cook, id, now);
+  const go = (step: string | null) => setWalk((w) => ({ ...w, step }));
+  const title = useRef<HTMLHeadingElement>(null);
+  const loaded = useRef(false);
+  // A new step starts at its title, for the eye, the keyboard and the screen reader. Not when the page loads into this view.
+  useEffect(() => {
+    if (loaded.current || opened.current) { scrollTo(0, 0); title.current?.focus({ preventScroll: true }); }
+    loaded.current = true;
+  }, [s?.id, opened]);
+  const rings = steps.filter((x) => { const c = cook.clocks[x.id]; return x.id !== s?.id && c && !cook.done[x.id] && ringing(c, now) && !forgotten(c, now); })
+    .sort((a, b) => leftMs(cook.clocks[a.id], now) - leftMs(cook.clocks[b.id], now));
+  const done = !!s && !!cook.done[s.id];
+  const c = s && !done ? cook.clocks[s.id] : undefined;
+  // Acknowledging, stopping or undoing removes the very button that had focus.
+  const controls = `${rings.map((x) => x.id)} ${done} ${!!c}`;
+  const had = useRef(controls);
+  useEffect(() => { if (had.current !== controls && document.activeElement === document.body) title.current?.focus({ preventScroll: true }); had.current = controls; }, [controls]);
+  // The big button stays put while the step under it changes: a double tap must not start or tick the next one too.
+  const tapAt = useRef(-1e9);
+  const once = (f: () => void) => (e: React.MouseEvent) => { if (e.timeStamp - tapAt.current > 400) { tapAt.current = e.timeStamp; f(); } };
+
+  const i = s ? steps.indexOf(s) : steps.length;
+  const top = (
+    <>
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-3 text-[15px] text-muted">
+          <span>{s ? t.cook.walk.step(i + 1, steps.length) : t.cook.progress(doneN, steps.length)}</span>
+          <button onClick={onClose} className="hit underline">{t.cook.walk.list}</button>
+        </div>
+        <Bar done={doneN} of={steps.length} />
+      </div>
+      {notice}
+      {/* One alarm at a time, the first that rang, so the step under it stays in sight. The dock has them all. */}
+      {rings.slice(0, 1).map((x) => <ClockPanel key={x.id} s={x} c={cook.clocks[x.id]} now={now} />)}
+    </>
+  );
+  const h1 = 'text-[clamp(28px,8vw,44px)] font-semibold leading-[1.08] tracking-[-0.03em] outline-none [text-wrap:balance]';
+  if (!s) return (
+    <div className="-mt-3 flex flex-col gap-5 print:hidden">
+      {top}
+      <div className="flex flex-col gap-2.5">
+        <h1 ref={title} tabIndex={-1} className={h1}>{t.cook.walk.allDone}</h1>
+        <p className="text-[18px] [text-wrap:pretty]">{steps.find((x) => x.id === 'store')?.details}</p>
+      </div>
+      <Labels />
+    </div>
+  );
+
+  const ahead = dueIn(at(s.t), now, fixed);
+  const min = Math.ceil(ahead / MIN);
+  const clock = (ms: number) => { const x = fmtAt(ms, now); return x.day ? `${x.day} ${x.time}` : t.cook.walk.at(x.time); };
+  const after = stepAfter(steps, cook, s.id);
+  // Where following leads. Itself = only this clock is left: then the button ticks it, or it would do nothing.
+  const stuck = c && shownStep(steps, cook, null, now)?.id === s.id;
+  const finish = () => { onDone(s); go(null); };
+  const [label, act] = done || (c && !stuck) ? [t.cook.walk.next, () => { haptic(); go(null); }]
+    : timed(s) && !c ? [t.cook.walk.start(fmtMin(s.dur)), () => { clocks.start(s); go(null); }]
+    : [after ? t.cook.walk.done : t.cook.walk.last, finish];
+  const side = 'min-h-11 rounded-full px-3 text-[15px] font-medium underline-offset-4 hover:underline disabled:text-muted disabled:opacity-45 disabled:hover:no-underline';
+  return (
+    // The page's own bottom padding would lift the bar off the screen's edge at the end of a long step.
+    <div className="-mt-3 -mb-28 flex min-h-[calc(100dvh-7.5rem)] flex-col gap-5 sm:min-h-[calc(100dvh-5rem)] print:hidden">
+      {top}
+      <div className="flex flex-col gap-2.5">
+        <p id="walk-when" className="font-mono text-[20px] font-medium">{done ? t.cook.done : c ? t.cook.walk.going : now === 0 || !ahead ? t.cook.walk.now : min < 60 ? t.cook.walk.in(min, clock(at(s.t))) : clock(at(s.t))}</p>
+        {late && <p className="text-[15px] text-warn">{late}</p>}
+        <h1 ref={title} tabIndex={-1} aria-describedby="walk-when" className={h1}>{s.title}</h1>
+        <p className="flex flex-wrap items-center gap-2.5">{s.track !== 'klar' && <Track s={s} className="text-[14px]" />}{/* its label, Klart, would read as ticked */}{s.dur > 0 && <span className="font-mono text-[15px] text-muted">{fmtMin(s.dur)}</span>}</p>
+      </div>
+      {c && <ClockPanel s={s} c={c} now={now} />}
+      {s.rows && <Lines big rows={s.rows} keyOf={(n, r) => rowKey(s, n, r)} ticked={cook.sub} onTick={(k) => onTick(s, k)} />}
+      {s.details && <p className="text-[18px] [text-wrap:pretty]">{s.details}</p>}
+      {after && <p className="text-[15px] text-muted">{t.cook.walk.then(after.title, dueIn(at(after.t), now, fixed) ? clock(at(after.t)) : '')}</p>}
+      <div role="group" aria-label={t.cook.walk.bar} className="sticky bottom-0 z-10 -mx-4 mt-auto flex flex-col gap-1 border-t border-line bg-bg px-4 pt-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:mx-0 sm:px-0">
+        <button onClick={once(act)} className="min-h-14 w-full rounded-2xl bg-ink px-5 py-3 text-[19px] font-semibold text-on-ink">{label}</button>
+        <div className="flex flex-wrap items-center justify-between gap-x-1">
+          <button className={side} disabled={i === 0} onClick={() => { haptic(); go(steps[i - 1].id); }}>{t.cook.walk.back}</button>
+          {done ? <button className={side} onClick={() => { onDone(s); go(s.id); }}>{t.cook.walk.undo}</button>
+            : timed(s) && !c && <button className={side} onClick={once(finish)}>{t.cook.walk.noTimer}</button>}
+          <button className={side} disabled={i === steps.length - 1} onClick={() => { haptic(); go(steps[i + 1].id); }}>{t.cook.walk.ahead}</button>
+        </div>
+      </div>
+    </div>
   );
 }
 
 /** Clears every tick and running timer, a thumb's width from Aviseringar: two taps, as Rensa allt. */
 function Reset() {
-  const [armed, tap] = useArmed(() => { haptic(14); setCook((c) => ({ ...c, ...FRESH_COOK })); });
+  const [armed, tap] = useArmed(restartCook);
   return <button className={`hit underline ${armed ? 'font-semibold text-warn' : ''}`} onClick={tap}>{armed ? t.cook.resetAsk : t.cook.reset}</button>;
 }
 
@@ -184,7 +318,6 @@ const rowKey = (s: Step, i: number, r: StepLine) => `${s.id}:${i}:${r.name}`;
 function StepRow({ s, when, isNext, done, c, now, onDone, ticked, onTick }: {
   s: Step; when: { day: string; time: string } | null; isNext: boolean; done: boolean; c?: Clock; now: number; onDone: () => void; ticked: Record<string, boolean>; onTick: (key: string) => void;
 }) {
-  const timed = !!s.what && s.dur > 0;
   // Done steps fold to their title so the list shrinks as you cook; tapping a folded step peeks inside.
   const [peek, setPeek] = useState(false);
   useEffect(() => { if (!done) setPeek(false); }, [done]);
@@ -212,13 +345,13 @@ function StepRow({ s, when, isNext, done, c, now, onDone, ticked, onTick }: {
         onClick={(e) => { e.stopPropagation(); onDone(); }} onKeyDown={(e) => e.stopPropagation()}>
         <Check on={done} />
       </button>
-      <span className={`flex flex-col gap-1 transition-opacity print:opacity-100 print:transition-none ${done ? 'opacity-45' : ''}`}>
+      <span className={`flex flex-col gap-1 transition-colors print:text-ink print:transition-none ${done ? 'text-muted' : ''}`}>
         <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
           <span className="relative text-base font-semibold">
             {s.title}
             <motion.span className="absolute inset-x-0 top-1/2 h-px origin-left bg-ink" initial={false} animate={{ scaleX: done ? 1 : 0 }} transition={spring} />
           </span>
-          <span className="rounded-full px-2 py-0.5 font-mono text-[10px] text-white" style={{ background: `color-mix(in oklab, ${TRACK_COLOR[s.track]}, black 20%)` /* white text needs 4.5:1; the bars keep the pure colour */ }}>{t.cook.tracks[s.track]}{s.temp ? ` · ${s.temp} °C` : ''}</span>
+          <Track s={s} />
           {s.dur > 0 && <span className="font-mono text-[11px] text-muted">{fmtMin(s.dur)}</span>}
         </span>
         <AnimatePresence initial={false}>
@@ -231,7 +364,7 @@ function StepRow({ s, when, isNext, done, c, now, onDone, ticked, onTick }: {
         {/* A folded (done) step is not in the page, so paper gets its own copy: the printout shows every step in full. */}
         {!open && (s.rows || s.details) && <span className="hidden flex-col gap-1 print:flex">{body}</span>}
       </span>
-      {timed && !done && !c ? (
+      {timed(s) && !done && !c ? (
         <motion.button whileTap={{ scale: 0.92 }} onClick={(e) => { e.stopPropagation(); clocks.start(s); }} onKeyDown={(e) => e.stopPropagation()}
           aria-label={`${t.cook.start}: ${s.what}`}
           className="flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-ink text-[13px] font-semibold text-on-ink sm:px-4">
@@ -250,8 +383,8 @@ function StepRow({ s, when, isNext, done, c, now, onDone, ticked, onTick }: {
   );
 }
 
-/** A step's list, each row tickable: ingredient amounts as a tight table, kits as blocks with twist and tip. */
-function Lines({ rows, keyOf, ticked, onTick }: { rows: StepLine[]; keyOf: (i: number, r: StepLine) => string; ticked: Record<string, boolean>; onTick: (key: string) => void }) {
+/** A step's list, each row tickable: ingredient amounts as a tight table, kits as blocks with twist and tip. `big` = the step view, read from the counter. */
+function Lines({ rows, keyOf, ticked, onTick, big }: { big?: boolean; rows: StepLine[]; keyOf: (i: number, r: StepLine) => string; ticked: Record<string, boolean>; onTick: (key: string) => void }) {
   const kits = rows.some((r) => r.sub || r.note);
   return (
     <span className={`mt-1 flex flex-col ${kits ? 'gap-2' : 'gap-0'}`}>
@@ -260,17 +393,17 @@ function Lines({ rows, keyOf, ticked, onTick }: { rows: StepLine[]; keyOf: (i: n
         const on = !!ticked[k];
         return (
           <button key={k} role="checkbox" aria-checked={on} onClick={(e) => { e.stopPropagation(); onTick(k); }} onKeyDown={(e) => e.stopPropagation()}
-            className="-mx-2 grid grid-cols-[20px_minmax(0,1fr)] gap-x-2.5 rounded-lg px-2 py-1 text-left hover:bg-bg"
+            className={`-mx-2 grid grid-cols-[20px_minmax(0,1fr)] rounded-lg px-2 text-left ${big ? 'min-h-12 gap-x-3.5 py-2.5 hover:bg-surface' : 'gap-x-2.5 py-1 hover:bg-bg'}`}
             style={r.hue !== undefined ? ({ '--hue': r.hue } as React.CSSProperties) : undefined}>
             <span className="pt-0.5"><Check on={on} /></span>
-            <span className={`flex flex-col gap-0.5 transition-opacity ${on ? 'opacity-45' : ''}`}>
-              <span className="flex flex-wrap items-baseline gap-x-2 text-sm">
+            <span className={`flex flex-col gap-0.5 transition-colors ${on ? 'text-muted' : ''}`}>
+              <span className={`flex flex-wrap items-baseline gap-x-2 ${big ? 'text-[18px]' : 'text-sm'}`}>
                 {r.hue !== undefined && <span className="kit-bg h-2 w-2 shrink-0 translate-y-[-1px] rounded-sm" />}
                 <span className={`${kits ? 'font-semibold' : ''} ${on ? 'line-through' : ''}`}>{r.name}</span>
-                <span className="ml-auto whitespace-nowrap font-mono text-[12px] text-muted">{r.right}</span>
+                <span className={`ml-auto whitespace-nowrap font-mono ${big ? '' : 'text-[12px] text-muted'}`}>{r.right}</span>
               </span>
-              {r.sub && <span className="text-sm text-muted">{r.sub}</span>}
-              {r.note && <span className="text-[12px] text-muted [text-wrap:pretty]">{r.note}</span>}
+              {r.sub && <span className={big ? 'text-[18px]' : 'text-sm text-muted'}>{r.sub}</span>}
+              {r.note && <span className={`${big ? 'text-[16px]' : 'text-[12px]'} text-muted [text-wrap:pretty]`}>{r.note}</span>}
             </span>
           </button>
         );
