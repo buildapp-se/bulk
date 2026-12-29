@@ -7,7 +7,7 @@ import { basket, listPrices, needs, type Chain, type Offer, type Prices } from '
 
 export const ANGLES = ['billig', 'snabb', 'kort'] as const;
 export type Angle = (typeof ANGLES)[number];
-/** kr: what one box consumes. list: the whole shopping list in whole packs at `chain`, the figure Ingredienser shows. */
+/** kr: what one box consumes. list: the whole shopping list in whole packs at `chain`, the figure Ingredienser opens on. */
 export interface Idea { id: string; picks: Pick[]; kr: number; chain: Chain; list: number; min: number; rows: number }
 export type Ideas = Record<Angle, Idea[]>;
 
@@ -34,9 +34,10 @@ const ranked = (xs: readonly Scored[], a: Angle) => xs.map((x) => ({ x, r: RANK[
 
 /**
  * Best first per angle. Only the `short` best single kits of each angle are paired: every pair took seconds on a phone.
+ * `chain`: whose list price to show, once picked on Ingredienser; it doesn't change the order.
  * Filips kits are left out until they are taste tested. A box that misses the goal rules its pair out.
  */
-export function ideas(plan: Plan, P: Prices, offers: readonly Offer[], have: Readonly<Record<string, boolean>> = {}, short = 12): Ideas {
+export function ideas(plan: Plan, P: Prices, offers: readonly Offer[], have: Readonly<Record<string, boolean>> = {}, chain?: string, short = 12): Ideas {
   const t = targets(plan.goal);
   // A box depends on kit × protein, not on its place in the batch.
   const boxes = new Map<string, BoxCalc>();
@@ -51,8 +52,10 @@ export function ideas(plan: Plan, P: Prices, offers: readonly Offer[], have: Rea
     if (calcs.some((c) => c.missing.length || offGoal(c, t))) return null;
     const b = basket(needs(boxTypes(calcs)), P, offers);
     if (!b) return null;
-    const s = schedule(calcs, p), rows = shopping(calcs), { chain } = b.store;
-    return { id: idOf(picks), picks, kr: b.kr / calcs.length, chain, list: listPrices(rows, { ...P, stores: P.stores.filter((x) => x.chain === chain) }, offers, have)[0].kr, min: s.total, rows: rows.length, warn: s.warnings.length, gap: b.missing.length, knife: cost(picks).knife };
+    const s = schedule(calcs, p), rows = shopping(calcs);
+    const at = (c?: string) => listPrices(rows, { ...P, stores: P.stores.filter((x) => x.chain === c) }, offers, have).at(0);
+    const list = at(chain) ?? at(b.store.chain)!;
+    return { id: idOf(picks), picks, kr: b.kr / calcs.length, chain: list.store.chain, list: list.kr, min: s.total, rows: rows.length, warn: s.warnings.length, gap: b.missing.length, knife: cost(picks).knife };
   };
   const none: Ideas = { billig: [], snabb: [], kort: [] };
   if (plan.boxes < 2) return none; // two kits don't fit in one box

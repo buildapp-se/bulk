@@ -413,6 +413,9 @@ eq('list offer only at its store, gap from Coop', [lp[0].rows.kycklingfile.offer
 eq('list tie without the offer', listOf(LR, FIX, [])[0], ['A', 139, 1, 1, 2]);
 eq('list: fewest gaps before price', listOf(LR, FIX, [...fixLive, offer('gochujang', 'Willys', 'B', 300, '2026-09-27')])[0], ['B', 149, 0, 1, 0]);
 eq('list without what is at home', [listOf(LR, FIX, fixLive, { kycklingfile: true, kokosmjolk: true, gochujang: true })[0], listOf(LR, FIX, fixLive, Object.fromEntries(LR.map((r) => [r.key, true])))[0]], [['A', 69, 0, 0, 2], ['A', 0, 0, 0, 2]]);
+// "2 för" of 500 g packs is 1 kg: 700 g of broccoli can't have it (30 × 0,75 = 22,5 -> 23), 1 kg can (10). An unreadable pack never counts.
+const multi = (pack: string) => [{ ...offer('broccoli', 'Willys', 'A', 10, '2026-09-27'), label: '2 för 10 kr', pack }];
+eq('list: a multi-buy needs that much on the list', [[750, '500 g.'], [1000, '500 g.'], [1000, '0,5 kg'], [1000, '']].map(([g, pack]) => listPrices([listRow('broccoli', 700, [g as number])], FIX, multi(pack as string))[0].kr), [23, 10, 10, 30]);
 eq('list: a splash is not free', listPrices([listRow('olja', 8, [])], FIX, [])[0].kr, 1);
 // Ready batches, on a fixed table at one Coop: proteins 100 kr/kg, everything else 30, linser 20, so the cheapest batch has
 // lentils. With fläskfärs at 1 kr/kg it has fläskfärs too, so the prices decide.
@@ -462,6 +465,9 @@ const umea = forRegion(PRICES, 'Umeå'), umeaLive = live(umea, PRICES.at), atHom
 const oneCard = firstCards(ideas(DEFAULT_PLAN, umea, umeaLive, atHome)).billig!;
 const cardShop = (() => { const p = planFor(DEFAULT_PLAN, oneCard.picks); return resolveBoxes(p).map((b) => calcBox(b, p, targets(p.goal))); })();
 eq('idea total = list total', [oneCard.chain, oneCard.list], [basket(needs(boxTypes(cardShop)), umea, umeaLive)!.store.chain, listPrices(shopping(cardShop), umea, umeaLive, atHome).find((x) => x.store.chain === oneCard.chain)!.kr]);
+const pickedCard = (chain: string) => firstCards(ideas(DEFAULT_PLAN, umea, umeaLive, atHome, chain)).billig!;
+eq('idea total follows the picked chain', ['Willys', 'Coop', 'ICA', 'x'].map((c) => [pickedCard(c).id === oneCard.id, pickedCard(c).chain, pickedCard(c).list]),
+  ['Willys', 'Coop', oneCard.chain, oneCard.chain].map((c) => [true, c, listPrices(shopping(cardShop), umea, umeaLive, atHome).find((x) => x.store.chain === c)!.kr]));
 eq('ideas: the plan\'s own kits do not matter', JSON.stringify(ideaOf({ kits: ['chili'], proteins: [], kitProtein: { chili: 'lax' }, kitCarb: { tikka: 'mos' }, kitVeg: { tikka: 'majs' }, overrides: { 'chili:0': { kit: null } } })) === JSON.stringify(base0), true);
 const mineP: Plan = { ...DEFAULT_PLAN, boxes: 6, region: 'Malmö', vegMode: 'frysta', goal: { ...DEFAULT_PLAN.goal, weight: 90 }, kitCarb: { tikka: 'mos' }, overrides: { 'tikka:0': { veg: null } } };
 const duo = [{ kit: byId(KITS, 'tikka'), protein: byId(PROTEINS, 'linser') }, { kit: byId(KITS, 'krapow'), protein: byId(PROTEINS, 'kyckling') }];

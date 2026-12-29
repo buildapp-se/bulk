@@ -9,7 +9,7 @@ import { activeClocks, forgotten } from '@/lib/clock';
 import { haptic } from '@/lib/haptics';
 import { ANGLES, firstCards, ideas, nextIdea, type Angle, type Idea, type Ideas as Lists } from '@/lib/ideas';
 import { forRegion, live, PRICES } from '@/lib/price';
-import { cookStore, homeStore, planStore, useCook, usePlan } from '@/lib/store';
+import { cookStore, planStore, useCook, useHome, usePlan } from '@/lib/store';
 import { useToday } from '@/lib/useBatch';
 import { KitArt } from './KitArt';
 import { useNow } from './Timers';
@@ -25,6 +25,7 @@ let lastApplied: Applied | null = null;
 export function Ideas() {
   const plan = usePlan();
   const cook = useCook();
+  const home = useHome();
   const [got, setGot] = useState<{ all: Lists; cards: Cards; seen: Partial<Record<Angle, string[]>> } | null>(null);
   const day = useToday();
   const [said, setSaid] = useState('');
@@ -33,14 +34,14 @@ export function Ideas() {
   const list = useRef<HTMLUListElement>(null);
 
   // Not on kits or proteins: the ideas don't depend on them. After the first paint, and when a goal slider rests.
-  const key = JSON.stringify([plan.goal, plan.boxes, plan.region, plan.vegMode]);
+  const key = JSON.stringify([plan.goal, plan.boxes, plan.region, plan.vegMode, home]);
   const shown = got !== null;
   useEffect(() => {
     if (!day) return;
     const id = setTimeout(() => {
       const p = planStore.get();
       const P = forRegion(PRICES, p.region);
-      const all = ideas(p, P, live(P, day), homeStore.get().have);
+      const all = ideas(p, P, live(P, day), home.have, home.chain);
       setGot({ all, cards: firstCards(all), seen: {} });
       setSaid('');
     }, shown ? 300 : 50);

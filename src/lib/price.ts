@@ -107,11 +107,20 @@ export function basket(need: readonly Need[], P: Prices, offers: readonly Offer[
 /** One box at its cheapest single store. */
 export const boxCost = (c: BoxCalc, P: Prices, offers: readonly Offer[]) => basket(needs([{ c, n: 1 }]), P, offers);
 
+const UNIT: Record<string, number> = { kg: 1000, l: 1000, dl: 100, cl: 10, g: 1, ml: 1 };
+/** "2 för 35 kr" is a price only for who buys two: does `g` (or ml) cover that many packs? No, if the pack size can't be read. */
+function reached(o: Offer, g: number): boolean {
+  const n = o.label.match(/^(\d+) för/)?.[1];
+  if (!n) return true;
+  const [, size, u] = o.pack.toLowerCase().match(/([\d.,]+)\s*(kg|dl|cl|ml|l|g)\b/) ?? [];
+  return !!u && g >= Number(n) * Number(size.replace(',', '.')) * UNIT[u];
+}
+
 /** What a shopping row costs at one store: whole packs, or the need where nothing comes in packs. Null = no price anywhere. */
 function rowCost(r: ShopRow, P: Prices, offers: readonly Offer[], store: Store): (Price & { kr: number }) | null {
   if (!(r.key in INGR)) return null;
-  const u = atStore(P, store, r.key as IngrId, offers) ?? regular(P, r.key as IngrId);
   const g = r.packs.length ? r.packs.reduce((s, p) => s + p.n * p.size, 0) : r.need;
+  const u = atStore(P, store, r.key as IngrId, offers.filter((o) => reached(o, g))) ?? regular(P, r.key as IngrId);
   return u && { ...u, kr: (g / 1000) * u.krKg };
 }
 
