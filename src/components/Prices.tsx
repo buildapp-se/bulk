@@ -1,19 +1,19 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { t } from '@/i18n/sv';
 import { BASES, byId, CARBS, INGR, KITS, PROTEINS, VEGS, type IngrId, type Kit, type Protein } from '@/lib/data';
 import { calcBox, nf, split, shopping, type BoxCalc } from '@/lib/calc';
 import { protPrep, type Pick } from '@/lib/prep';
 import { basket, CHAINS, deals, forRegion, krPerProtein, live, needs, pantryCost, PRICES, REGIONS, regular, unit, type Basket, type Deal, type Offer, type Region } from '@/lib/price';
 import { setRegion } from '@/lib/actions';
-import { useBatch } from '@/lib/useBatch';
+import { useBatch, useToday } from '@/lib/useBatch';
 import { useHome } from '@/lib/store';
 import { haptic } from '@/lib/haptics';
 
 // kr/kg: whole kronor from 20 up, one decimal below (potatis 9,9).
 export const fmtKr = (v: number) => nf(v, v < 20 ? 1 : 0);
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
-const fmtDay = (d: string) => (d ? `${Number(d.slice(8, 10))} ${MONTHS[Number(d.slice(5, 7)) - 1]}` : '');
+export const fmtDay = (d: string) => (d ? `${Number(d.slice(8, 10))} ${MONTHS[Number(d.slice(5, 7)) - 1]}` : '');
 const pct = (f: number) => Math.round(f * 100);
 /** Green = cheaper than the usual cheapest (lowest ordinary price across chains) by at least this much. */
 const GREEN = 0.05;
@@ -27,8 +27,7 @@ export function usePricing(): Pricing {
   const { plan, t: goal } = useBatch();
   const { have } = useHome();
   // Offers expire on their last day. Build time first (static export), the device's date after mount.
-  const [today, setToday] = useState('');
-  useEffect(() => setToday(new Date().toLocaleDateString('sv-SE')), []);
+  const today = useToday();
   return useMemo(() => {
     const P = forRegion(PRICES, plan.region);
     const offers = live(P, today);

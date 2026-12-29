@@ -4,10 +4,10 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { DEFAULT_METHOD, HOMEMADE, INGR, KITS, PROTEINS, CARBS, VEGS, byId, type Protein } from '../src/lib/data.ts';
 import { activeClocks, addDays, afterTick, fmtAtStr, fmtClock, forgotten, ics, leftMs, MIN, nudge, pause, readyAt, resume, ringing, running, staleCook, start, zeroAt } from '../src/lib/clock.ts';
-import { baseBatches, boxShare, calcBox, DEFAULT_PLAN, eatPerDay, fmtMin, fmtNeed, fmtPacks, fmtQty, isLong, migratePlan, missing, partMacro, pickPacks, pruneOverrides, recipes, resolveBoxes, schedule, shopping, spare, split, storage, targets, vegRoasted, type Box, type BoxCalc, type Plan, type Step } from '../src/lib/calc.ts';
+import { baseBatches, boxTypes, boxShare, calcBox, DEFAULT_PLAN, eatPerDay, fmtMin, fmtNeed, fmtPacks, fmtQty, isLong, migratePlan, missing, partMacro, pickPacks, pruneOverrides, recipes, resolveBoxes, schedule, shopping, spare, split, storage, targets, vegRoasted, type Box, type BoxCalc, type Plan, type Step } from '../src/lib/calc.ts';
 import { cost, kind, kitJobs, nearZero, noun, prepTree, protPrep, type PNode } from '../src/lib/prep.ts';
 import { ANGLES, firstCards, ideas, nextIdea, planFor, type Idea } from '../src/lib/ideas.ts';
-import { atStore, basket, boxCost, CHAINS, deals, forRegion, krPerProtein, live, matches, pieceKrKg, needs, norm, pantryCost, PRICES, regular, unit, type Prices, type Region } from '../src/lib/price.ts';
+import { atStore, basket, boxCost, CHAINS, deals, forRegion, krPerProtein, listPrices, live, matches, pieceKrKg, needs, norm, pantryCost, PRICES, regular, unit, type Prices, type Region } from '../src/lib/price.ts';
 import type { ShopRow } from '../src/lib/calc.ts';
 import { t as txt } from '../src/i18n/sv.ts';
 
@@ -399,6 +399,21 @@ const rows = [
   { key: 'kycklingfile', need: 350, cat: 'kött', role: 'protein', packs: pickPacks(350, [500]) },
 ] as unknown as ShopRow[];
 eq('pantry cost', pantryCost(rows, FIX, fixLive, one.store), { kr: 25.8, n: 2 });
+// The whole list per chain, whole packs, each row in whole kronor. Willys A: kyckling 500 g on offer at 80 = 40 (B 50, Coop 45),
+// ris 1 kg = 20 (Coop 25), soja 16 g without packs = 0,8 -> 1, teriyaki 250 g = 25, broccoli 750 g × 30 = 22,5 -> 23,
+// gochujang 100 g only at Coop = 20. Kokosmjölk has no price anywhere, lime no weight. ICA's broccoli at 5 is never used.
+const listRow = (key: string, need: number, sizes: number[], u = 'g') => ({ key, need, u, packs: sizes.length ? pickPacks(need, sizes) : [] }) as unknown as ShopRow;
+const LR = [listRow('kycklingfile', 350, [500]), listRow('ris', 120, [1000]), listRow('soja', 16, []), listRow('teriyaki', 50, [250, 500]), listRow('broccoli', 700, [750]),
+  listRow('gochujang', 100, []), listRow('kokosmjolk', 400, [], 'ml'), listRow('Lime|st', 1, [], 'st')];
+const listOf = (...a: Parameters<typeof listPrices>) => listPrices(...a).map((x) => [x.store.name, x.kr, x.gaps, x.unpriced, x.tied]);
+const lp = listPrices(LR, withLidl, lidlLive);
+eq('list per chain', listOf(LR, withLidl, lidlLive), [['A', 129, 1, 1, 0], ['C', 139, 0, 1, 1]]);
+eq('list rows', lp.map((x) => Object.values(x.rows).map((r) => r.kr)), [[40, 20, 1, 25, 23, 20], [45, 25, 1, 25, 23, 20]]);
+eq('list offer only at its store, gap from Coop', [lp[0].rows.kycklingfile.offer?.store, lp[1].rows.kycklingfile.offer, lp[0].rows.gochujang.chain, 'kokosmjolk' in lp[0].rows], ['A', undefined, 'Coop', false]);
+eq('list tie without the offer', listOf(LR, FIX, [])[0], ['A', 139, 1, 1, 2]);
+eq('list: fewest gaps before price', listOf(LR, FIX, [...fixLive, offer('gochujang', 'Willys', 'B', 300, '2026-09-27')])[0], ['B', 149, 0, 1, 0]);
+eq('list without what is at home', [listOf(LR, FIX, fixLive, { kycklingfile: true, kokosmjolk: true, gochujang: true })[0], listOf(LR, FIX, fixLive, Object.fromEntries(LR.map((r) => [r.key, true])))[0]], [['A', 69, 0, 0, 2], ['A', 0, 0, 0, 2]]);
+eq('list: a splash is not free', listPrices([listRow('olja', 8, [])], FIX, [])[0].kr, 1);
 // Ready batches, on a fixed table at one Coop: proteins 100 kr/kg, everything else 30, linser 20, so the cheapest batch has
 // lentils. With fläskfärs at 1 kr/kg it has fläskfärs too, so the prices decide.
 const flat = (o: Record<string, number>): Prices => ({ at: '', stores: [{ chain: 'Coop', name: 'C' }], offers: [], shelf: { Coop: shelfOf({ ...Object.fromEntries(Object.keys(INGR).map((id) => [id, PROTEINS.some((p) => p.ingr === id) ? 100 : 30])), linser: 20, ...o }), Willys: {}, ICA: {}, Lidl: {} } });
@@ -408,7 +423,7 @@ const ideaOf = (p: Partial<Plan>, P = IP) => ideas({ ...DEFAULT_PLAN, ...p }, P,
 const fresh0 = (p: Plan) => {
   const cs = resolveBoxes(p).map((b) => calcBox(b, p, targets(p.goal)));
   const s = schedule(cs, p);
-  return { kr: basket(needs(cs.map((c) => ({ c, n: 1 }))), IP, [])!.kr / p.boxes, min: s.total, rows: shopping(cs).length, warn: s.warnings.length, miss: cs.some((c) => c.missing.length) };
+  return { kr: basket(needs(cs.map((c) => ({ c, n: 1 }))), IP, [])!.kr / p.boxes, list: listPrices(shopping(cs), IP, [])[0].kr, min: s.total, rows: shopping(cs).length, warn: s.warnings.length, miss: cs.some((c) => c.missing.length) };
 };
 const base0 = ideaOf({});
 eq('ideas: every angle has some', ANGLES.map((a) => base0[a].length > 20), [true, true, true]);
@@ -435,13 +450,18 @@ for (const [name, o] of Object.entries(CASES)) {
   eq(`ideas ${name}: two kits, two proteins, no filips`, every.filter(({ picks: [x, y] }) => x.kit === y.kit || x.protein === y.protein || `${x.kit.id}${y.kit.id}`.includes('filips-')).length, 0);
   // The card shows what the plan becomes; warnings come last in every angle.
   const f = every.map((x) => fresh0(planFor(p, x.picks)));
-  eq(`ideas ${name}: figures = the plan's`, every.filter((x, i) => Math.abs(x.kr - f[i].kr) > 1e-9 || x.min !== f[i].min || x.rows !== f[i].rows || f[i].miss).map((x) => x.id), []);
+  eq(`ideas ${name}: figures = the plan's`, every.filter((x, i) => Math.abs(x.kr - f[i].kr) > 1e-9 || x.list !== f[i].list || x.chain !== 'Coop' || x.min !== f[i].min || x.rows !== f[i].rows || f[i].miss).map((x) => x.id), []);
   const by = (k: 'kr' | 'min' | 'rows', xs: Idea[]) => xs.every((x, i) => { if (!i) return true; const [w, v] = [xs[i - 1], x].map((y) => f[every.indexOf(y)]); return w.warn < v.warn || (w.warn === v.warn && w[k] <= v[k] + 1e-9); });
   eq(`ideas ${name}: ranked`, [by('kr', all.billig), by('min', all.snabb), by('rows', all.kort)], [true, true, true]);
   const cards = Object.values(firstCards(all));
   eq(`ideas ${name}: three cards, six kits`, new Set(cards.flatMap((x) => x.picks.map((y) => y.kit.id))).size, 6);
 }
 eq('ideas: one box, impossible goal, no prices', [ideaOf({ boxes: 1 }), ideaOf({ goal: { ...DEFAULT_PLAN.goal, proteinBox: 80, kcalBox: 300 } }), ideas(DEFAULT_PLAN, { ...IP, stores: [] }, [])].map((x) => [ANGLES.map((a) => x[a].length), Object.values(firstCards(x)).filter(Boolean).length]), Array(3).fill([[0, 0, 0], 0]));
+// Two chains with this week's prices: card and list name the same chain and total, also with something at home.
+const umea = forRegion(PRICES, 'Umeå'), umeaLive = live(umea, PRICES.at), atHome = { ris: true, olivolja: true };
+const oneCard = firstCards(ideas(DEFAULT_PLAN, umea, umeaLive, atHome)).billig!;
+const cardShop = (() => { const p = planFor(DEFAULT_PLAN, oneCard.picks); return resolveBoxes(p).map((b) => calcBox(b, p, targets(p.goal))); })();
+eq('idea total = list total', [oneCard.chain, oneCard.list], [basket(needs(boxTypes(cardShop)), umea, umeaLive)!.store.chain, listPrices(shopping(cardShop), umea, umeaLive, atHome).find((x) => x.store.chain === oneCard.chain)!.kr]);
 eq('ideas: the plan\'s own kits do not matter', JSON.stringify(ideaOf({ kits: ['chili'], proteins: [], kitProtein: { chili: 'lax' }, kitCarb: { tikka: 'mos' }, kitVeg: { tikka: 'majs' }, overrides: { 'chili:0': { kit: null } } })) === JSON.stringify(base0), true);
 const mineP: Plan = { ...DEFAULT_PLAN, boxes: 6, region: 'Malmö', vegMode: 'frysta', goal: { ...DEFAULT_PLAN.goal, weight: 90 }, kitCarb: { tikka: 'mos' }, overrides: { 'tikka:0': { veg: null } } };
 const duo = [{ kit: byId(KITS, 'tikka'), protein: byId(PROTEINS, 'linser') }, { kit: byId(KITS, 'krapow'), protein: byId(PROTEINS, 'kyckling') }];

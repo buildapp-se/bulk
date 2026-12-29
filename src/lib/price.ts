@@ -107,6 +107,14 @@ export function basket(need: readonly Need[], P: Prices, offers: readonly Offer[
 /** One box at its cheapest single store. */
 export const boxCost = (c: BoxCalc, P: Prices, offers: readonly Offer[]) => basket(needs([{ c, n: 1 }]), P, offers);
 
+/** What a shopping row costs at one store: whole packs, or the need where nothing comes in packs. Null = no price anywhere. */
+function rowCost(r: ShopRow, P: Prices, offers: readonly Offer[], store: Store): (Price & { kr: number }) | null {
+  if (!(r.key in INGR)) return null;
+  const u = atStore(P, store, r.key as IngrId, offers) ?? regular(P, r.key as IngrId);
+  const g = r.packs.length ? r.packs.reduce((s, p) => s + p.n * p.size, 0) : r.need;
+  return u && { ...u, kr: (g / 1000) * u.krKg };
+}
+
 /**
  * Cost is what the boxes consume (Patrik 2026-09-26: most jars are already at home). This is the "if you lack them" figure:
  * pantry jars, sauces and oils (skafferi, not the protein or carb) in whole packs, at the given store.
@@ -115,14 +123,42 @@ export const boxCost = (c: BoxCalc, P: Prices, offers: readonly Offer[]) => bask
 export function pantryCost(rows: readonly ShopRow[], P: Prices, offers: readonly Offer[], store: Store, have: Readonly<Record<string, boolean>> = {}): { kr: number; n: number } {
   let kr = 0, n = 0;
   for (const r of rows) {
-    if (have[r.key] || r.cat !== 'skafferi' || r.role === 'protein' || r.role === 'carb' || !(r.key in INGR)) continue;
-    const u = atStore(P, store, r.key as IngrId, offers) ?? regular(P, r.key as IngrId);
-    if (!u) continue;
-    const g = r.packs.length ? r.packs.reduce((s, p) => s + p.n * p.size, 0) : r.need;
-    kr += (g / 1000) * u.krKg;
+    if (have[r.key] || r.cat !== 'skafferi' || r.role === 'protein' || r.role === 'carb') continue;
+    const c = rowCost(r, P, offers, store);
+    if (!c) continue;
+    kr += c.kr;
     n++;
   }
   return { kr, n };
+}
+
+/** The shopping list at one chain. `rows`: price per row key; `gaps`: priced at another chain; `unpriced`: no price anywhere, not in `kr`. */
+export interface ListPrice { store: Store; kr: number; rows: Record<string, Price & { kr: number }>; gaps: number; unpriced: number; tied: number }
+/**
+ * What the weighed rows left to buy cost, per chain with ordinary prices, at the chain's best store: fewest gaps, then
+ * lowest total. Each row is in whole kronor, so the rows on screen add up to `kr`. `tied`: how many of the chain's stores
+ * there are when every one has the same price on every row, else 0.
+ */
+export function listPrices(rows: readonly ShopRow[], P: Prices, offers: readonly Offer[], have: Readonly<Record<string, boolean>> = {}): ListPrice[] {
+  const buy = rows.filter((r) => !have[r.key] && (r.u === 'g' || r.u === 'ml'));
+  return CHAINS.filter((c) => Object.keys(P.shelf[c] ?? {}).length).flatMap((chain) => {
+    const all = P.stores.filter((s) => s.chain === chain).map((store) => {
+      const x: ListPrice = { store, kr: 0, rows: {}, gaps: 0, unpriced: 0, tied: 0 };
+      for (const r of buy) {
+        const c = rowCost(r, P, offers, store);
+        if (!c) { x.unpriced++; continue; }
+        const kr = Math.max(1, Math.round(c.kr)); // a splash of oil is not free
+        x.rows[r.key] = { ...c, kr };
+        x.kr += kr;
+        if (c.chain !== chain) x.gaps++;
+      }
+      return x;
+    });
+    if (!all.length) return [];
+    const best = all.reduce((a, b) => (b.gaps < a.gaps || (b.gaps === a.gaps && b.kr < a.kr) ? b : a));
+    const same = all.every((x) => Object.keys(best.rows).every((k) => x.rows[k].kr === best.rows[k].kr));
+    return [{ ...best, tied: same ? all.length : 0 }];
+  });
 }
 
 // ---------- Deals overview ----------

@@ -9,7 +9,8 @@ import { activeClocks, forgotten } from '@/lib/clock';
 import { haptic } from '@/lib/haptics';
 import { ANGLES, firstCards, ideas, nextIdea, type Angle, type Idea, type Ideas as Lists } from '@/lib/ideas';
 import { forRegion, live, PRICES } from '@/lib/price';
-import { cookStore, planStore, useCook, usePlan } from '@/lib/store';
+import { cookStore, homeStore, planStore, useCook, usePlan } from '@/lib/store';
+import { useToday } from '@/lib/useBatch';
 import { KitArt } from './KitArt';
 import { useNow } from './Timers';
 import { spring } from './ui';
@@ -19,26 +20,18 @@ type Before = ReturnType<typeof applyIdea>;
 type Applied = Before & { idea: Idea; before: Before };
 // Outside the component: a look at Ingredienser and back must not cost the visitor the plan they had. A reload does.
 let lastApplied: Applied | null = null;
-const today = () => new Date().toLocaleDateString('sv-SE');
 
 /** Ready batches at the top of Välj: one tap fills the plan. Nothing is saved but the plan itself. */
 export function Ideas() {
   const plan = usePlan();
   const cook = useCook();
   const [got, setGot] = useState<{ all: Lists; cards: Cards; seen: Partial<Record<Angle, string[]>> } | null>(null);
-  const [day, setDay] = useState('');
+  const day = useToday();
   const [said, setSaid] = useState('');
   const [applied, setApplied] = useState(lastApplied);
   const mark = (a: Applied | null) => { lastApplied = a; setApplied(a); };
   const list = useRef<HTMLUListElement>(null);
 
-  // Offers expire at midnight, and the app can stay open on the phone overnight.
-  useEffect(() => {
-    const f = () => setDay(today());
-    f();
-    document.addEventListener('visibilitychange', f);
-    return () => document.removeEventListener('visibilitychange', f);
-  }, []);
   // Not on kits or proteins: the ideas don't depend on them. After the first paint, and when a goal slider rests.
   const key = JSON.stringify([plan.goal, plan.boxes, plan.region, plan.vegMode]);
   const shown = got !== null;
@@ -47,7 +40,7 @@ export function Ideas() {
     const id = setTimeout(() => {
       const p = planStore.get();
       const P = forRegion(PRICES, p.region);
-      const all = ideas(p, P, live(P, day));
+      const all = ideas(p, P, live(P, day), homeStore.get().have);
       setGot({ all, cards: firstCards(all), seen: {} });
       setSaid('');
     }, shown ? 300 : 50);
@@ -134,6 +127,8 @@ function Card({ angle, idea, on, busy, onUse, onSwap }: { angle: Angle; idea: Id
         <h3 className="flex flex-wrap items-baseline gap-x-2 text-base font-semibold">{name}<span className="num font-mono text-[13px] font-normal">{fig[angle]}</span></h3>
         {idea.picks.map((x) => <span key={x.kit.id}>{dish(x)}</span>)}
         <span className="num mt-0.5 font-mono text-[11px] text-muted">{ANGLES.filter((a) => a !== angle).map((a) => fig[a].replaceAll(' ', '\u00a0')).join(' · ')}</span>
+        {/* 0 = everything is marked Har hemma. */}
+        {idea.list > 0 && <span className="num text-[12px] text-muted">{t.ideas.list(nf(idea.list), idea.chain)}</span>}
       </motion.div>
       <div className="flex shrink-0 flex-col">
         <motion.button whileTap={{ scale: 0.94 }} onClick={onUse} disabled={busy} aria-pressed={on} aria-label={t.ideas.useOne(name)}

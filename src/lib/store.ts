@@ -60,8 +60,9 @@ function createStore<T extends object>(key: string, initial: T, migrate: (s: T) 
 // v 1 -> 2 (2026-09-29) re-keys per-box overrides from index to box id, see migratePlan.
 export const planStore = createStore<Plan>('bulk:plan:v2', DEFAULT_PLAN, (p) => migratePlan(p as Parameters<typeof migratePlan>[0]));
 export const cookStore = createStore<Cook>('bulk:cook:v1', DEFAULT_COOK);
-/** Shopping rows (ShopRow.key) already at home. Its own key: it outlives Rensa allt and the next batch. */
-export const homeStore = createStore<{ have: Record<string, boolean> }>('bulk:home:v1', { have: {} });
+/** Shopping rows (ShopRow.key) already at home. Its own key: it outlives Rensa allt and the next batch.
+ *  `chain`: whose prices the list shows, once picked; unknown or missing = the cheapest that has the most. */
+export const homeStore = createStore<{ have: Record<string, boolean>; chain?: string }>('bulk:home:v1', { have: {} });
 
 /** Kits marked in Prepp, kit id -> protein id, until they are sent to Välj. This visit only: a reload or a look at another page
  *  dropped them, but last week's marks are of no use. Ids a deploy removed go, byId throws on them. */

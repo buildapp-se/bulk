@@ -1,16 +1,18 @@
 'use client';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
-import { Fragment, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { t } from '@/i18n/sv';
 import { baseBatches, boxTypes, fmtG, fmtNeed, fmtPacks, fmtQty, nf, partMacro, type BaseBatch, type BoxCalc, type Part, type ShopRow } from '@/lib/calc';
 import type { Macro } from '@/lib/data';
 import { BASES, byId } from '@/lib/data';
-import { useBatch } from '@/lib/useBatch';
+import { basket, forRegion, listPrices, live, needs, PRICES, type Chain, type ListPrice } from '@/lib/price';
+import { useBatch, useToday } from '@/lib/useBatch';
 import { setCook, setHome, useCook, useHome } from '@/lib/store';
 import { haptic } from '@/lib/haptics';
 import { Num } from './Num';
 import { BoxCount, Check } from './Pickers';
+import { DealTag, fmtDay } from './Prices';
 import { spring, stagger } from './ui';
 import { KitArt } from './KitArt';
 
@@ -151,8 +153,10 @@ function PartRow({ name, qty, m, muted }: { name: string; qty: string; m: Macro 
 export function ShoppingList({ shop }: { shop: ShopRow[] }) {
   const cook = useCook();
   // "Har hemma" rows leave the list and the copied text; they wait folded under it.
-  const { have } = useHome();
-  const setHave = (k: string, v: boolean) => { haptic(); setHome((s) => ({ have: { ...s.have, [k]: v } })); };
+  const { have, chain } = useHome();
+  const lists = useListPrices(shop, have);
+  const list = lists.all.find((x) => x.store.chain === chain) ?? lists.all.find((x) => x.store.chain === lists.best) ?? lists.all.at(0);
+  const setHave = (k: string, v: boolean) => { haptic(); setHome((s) => ({ ...s, have: { ...s.have, [k]: v } })); };
   const home = shop.filter((r) => have[r.key]);
   const buy = shop.filter((r) => !have[r.key]);
   const measured = buy.filter((r) => r.u === 'g' || r.u === 'ml');
@@ -179,11 +183,12 @@ export function ShoppingList({ shop }: { shop: ShopRow[] }) {
         </motion.button>
       </div>
       {!buy.length && home.length > 0 && <p className="text-muted">{t.ing.allHome}</p>}
+      {list && <Totals all={lists.all} list={list} />}
       <div className="grid gap-x-10 gap-y-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))]">
         {groups.map((g) => (
           <div key={g.cat} className="flex flex-col">
             <div className="border-b border-ink pb-2 font-semibold">{t.ing.groups[g.cat]}</div>
-            {g.rows.map((r) => <Row key={r.key} r={r} on={!!cook.bought[r.key]} onToggle={() => toggle(r.key)} onHome={() => setHave(r.key, true)} />)}
+            {g.rows.map((r) => <Row key={r.key} r={r} list={list} on={!!cook.bought[r.key]} onToggle={() => toggle(r.key)} onHome={() => setHave(r.key, true)} />)}
           </div>
         ))}
         {spices.length > 0 && (
@@ -206,18 +211,61 @@ export function ShoppingList({ shop }: { shop: ShopRow[] }) {
           </div>
         </details>
       )}
+      {list && <p className="max-w-[640px] text-[13px] text-muted [text-wrap:pretty]">{t.list.note}</p>}
       <p className="text-[12px] text-muted">{t.ing.source}</p>
     </section>
   );
 }
 
-function Row({ r, on, onToggle, onHome }: { r: ShopRow; on: boolean; onToggle: () => void; onHome: () => void }) {
-  const main = r.packs.length ? fmtPacks(r.packs, r.u) : fmtNeed(r);
+/** The list priced per chain, none when nothing left on it has a price. `best`: the chain of the batch's cheapest store, as on Välj's cards. */
+function useListPrices(shop: ShopRow[], have: Record<string, boolean>): { all: ListPrice[]; best?: Chain } {
+  const { plan, calcs } = useBatch();
+  const today = useToday() || PRICES.at;
+  return useMemo(() => {
+    const P = forRegion(PRICES, plan.region), offers = live(P, today);
+    return {
+      all: listPrices(shop, P, offers, have).filter((x) => x.kr > 0),
+      best: basket(needs(boxTypes(calcs.filter((c) => !c.missing.length))), P, offers)?.store.chain,
+    };
+  }, [shop, have, plan.region, calcs, today]);
+}
+
+/** What the whole list costs at each chain; the pressed one's prices are on the rows. Paper gets the pressed one as a line. */
+function Totals({ all, list }: { all: ListPrice[]; list: ListPrice }) {
+  const { plan } = useBatch();
+  const { chain } = list.store;
+  return (
+    <div className="flex flex-col gap-2">
+      <div role="group" aria-label={t.list.shop} className="grid max-w-[520px] grid-cols-2 gap-2 print:hidden">
+        {all.map((x) => {
+          const on = x === list;
+          return (
+            <button key={x.store.chain} aria-pressed={on} onClick={() => { haptic(); setHome((s) => ({ ...s, chain: x.store.chain })); }}
+              className={`flex flex-col rounded-xl border px-3 py-2.5 text-left transition-colors ${on ? 'border-ink bg-ink text-on-ink' : 'border-line hover:border-muted'}`}>
+              <span className="flex items-center justify-between gap-2 font-semibold">{x.store.chain}{on && <Check on />}</span>
+              <span className="flex flex-wrap items-baseline gap-x-1.5"><span className="text-[13px]">{t.list.ca}</span> <span className="num text-2xl font-semibold tracking-tight">{t.list.kr(nf(x.kr))}</span></span>
+              {x.gaps > 0 && <span className={`text-[12px] ${on ? 'opacity-80' : 'text-muted'}`}>{t.list.gaps(x.gaps)}</span>}
+            </button>
+          );
+        })}
+      </div>
+      <p className="hidden font-semibold print:block">{t.list.print(chain, nf(list.kr))}</p>
+      <p className="text-[13px] text-muted">
+        {list.tied > 1 ? t.list.tied(list.tied, chain, plan.region) : t.list.at(list.store.name)} {t.list.fetched(fmtDay(PRICES.at))}{list.unpriced > 0 && ` ${t.list.unpriced(list.unpriced)}`}
+      </p>
+    </div>
+  );
+}
+
+function Row({ r, list, on, onToggle, onHome }: { r: ShopRow; list?: ListPrice; on: boolean; onToggle: () => void; onHome: () => void }) {
+  // Two pack sizes break at the plus, never inside a pack.
+  const main = (r.packs.length ? fmtPacks(r.packs, r.u) : fmtNeed(r)).split(' + ').map((x) => x.replaceAll(' ', '\u00a0')).join(' + ');
   const sub = [r.packs.length ? t.ing.need(fmtNeed(r)) : '', r.cooked ? t.ing.cooked(fmtG(r.cooked)) : ''].filter(Boolean).join(' · ');
+  const price = list?.rows[r.key], offer = price?.offer;
   return (
     // The home button is a sibling, not a child: a button inside the checkbox is nested-interactive (WCAG 4.1.2).
-    <div className="flex items-center gap-2 border-b border-line">
-    <button role="checkbox" aria-checked={on} onClick={onToggle} className="flex min-w-0 flex-1 items-center gap-3 py-2.5 text-left">
+    <div className="flex flex-wrap items-center justify-end gap-x-2 border-b border-line">
+    <button role="checkbox" aria-checked={on} onClick={onToggle} className="flex flex-1 items-center gap-3 py-2.5 text-left">
       <Check on={on} />
       <span className={`flex flex-1 flex-col transition-colors ${on ? 'text-muted' : ''}`}>
         <span className="relative w-fit">
@@ -225,8 +273,17 @@ function Row({ r, on, onToggle, onHome }: { r: ShopRow; on: boolean; onToggle: (
           <motion.span className="absolute inset-x-0 top-1/2 h-px origin-left bg-ink" initial={false} animate={{ scaleX: on ? 1 : 0 }} transition={spring} />
         </span>
         {sub && <span className="text-[12px] text-muted">{sub}</span>}
+        {offer && (
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[12px] text-muted">
+            <DealTag o={offer} />{t.list.offer(fmtDay(offer.until), offer.member, offer.label.match(/^(\d+) för/)?.[1])}
+          </span>
+        )}
+        {list && price && price.chain !== list.store.chain && <span className="text-[12px] text-muted">{t.list.gap(list.store.chain, price.chain)}</span>}
       </span>
-      <span className={`whitespace-nowrap font-mono text-sm ${on ? 'text-muted' : ''}`}>{main}</span>
+      <span className={`flex max-w-[9.5rem] flex-col text-right font-mono text-sm ${on ? 'text-muted' : ''}`}>
+        {main}
+        {list && <span className={`num whitespace-nowrap text-[13px] ${price ? '' : 'text-muted'}`}>{price ? t.list.from(nf(price.kr)) : t.price.noPrice}</span>}
+      </span>
     </button>
     <button onClick={onHome} aria-label={`${t.ing.home}: ${r.name}`} className="min-h-8 shrink-0 rounded-full border border-line px-2 text-[11px] text-muted">{t.ing.home}</button>
     </div>
