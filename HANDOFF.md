@@ -14,6 +14,8 @@ Ingredienser visar vad hela listan kostar hos Willys och Coop och pris per rad, 
 
 check, typecheck och build (`TZ=UTC`) gröna. `aifabriken-lanes/forska4-bulk/t.mjs` mot lokalt bygge PASS (393 och 1280 px: kort = lista, byte av kedja, omladdning, Har hemma, utskrift, axe; 320 px: 1 och 40 lådor, tom plan, Stockholm, Malmö), `forska-bulk/t.mjs` PASS. Inte provat på riktig telefon, med skärmläsare eller mot ett riktigt kvitto.
 
+Live efter deploy (körning 52450217279, grön på första försöket): `forska4-bulk/t.mjs` PASS mot buildapp.se/bulk.
+
 ## 2026-12-29, granskning av färdiga förslag (gren `forska-prov/2026-12-29`, worktree `C:/dev/_wt/bulk-1229ar`), klar
 
 Oberoende granskning av `ed31f38` och `e159fa0`: hela diffen läst, inget främmande i den (inga beroenden, externa anrop, CI- eller CSP-ändringar), inget återställt. Fyra fel rättade: Ångra efter ett besök på Ingredienser, hoppet när inget förslag når målet, varor utan pris i Billigast, fokus i Safari och Firefox. Detaljer i BACKLOG "Färdiga förslag 2026-12-29".
