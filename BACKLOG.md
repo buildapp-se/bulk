@@ -195,7 +195,7 @@ Jämfört med bland annat Eat This Much, Batch Cooking, Workweek Lunch, Mealie o
 - [x] (2026-12-29, granskning) `[P2]` Tangentbord i Safari och Firefox, äldre fel: varje knapp med haptik flyttade fokus till en osynlig kryssruta, så Enter tre gånger på + gav en låda i stället för tre. Fokus går nu tillbaka (`haptics.ts`, `r.mjs` i WebKit, `g.mjs` i Firefox).
 - [x] (2026-12-29) Förslagen sa "i en butik" men inte vilken: korten visar nu kedjan och hela listans pris, se "Pris på inköpslistan 2026-12-29".
 - `needs-triage` Pris per låda och för hela batchen i Din batch och på smakkitskorten. I dag syns det bara i förslagen och i Prepp.
-- `needs-triage` Kockläge i Tillagning: ett steg i taget i stor text med en Nästa-knapp.
+- [x] (2026-12-29) Kockläge i Tillagning: se "Laga steg för steg 2026-12-29".
 - `needs-triage` Ange antal plåtar och kokplattor, så att schemat delas i omgångar. I dag varnar det bara när plåtarna inte ryms.
 
 ## Pris på inköpslistan 2026-12-29
@@ -209,3 +209,15 @@ Jämfört med bland annat Frugalicious, Cora, Menu Planner och Grocy. Bevis: che
 - `needs-triage` Standardplanen öppnar på Coop, ca 550 kr, fast Willys kostar ca 437 kr och bara saknar edamame. Regeln är att en butik som har allt vinner (Patrik 2026-09-26). Ska den billigaste listan vara förvald när bara någon vara saknas?
 - `needs-triage` Jämför listans pris med ett riktigt kvitto, för att se hur långt "från ca" ligger från kassan.
 - `needs-triage` Hämta priset för den förpackningsstorlek listan säger, så att "från ca" kommer närmare. Kräver ändringar i `scripts/prices.ts` och mer matchning.
+
+## Laga steg för steg 2026-12-29
+
+Jämfört med bland annat Mela, Crouton, PrepFlow och Mealime. Bevis: check (`mix`, `walk`) och `aifabriken-lanes/forska6-bulk/t.mjs`, Chromium och WebKit, 320 till 1280 px.
+
+- [x] (2026-12-29) `[P1]` Sex kit smaksattes aldrig i Tillagning: Tex-mex, Grekisk citron, Fuskkålpudding, Carnitas, Pesto och Filips cheeseburger. Standardplanen har två av dem. Nytt steg "Smaksätt …" med mängderna (check röd på gamla koden). Standardplanen tar fortfarande 90 min, en plan med bara sådana kit blir 5 min längre, även på korten på Välj.
+- [x] (2026-12-29) Laga steg för steg: hela standardplanen från Förbered allt till Klart! med stora knappen och Kvittera, omladdning mitt i, dockans chip, tangentbord, 40 lådor på 320 px, 18 h sous vide, 200 % text, blockerad lagring, utskrift som förut, axe 0 i ljust och mörkt.
+- [x] (2026-12-29) Avbockade rader och steg i Tillagning var för bleka (halv genomskinlighet, axe color-contrast). Nu `text-muted`.
+- `needs-triage` Ska Tillagning öppnas direkt i steg för steg på telefon? I dag öppnas listan, med knappen överst.
+- `needs-triage` Ätschema: vilken låda vilken dag, och när de frysta ska tas fram. Ligger nära Lådlager, som fick nej 2026-12-02.
+- Övriga förslag från jämförelsen finns redan ovan: pris per låda på Välj, antal plåtar och kokplattor, pris för rätt förpackning.
+- Oprovat: riktig telefon i köket (läsbart på en armlängds avstånd, larm med låst skärm) och skärmläsare. Hör till telefontestet under P1.

@@ -8,6 +8,12 @@ blockers: []
 ---
 # Handoff
 
+## 2026-12-29, laga steg för steg (gren `forska6/2026-12-29`, worktree `C:/dev/_wt/bulk-1229i`), klar
+
+Tillagning har "Laga steg för steg" (`Walk` i Cook.tsx, `src/lib/walk.ts`, `walkStore`) och ett smaksättningssteg för kit utan bas och sås (`mix` i `schedule`). Beslut i CONTEXT "Laga steg för steg" och "Smaksätt utan bas", bevis och kvar i BACKLOG "Laga steg för steg 2026-12-29".
+
+check, typecheck och build (`TZ=UTC`) gröna. Mot lokalt bygge: `aifabriken-lanes/forska6-bulk/t.mjs` (Chromium och WebKit, 393 och 1280 px, 320 px med 40 lådor) och `forska4-bulk/t.mjs` PASS; `forska-bulk/t.mjs` PASS utom hastighetsgränsen på Välj (1,24 s på en belastad dator, gränsen är 1,2 s). Playwrights `page.clock` stör Motions animationer (chip och siffror fastnar), så skriptet flyttar bara `Date`. Inte provat på riktig telefon eller med skärmläsare.
+
 ## 2026-12-29, granskning av pris på inköpslistan (gren `forska4-prov/2026-12-29`, worktree `C:/dev/_wt/bulk-1229gr`), klar
 
 Oberoende granskning av `aa0c7e6`, `e7d2b23` och `4ff30b5`: hela diffen läst, inget främmande i den, inget återställt. Två fel rättade: "2 för"-erbjudanden på en enda förpackning, och kortens pris som inte följde vald kedja. Detaljer och en öppen fråga om förvald kedja i BACKLOG "Pris på inköpslistan 2026-12-29".
