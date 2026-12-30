@@ -194,7 +194,7 @@ Jämfört med bland annat Eat This Much, Batch Cooking, Workweek Lunch, Mealie o
 - [x] (2026-12-29, granskning) `[P2]` Billigast: batcher med gochujang eller jordnötspulver, som saknar pris, räknades för billiga och låg bland de 15 första vid Byt (4 av 15 med standardplanen). De kommer nu efter alla med fullt pris (check, röd före).
 - [x] (2026-12-29, granskning) `[P2]` Tangentbord i Safari och Firefox, äldre fel: varje knapp med haptik flyttade fokus till en osynlig kryssruta, så Enter tre gånger på + gav en låda i stället för tre. Fokus går nu tillbaka (`haptics.ts`, `r.mjs` i WebKit, `g.mjs` i Firefox).
 - [x] (2026-12-29) Förslagen sa "i en butik" men inte vilken: korten visar nu kedjan och hela listans pris, se "Pris på inköpslistan 2026-12-29".
-- `needs-triage` Pris per låda och för hela batchen i Din batch och på smakkitskorten. I dag syns det bara i förslagen och i Prepp.
+- [x] (2026-12-30) Pris per låda i Din batch och på smakkitskorten, se "Pris på smakkiten 2026-12-30". Batchens totalsumma visas inte, bara kr/låda.
 - [x] (2026-12-29) Kockläge i Tillagning: se "Laga steg för steg 2026-12-29".
 - `needs-triage` Ange antal plåtar och kokplattor, så att schemat delas i omgångar. I dag varnar det bara när plåtarna inte ryms.
 
@@ -225,3 +225,16 @@ Jämfört med bland annat Mela, Crouton, PrepFlow och Mealime. Bevis: check (`mi
 - `needs-triage` Ätschema: vilken låda vilken dag, och när de frysta ska tas fram. Ligger nära Lådlager, som fick nej 2026-12-02.
 - Övriga förslag från jämförelsen finns redan ovan: pris per låda på Välj, antal plåtar och kokplattor, pris för rätt förpackning.
 - Oprovat: riktig telefon i köket (läsbart på en armlängds avstånd, larm med låst skärm) och skärmläsare. Hör till telefontestet under P1.
+
+## Pris på smakkiten 2026-12-30
+
+Jämfört med bland annat Budget Bites, Eat This Much, MealPrepPro och Mealie. Bevis: check (egna kontroller med fast pristabell) och `aifabriken-lanes/forska14-bulk/t.mjs` mot lokalt bygge, Chromium 320 till 1280 px, WebKit 393 px för att kortet ligger still.
+
+- [x] (2026-12-30) Pris, kcal och protein på alla 32 kitkort, ordningen Efter bas eller Billigast, kr/låda i Din batch och per kit, och en rad längst ner på telefon och surfplatta med pris, tid och Visa ingredienser. axe 0 i ljust och mörkt, 106 tabbstopp utan att raden skymmer något.
+- [x] (2026-12-30) Välj på 393 px är 6 556 px hög mot 9 191 före (målet i uppdraget var 6 500). Omarkerade kort är 70 px, var 138 till 171.
+- [x] (2026-12-30) Målreglagen blev snabbare på köpet: mediantid mellan två bilder 139 till 175 ms före, 98 till 133 ms efter (393 px, 4x CPU, samma dator). Varje kitkort räknade förut om hela batchen.
+- [x] (2026-12-30) `[P3]` Safari, äldre fel: ett tryck på ett kit kunde flytta listan 65 px när raden "Räcker till" kom eller gick. Kortet ligger nu still.
+- `needs-triage` Visa hur många nya varor ett kit lägger till på inköpslistan ("+3 varor"), och låt listan sorteras på det.
+- `needs-triage` Ska smakkiten öppnas i Billigast i stället för Efter bas?
+- Från samma jämförelse, finns redan ovan: antal plåtar och kokplattor, ljud när nästa sak ska in i ugnen, billigaste listan förvald när en kedja bara saknar någon vara.
+- Oprovat: raden längst ner på riktig iPhone och Android, även installerad som PWA. Hör till telefontestet under P1.

@@ -1,5 +1,5 @@
 ---
-reviewedAt: 2026-12-29
+reviewedAt: 2026-12-30
 schemaVersion: 1
 status: active
 currentGoal: "Bulk är live på buildapp.se/bulk: matlådeplanering med smakkit, inköp, tillagning och veckans priser i Umeå."
@@ -7,6 +7,12 @@ nextAction: "BACKLOG P1, test på riktig telefon. Filips-kiten ska provlagas och
 blockers: []
 ---
 # Handoff
+
+## 2026-12-30, pris på smakkiten (gren `forska14/2026-12-30`, worktree `C:/dev/_wt/bulk-1230e`), klar
+
+Steg 04 på Välj visar vad varje rätt kostar per låda, kan sorteras billigast först och är kortare; Din batch och en ny rad längst ner på telefon visar batchens kr/låda och tid. `src/lib/kitprice.ts`, `KitPicker` och `KitCard` i Pickers.tsx, `BatchBar.tsx`. Beslut i CONTEXT "Pris på smakkiten", bevis och kvar i BACKLOG "Pris på smakkiten 2026-12-30".
+
+check, typecheck och build (`TZ=UTC`) gröna. Mot lokalt bygge: `aifabriken-lanes/forska14-bulk/t.mjs` PASS och de tidigare testerna av färdiga förslag (`ideas.mjs` i samma mapp) PASS. Inte provat på riktig telefon eller med skärmläsare.
 
 ## 2026-12-29, granskning av laga steg för steg (gren `forska6-prov/2026-12-29`, worktree `C:/dev/_wt/bulk-1229ir`), klar
 
