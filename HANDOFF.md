@@ -14,6 +14,8 @@ Steg 04 på Välj visar vad varje rätt kostar per låda, kan sorteras billigast
 
 check, typecheck och build (`TZ=UTC`) gröna. Mot lokalt bygge: `aifabriken-lanes/forska14-bulk/t.mjs` PASS och de tidigare testerna av färdiga förslag (`ideas.mjs` i samma mapp) PASS. Inte provat på riktig telefon eller med skärmläsare.
 
+Live efter deploy (körning 52701552868, grön på första försöket): `t.mjs` mot buildapp.se/bulk: PASS.
+
 ## 2026-12-29, granskning av laga steg för steg (gren `forska6-prov/2026-12-29`, worktree `C:/dev/_wt/bulk-1229ir`), klar
 
 Oberoende granskning av `08f4ba0`, `4e806e2` och `7031bdf`: hela diffen läst, inget främmande i den (inga beroenden, externa anrop, CI- eller CSP-ändringar), inget återställt. Tre fel rättade: Klar utan timer, mängder som saknades för ris och färs, liggande telefon. Detaljer och en öppen fråga om ljud i BACKLOG "Laga steg för steg 2026-12-29".
