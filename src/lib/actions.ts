@@ -69,7 +69,7 @@ export const applyIdea = (picks: readonly Pick[]): { plan: Plan; cook: Cook } =>
   return before;
 };
 export const restore = (before: { plan: Plan; cook: Cook }) => { haptic(); setPlan(before.plan); setCook(before.cook); };
-/** Har hemma from Välj: every key the good can have on a list (`Good.keys`), so it leaves the list whatever unit it is in. */
+/** Har hemma, on Välj and on Ingredienser: every key the good can have on a list (`Good.keys`), so it leaves the list whatever unit it is in. */
 export const setHaveGood = (keys: readonly string[], on: boolean) => { haptic(); setHome((s) => ({ ...s, have: { ...s.have, ...Object.fromEntries(keys.map((k) => [k, on])) } })); };
 export const setKitCarb = (kit: string, carb: string) => { haptic(); setPlan((p) => ({ ...p, kitCarb: { ...p.kitCarb, [kit]: carb } })); };
 export const setRegion = (region: Plan['region']) => { haptic(); setPlan((p) => ({ ...p, region })); };

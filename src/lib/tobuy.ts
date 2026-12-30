@@ -45,6 +45,10 @@ export function goods(): ReadonlyMap<string, Good> {
 /** Ids of the goods at home: one ticked key is enough, whichever page it was ticked on. */
 export const atHome = (have: Have): Set<string> => new Set(!Object.values(have).some(Boolean) ? [] : [...goods().values()].filter((g) => g.keys.some((k) => have[k])).map((g) => g.id));
 
+/** Every key of each good at home: a tick saved under one unit must also reach a row in the other. Unknown keys stay. */
+export const wholeGoods = (have: Have): Record<string, boolean> =>
+  ({ ...have, ...Object.fromEntries([...atHome(have)].flatMap((id) => goods().get(id)!.keys.map((k) => [k, true]))) });
+
 /** Everything one box needs, each good once. */
 export const boxGoods = (c: BoxCalc): Good[] => [...new Set(shopping([c]).map(goodId))].map((id) => goods().get(id)!);
 

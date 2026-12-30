@@ -504,7 +504,7 @@ const idsOf = (p: Plan) => new Set(shopping(resolveBoxes(p).map((b) => calcBox(b
 const inBatch = idsOf(DEFAULT_PLAN), kitBox = new Map(cardsOf({}).map((x) => [x.kit.id, x]));
 const buyOf = (id: string, have: Record<string, boolean> = {}) => toBuy(kitBox.get(id)!.c, new Set([...inBatch, ...homeIds(have)])).map((g) => g.name);
 eq('to buy: default plan', [buyOf('carnitas'), buyOf('sweetchili'), buyOf('krapow')], [[], ['Sweet chilisås'], ['Ostronsås', 'Socker', 'Färsk chili', 'Basilika']]);
-eq('to buy: text', [buyOf('krapow'), buyOf('filips-burger').slice(-2), ['BBQ-sås', "Frank's RedHot", 'Grekisk yoghurt 0,2 %', 'Ris', 'Lax', 'Salt', 'Dill']].map((x) => txt.kits.names(x).replaceAll('\u00a0', ' ')), ['ostronsås, socker, färsk chili, basilika', 'pickles, gul lök', "BBQ-sås, Frank's RedHot, grekisk yoghurt 0,2 %, ris och 3 till"]);
+eq('to buy: text', [buyOf('krapow'), buyOf('filips-burger').slice(-2), ['BBQ-sås', "Frank's RedHot", 'Grekisk yoghurt 0,2 %', 'Ris', 'Philadelphia light', 'Salt', 'Dill']].map((x) => txt.kits.names(x).replaceAll('\u00a0', ' ')), ['ostronsås, socker, färsk chili, basilika', 'pickles, gul lök', "BBQ-sås, Frank's RedHot, grekisk yoghurt 0,2 %, ris, Philadelphia light, salt, dill"]);
 // A tick lowers exactly the kits with the good, by one.
 const buyDiff = (have: Record<string, boolean>) => KITS.filter((k) => buyOf(k.id).length !== buyOf(k.id, have).length).map((k) => [k.id, buyOf(k.id).length - buyOf(k.id, have).length]);
 eq('to buy: ostronsås at home', [buyDiff({ ostronsas: true }), buyDiff({ ostronsas: false }), buyDiff({ borta: true })], [[['krapow', 1]], [], []]);
@@ -992,6 +992,11 @@ A.setHaveGood(['citron|', 'citron|st'], true); const homeOn = S.homeStore.get();
 A.setHaveGood(['citron|', 'citron|st'], false);
 eq('setHaveGood', [homeOn, S.homeStore.get()], [true, false].map((v) => ({ have: { borta: true, 'citron|': v, 'citron|st': v }, chain: 'Coop' })));
 S.setHome(homeWas);
+// Saved under one unit (Ingredienser before 2026-12-30): the row in the other unit is at home too.
+for (const k of ['citron|', 'citron|st']) {
+  mem.set('bulk:home:v1', JSON.stringify({ have: { [k]: true, borta: true, ris: false } })); F4.homeStore.onStorage({ key: null } as StorageEvent);
+  eq(`store: home under ${k}`, ['citron|', 'citron|st', 'borta', 'ris'].map((x) => F4.homeStore.get().have[x]), [true, true, true, false]);
+}
 (globalThis as { window?: unknown }).window = win;
 // Prepp's marks: kept for the visit, in sessionStorage only; a kit or protein a deploy removed goes instead of crashing the page.
 const visit = new Map([['bulk:prep:v1', JSON.stringify({ sel: { pesto: 'kyckling', borta: 'kyckling', chili: 'borta' } })]]);

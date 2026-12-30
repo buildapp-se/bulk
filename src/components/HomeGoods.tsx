@@ -39,7 +39,8 @@ function Panel({ home }: { home: ReadonlySet<string> }) {
   const all = [...goods().values()];
   const find = q.trim().toLowerCase();
   const starts = (g: Good) => g.name.toLowerCase().startsWith(find);
-  const hits = find ? all.filter((g) => g.name.toLowerCase().includes(find)).sort((a, b) => +starts(b) - +starts(a)).slice(0, HITS) : [];
+  const found = find ? all.filter((g) => g.name.toLowerCase().includes(find)).sort((a, b) => +starts(b) - +starts(a)) : [];
+  const hits = found.slice(0, HITS);
   // Under the search field, so a tapped match never moves: it joins these once the search is cleared.
   const others = all.slice(TOP).filter((g) => (home.has(g.id) || touched.has(g.id)) && !hits.includes(g));
   const chips = (label: string, xs: readonly Good[]) => (
@@ -58,7 +59,7 @@ function Panel({ home }: { home: ReadonlySet<string> }) {
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" enterKeyHint="search" className="h-full min-w-0 flex-1 bg-transparent text-base outline-none [&::-webkit-search-cancel-button]:grayscale" />
       </label>
       {hits.length > 0 && chips(t.kits.home.search, hits)}
-      <p role="status" className={find && !hits.length ? 'text-[13px] text-muted' : 'sr-only'}>{find && (hits.length ? t.kits.home.found(hits.length) : t.kits.home.none)}</p>
+      <p role="status" className={find && (!hits.length || found.length > HITS) ? 'text-[13px] text-muted' : 'sr-only'}>{find && (hits.length ? t.kits.home.found(found.length, HITS) : t.kits.home.none)}</p>
       {others.length > 0 && chips(t.kits.home.others, others)}
       <p className="text-[12px] text-muted [text-wrap:pretty]">{t.kits.home.saved}</p>
     </div>

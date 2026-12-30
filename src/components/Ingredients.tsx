@@ -9,6 +9,8 @@ import { BASES, byId } from '@/lib/data';
 import { basket, forRegion, listPrices, live, needs, PRICES, type Chain, type ListPrice } from '@/lib/price';
 import { useBatch, useToday } from '@/lib/useBatch';
 import { setCook, setHome, useCook, useHome } from '@/lib/store';
+import { setHaveGood } from '@/lib/actions';
+import { goodId, goods } from '@/lib/tobuy';
 import { haptic } from '@/lib/haptics';
 import { Num } from './Num';
 import { BoxCount, Check } from './Pickers';
@@ -156,7 +158,7 @@ export function ShoppingList({ shop }: { shop: ShopRow[] }) {
   const { have, chain } = useHome();
   const lists = useListPrices(shop, have);
   const list = lists.all.find((x) => x.store.chain === chain) ?? lists.all.find((x) => x.store.chain === lists.best) ?? lists.all.at(0);
-  const setHave = (k: string, v: boolean) => { haptic(); setHome((s) => ({ ...s, have: { ...s.have, [k]: v } })); };
+  const setHave = (r: ShopRow, v: boolean) => setHaveGood(goods().get(goodId(r))?.keys ?? [r.key], v);
   const home = shop.filter((r) => have[r.key]);
   const buy = shop.filter((r) => !have[r.key]);
   const measured = buy.filter((r) => r.u === 'g' || r.u === 'ml');
@@ -188,13 +190,13 @@ export function ShoppingList({ shop }: { shop: ShopRow[] }) {
         {groups.map((g) => (
           <div key={g.cat} className="flex flex-col">
             <div className="border-b border-ink pb-2 font-semibold">{t.ing.groups[g.cat]}</div>
-            {g.rows.map((r) => <Row key={r.key} r={r} list={list} on={!!cook.bought[r.key]} onToggle={() => toggle(r.key)} onHome={() => setHave(r.key, true)} />)}
+            {g.rows.map((r) => <Row key={r.key} r={r} list={list} on={!!cook.bought[r.key]} onToggle={() => toggle(r.key)} onHome={() => setHave(r, true)} />)}
           </div>
         ))}
         {spices.length > 0 && (
           <div className="flex flex-col">
             <div className="border-b border-ink pb-2 font-semibold">{t.ing.spices}</div>
-            {spices.map((r) => <Row key={r.key} r={r} on={!!cook.bought[r.key]} onToggle={() => toggle(r.key)} onHome={() => setHave(r.key, true)} />)}
+            {spices.map((r) => <Row key={r.key} r={r} on={!!cook.bought[r.key]} onToggle={() => toggle(r.key)} onHome={() => setHave(r, true)} />)}
           </div>
         )}
       </div>
@@ -205,7 +207,7 @@ export function ShoppingList({ shop }: { shop: ShopRow[] }) {
             {home.map((r) => (
               <div key={r.key} className="flex items-center justify-between gap-3 border-b border-line py-1 text-muted">
                 <span>{r.name}</span>
-                <button onClick={() => setHave(r.key, false)} className="min-h-8 shrink-0 underline">{t.ing.homeUndo}</button>
+                <button onClick={() => setHave(r, false)} className="min-h-8 shrink-0 underline">{t.ing.homeUndo}</button>
               </div>
             ))}
           </div>
