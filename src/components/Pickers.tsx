@@ -5,9 +5,13 @@ import { flushSync } from 'react-dom';
 import { t } from '@/i18n/sv';
 import { BASES, PROTEINS, INGR, byId, type Base, type MethodId } from '@/lib/data';
 import { fmtG, fmtMin, fmtQty, nf, spare, split, type BoxCalc, type Plan } from '@/lib/calc';
+import { haptic } from '@/lib/haptics';
 import { MAX_BOXES, setBoxes, setMethod, setVegMode, toggleKit, toggleProtein } from '@/lib/actions';
 import { cheapest, kitCards, perBox, type KitCard as Priced, type PerBox } from '@/lib/kitprice';
+import { useHome } from '@/lib/store';
+import { atHome, goodId, leastToBuy, toBuy, type Good } from '@/lib/tobuy';
 import { useBatch, usePrices } from '@/lib/useBatch';
+import { HomeGoods } from './HomeGoods';
 import { Num } from './Num';
 import { Segmented, spring, stagger } from './ui';
 import { KitArt } from './KitArt';
@@ -87,31 +91,58 @@ export function BoxCount() {
   );
 }
 
-/** Kits as a tree under their shared base (kits on the same base share one pot), or as one list with the cheapest first. */
+/** Kits as a tree under their shared base (kits on the same base share one pot), or as one list, cheapest or least shopping first. */
 export function KitPicker() {
-  const { plan, t: goal, calcs } = useBatch();
+  const { plan, t: goal, calcs, shop } = useBatch();
   const { P, offers } = usePrices();
+  const { have } = useHome();
   // null = never touched: the tree fades in on arrival only, not when the visitor comes back to it.
-  const [order, setOrder] = useState<'bas' | 'billig' | null>(null);
+  const [order, setOrder] = useState<'bas' | 'billig' | 'kop' | null>(null);
   const { goal: g, proteins, kitProtein, kitCarb, kitVeg, vegMode } = plan;
   // What kitCards reads. Not plan.kits or plan.boxes, so a tap doesn't price 32 kits again.
   const cards = useMemo(() => kitCards(plan, goal, P, offers), [g, proteins, kitProtein, kitCarb, kitVeg, vegMode, P, offers]); // eslint-disable-line react-hooks/exhaustive-deps
+  const home = useMemo(() => atHome(have), [have]);
+  const kop = order === 'kop';
+  // Only while it is shown: a dragged goal slider makes new cards on every frame.
+  const buys = useMemo(() => {
+    if (!kop) return null;
+    const got = new Set([...home, ...shop.map(goodId)]);
+    return new Map(cards.map((x) => [x.kit.id, toBuy(x.c, got)]));
+  }, [kop, cards, shop, home]);
+  // The figures follow every tap, the order doesn't: it is taken when chosen, when the goods at home change and on Sortera om.
+  const best = buys && leastToBuy(cards, (x) => buys.get(x.kit.id)!.length).map((x) => x.kit.id);
+  const at = [...home].join('|');
+  const [snap, setSnap] = useState<{ at: string; ids: string[] } | null>(null);
+  const fresh = snap?.at === at;
+  if (best && !fresh) setSnap({ at, ids: best });
+  const ids = best && (fresh ? snap.ids : best);
+  const choose = (v: 'bas' | 'billig' | 'kop') => { if (v !== order) { setSnap(null); setOrder(v); } };
+  const resort = (e: React.MouseEvent<HTMLElement>) => {
+    // The button is about to go: leave focus on the order it belongs to.
+    e.currentTarget.parentElement!.parentElement!.querySelector<HTMLElement>('[aria-checked=true]')?.focus({ preventScroll: true });
+    haptic();
+    setSnap(null);
+  };
   const counts = split(plan.boxes, Math.max(1, plan.kits.length));
   const card = (x: Priced) => {
     const idx = plan.kits.indexOf(x.kit.id);
     // Picked: its real boxes, so choices per kit and per box count. None complete: as before the tap.
     const mine = idx < 0 ? [] : calcs.filter((c) => c.box.kit?.id === x.kit.id && !c.missing.length);
-    return <KitCard key={x.kit.id} x={x} mine={mine} cost={mine.length ? perBox(mine, P, offers) : x.cost} n={idx < 0 ? null : counts[idx]} ticked={proteins} />;
+    return <KitCard key={x.kit.id} x={x} mine={mine} cost={mine.length ? perBox(mine, P, offers) : x.cost} n={idx < 0 ? null : counts[idx]} ticked={proteins} buy={buys?.get(x.kit.id)} />;
   };
   const groups = [...BASES.map((b) => ({ base: b as Base | undefined, xs: cards.filter((x) => x.kit.base === b.id) })), { base: undefined, xs: cards.filter((x) => !x.kit.base) }];
   return (
     <div className="flex flex-col gap-4">
+      <HomeGoods home={home} />
       <div className="flex flex-col gap-1.5">
-        <Segmented id="kit-order" label={t.kits.order} value={order ?? 'bas'} onChange={setOrder} options={(['bas', 'billig'] as const).map((v) => [v, t.kits.by[v]] as const)} />
-        <p className="text-[12px] text-muted [text-wrap:pretty]">{t.kits.fine}</p>
+        <Segmented id="kit-order" label={t.kits.order} value={order ?? 'bas'} onChange={choose} options={(['bas', 'billig', 'kop'] as const).map((v) => [v, t.kits.by[v]] as const)} />
+        <div className="flex items-start gap-4 text-[12px] text-muted">
+          <p className="min-w-0 flex-1 [text-wrap:pretty]">{kop ? t.kits.fineBuy : t.kits.fine}</p>
+          {best && best.join() !== ids!.join() && <button onClick={resort} className="hit shrink-0 text-[13px] font-semibold text-ink underline">{t.kits.resort}</button>}
+        </div>
       </div>
-      {order === 'billig' ? (
-        <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-2">{cheapest(cards).map(card)}</div>
+      {order === 'billig' || ids ? (
+        <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-2">{(ids ? ids.map((id) => cards.find((x) => x.kit.id === id)!) : cheapest(cards)).map(card)}</div>
       ) : (
         <motion.div variants={stagger.parent} initial={order ? false : 'hidden'} animate="show" className="flex flex-col gap-4">
           {groups.map(({ base, xs }) => {
@@ -149,8 +180,8 @@ function stay(el: HTMLElement, change: () => void) {
   scrollBy({ top: el.getBoundingClientRect().top - y, behavior: 'instant' });
 }
 
-/** `mine`: the kit's complete boxes in the batch, [] before it is picked. `n`: its number of boxes, null = not picked. */
-function KitCard({ x, mine, cost, n, ticked }: { x: Priced; mine: BoxCalc[]; cost: PerBox | null; n: number | null; ticked: Plan['proteins'] }) {
+/** `mine`: the kit's complete boxes in the batch, [] before it is picked. `n`: its number of boxes, null = not picked. `buy`: goods it adds, in the tagline's place while the list is ordered on them. */
+function KitCard({ x, mine, cost, n, ticked, buy }: { x: Priced; mine: BoxCalc[]; cost: PerBox | null; n: number | null; ticked: Plan['proteins']; buy?: Good[] }) {
   const k = x.kit;
   const sel = n !== null;
   const boxes = mine.length ? mine : [x.c];
@@ -186,9 +217,17 @@ function KitCard({ x, mine, cost, n, ticked }: { x: Priced; mine: BoxCalc[]; cos
               {!plain && <span className="text-[12px] text-muted"> {used.length > 1 ? t.kits.mixed : t.kits.with(used[0].name)}</span>}
             </span>
           </span>
-          <span className="flex items-baseline justify-between gap-2 text-[13px] text-muted">
-            <span className="min-w-0">{k.tagline}</span><span className="shrink-0 font-mono text-[11px] text-ink">{nf(avg(0))} kcal</span>
-          </span>
+          {buy ? (
+            // The figure floats, so a long list of goods runs on under it.
+            <span className="block text-[13px] text-muted">
+              <span className="float-right ml-2 pt-[3px] font-mono text-[11px] leading-none text-ink">{nf(avg(0))} kcal</span>
+              {mine.length ? t.kits.inBatch : !buy.length ? t.kits.none : <><span className="font-semibold text-ink">{t.kits.plus(buy.length)}</span> {t.kits.names(buy.map((g) => g.name))}</>}
+            </span>
+          ) : (
+            <span className="flex items-baseline justify-between gap-2 text-[13px] text-muted">
+              <span className="min-w-0">{k.tagline}</span><span className="shrink-0 font-mono text-[11px] text-ink">{nf(avg(0))} kcal</span>
+            </span>
+          )}
           <span className="flex items-baseline justify-between gap-2 text-[12px] text-muted">
             {/* Every protein the kit suits; the ones picked in step 2 stand out, so matching kits are easy to spot. */}
             <span className="min-w-0">{k.protein.map((id, i) => <span key={id}><span className={on.includes(id) ? 'font-semibold text-ink' : ''}>{byId(PROTEINS, id).name}</span>{i < k.protein.length - 1 && '\u00a0· '}</span>)}</span>
@@ -196,8 +235,9 @@ function KitCard({ x, mine, cost, n, ticked }: { x: Priced; mine: BoxCalc[]; cos
           </span>
         </span>
       </span>
+      {/* Folded in Minst att köpa: three open cards would hide the figures the visitor came for. */}
       <AnimatePresence initial={false}>
-        {sel && (
+        {sel && !buy && (
           <motion.span initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={spring} className="block overflow-hidden">
             <span className="mt-1 grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 border-t border-line-soft pt-2 text-[12px] leading-snug">
               {k.base && <><span>{byId(BASES, k.base).name}</span><span className="font-mono">{t.base.portion}</span></>}

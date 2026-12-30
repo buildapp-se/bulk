@@ -37,9 +37,18 @@ export const sv = {
   veg: { rostade: ['Rostade', 'Egen plåt, 20 min'], frysta: ['Frysta', 'Direkt i lådan. Aubergine, svamp och kål rostas ändå'] },
   kitHint: (n: number) => (n === 0 ? 'Välj minst 1' : n > 3 ? `${n} valda, fler kastruller` : `${n} valda, 2–3 är lagom`),
   kits: {
-    order: 'Ordning på smakkiten', by: { bas: 'Efter bas', billig: 'Billigast' },
+    order: 'Ordning på smakkiten', by: { bas: 'Efter bas', billig: 'Billigast', kop: 'Minst att köpa' },
     kr: (kr: string, low: boolean) => `${low ? 'från ca' : 'ca'} ${kr}\u00a0kr`, with: (protein: string) => `med ${protein.toLowerCase()}`, mixed: 'blandat protein',
     fine: 'Pris per låda = det som går åt, utan kryddor, garnityr och varor som saknar pris. ”Från” = någon vara saknar pris. Dina proteiner delas jämnt på lådorna, så priset kan ändras när du väljer kitet.',
+    fineBuy: 'Räknat utöver det din batch redan kräver och det du har hemma. Olja ingår inte. Proteinet och priset kan ändras när du väljer kitet.',
+    resort: 'Sortera om', plus: (n: number) => `+${n} att köpa:`, none: 'Inget nytt att köpa', inBatch: 'I din batch',
+    // Lower case in the sentence, but BBQ-sås and Frank's RedHot keep their capitals.
+    names: (xs: readonly string[]) => xs.slice(0, 4).map((x) => (/\p{Lu}/u.test(x.slice(1)) ? x : x.toLowerCase()).replace(' %', '\u00a0%')).join(', ') + (xs.length > 4 ? ` och\u00a0${xs.length - 4}\u00a0till` : ''),
+    home: {
+      title: 'Vad har du hemma?', n: (n: number) => pl(n, 'vara', 'varor'), search: 'Sök vara', none: 'Ingen vara i smakkiten heter så.', found: (n: number) => `${pl(n, 'träff', 'träffar')}`,
+      common: 'Vanligast i smakkiten', others: 'Mer du har hemma',
+      saved: 'Sparas på den här enheten. Varorna försvinner också från inköpslistan.',
+    },
   },
   batch: 'Din batch', toBatch: 'Gå till Din batch',
   batchKr: (low: boolean) => (low ? 'från ca ' : 'ca '), batchUnit: '\u00a0kr/låda',

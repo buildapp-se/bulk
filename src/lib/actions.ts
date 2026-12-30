@@ -3,7 +3,7 @@ import { DEFAULT_METHOD, PROTEINS, byId, type MethodId } from './data.ts';
 import { pruneOverrides, resolveBoxes, type Goal, type Plan, type Slot } from './calc.ts';
 import { planFor } from './ideas.ts';
 import type { Pick } from './prep.ts';
-import { cookStore, FRESH_COOK, planStore, setCook, setPlan, setWalk, type Cook } from './store.ts';
+import { cookStore, FRESH_COOK, planStore, setCook, setHome, setPlan, setWalk, type Cook } from './store.ts';
 import { haptic } from './haptics.ts';
 
 // Structural changes (boxes/kits/proteins) keep per-box edits: overrides are keyed by stable box ids. Only boxes that are gone lose theirs.
@@ -69,6 +69,8 @@ export const applyIdea = (picks: readonly Pick[]): { plan: Plan; cook: Cook } =>
   return before;
 };
 export const restore = (before: { plan: Plan; cook: Cook }) => { haptic(); setPlan(before.plan); setCook(before.cook); };
+/** Har hemma from Välj: every key the good can have on a list (`Good.keys`), so it leaves the list whatever unit it is in. */
+export const setHaveGood = (keys: readonly string[], on: boolean) => { haptic(); setHome((s) => ({ ...s, have: { ...s.have, ...Object.fromEntries(keys.map((k) => [k, on])) } })); };
 export const setKitCarb = (kit: string, carb: string) => { haptic(); setPlan((p) => ({ ...p, kitCarb: { ...p.kitCarb, [kit]: carb } })); };
 export const setRegion = (region: Plan['region']) => { haptic(); setPlan((p) => ({ ...p, region })); };
 export const setVegMode =(vegMode: Plan['vegMode']) => { haptic(); setPlan((p) => ({ ...p, vegMode })); };

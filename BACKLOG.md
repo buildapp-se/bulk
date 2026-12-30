@@ -236,7 +236,20 @@ Jämfört med bland annat Budget Bites, Eat This Much, MealPrepPro och Mealie. B
 - [x] (2026-12-30) `[P3]` Safari, äldre fel: ett tryck på ett kit kunde flytta listan 65 px när raden "Räcker till" kom eller gick. Kortet ligger nu still.
 - [x] (2026-12-30, granskning) `[P2]` Kort för kit som inget ikryssat protein passar visade priset för ett protein man inte valt: med nötfärs ikryssad stod Röd linsdahl överst i Billigast för 11 kr (linser) och blev 28 kr med nötfärs vid trycket, Teriyaki 20 och 29. Kortet räknar nu med det protein lådan får (check, varje kit och protein, röd före; `aifabriken-lanes/forska14-prov-bulk/r.mjs`: FAIL mot live före, PASS mot lokalt bygge, Chromium och WebKit, 393 och 1280 px).
 - `needs-triage` Ett nytt kit får det protein som är kvar i den jämna fördelningen, inte det som passar det: i standardplanen får 19 av 29 omarkerade kit nötfärs i stället för kortets kyckling, 5 till 10 kr dyrare per låda. Texten över korten säger nu att priset kan ändras. Ska ett kit i stället alltid få ett ikryssat protein som passar det, även när fördelningen då blir ojämn?
-- `needs-triage` Visa hur många nya varor ett kit lägger till på inköpslistan ("+3 varor"), och låt listan sorteras på det.
+- [x] (2026-12-30) Hur många nya varor ett kit lägger till på inköpslistan, och ordning på det: se "Minst att köpa 2026-12-30".
 - `needs-triage` Ska smakkiten öppnas i Billigast i stället för Efter bas?
 - Från samma jämförelse, finns redan ovan: antal plåtar och kokplattor, ljud när nästa sak ska in i ugnen, billigaste listan förvald när en kedja bara saknar någon vara.
 - Oprovat: raden längst ner på riktig iPhone och Android, även installerad som PWA. Hör till telefontestet under P1.
+
+## Minst att köpa 2026-12-30
+
+Jämfört med SuperCook, MealBreeze, Allspice, Grocy och Mealie (butikssidor och dokumentation, apparna är inte provade). Bevis: check (egna kontroller, fem avsiktliga fel i koden fälldes) och `aifabriken-lanes/forska17-bulk/t.mjs` mot lokalt bygge, Chromium 320, 393 och 1280 px.
+
+- [x] (2026-12-30) "Vad har du hemma?" på Välj: 12 vanligaste varorna, sök bland alla 134, samma bockar som Har hemma på Ingredienser, även mellan flikar. Ordningen Minst att köpa: "+4 att köpa: ostronsås, socker, färsk chili, basilika", "Inget nytt att köpa" eller "I din batch". axe 0 i ljust och mörkt med panelen öppen och stängd.
+- [x] (2026-12-30) Kortast lista på Välj räknar bara varor som inte finns hemma.
+- [x] (2026-12-30) `[P3]` En trasig sparad Har hemma (`have: null`) räknas som tom.
+- [x] (2026-12-30) Välj på 393 px är 6 635 px hög, 62 mer än före (den stängda raden). Målreglagen är inte långsammare: mediantid mellan två bilder 127 till 161 ms live före, 115 till 129 ms lokalt efter (393 px, 4x CPU, tre omgångar).
+- `needs-triage` Ska smakkiten öppnas i Minst att köpa i stället för Efter bas? Samma fråga finns ovan för Billigast.
+- `needs-triage` Ska "Vad har du hemma?" ligga uppe vid Färdiga förslag? Då syns den direkt, men 01 Mål hamnar längre ner på telefon.
+- Från samma jämförelse, finns redan ovan som `needs-triage`: antal plåtar och kokplattor så att schemat delas i omgångar, ljud när nästa sak ska in i ugnen, Tillagning direkt i steg för steg på telefon.
+- Oprovat: sökfältet och tangentbordet på riktig iPhone och Android, även installerad som PWA. Hör till telefontestet under P1.

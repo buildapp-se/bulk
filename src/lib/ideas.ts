@@ -3,11 +3,13 @@
 import { boxTypes, calcBox, offGoal, resolveBoxes, schedule, shopping, targets, type BoxCalc, type Plan } from './calc.ts';
 import { byId, KITS, PROTEINS } from './data.ts';
 import { cost, protPrep, type Pick } from './prep.ts';
+import { atHome, goodId } from './tobuy.ts';
 import { basket, listPrices, needs, type Chain, type Offer, type Prices } from './price.ts';
 
 export const ANGLES = ['billig', 'snabb', 'kort'] as const;
 export type Angle = (typeof ANGLES)[number];
 /** kr: what one box consumes. list: the whole shopping list in whole packs at `chain`, the figure Ingredienser opens on. */
+/** rows: goods left to buy, without what is at home. */
 export interface Idea { id: string; picks: Pick[]; kr: number; chain: Chain; list: number; min: number; rows: number }
 export type Ideas = Record<Angle, Idea[]>;
 
@@ -39,6 +41,7 @@ const ranked = (xs: readonly Scored[], a: Angle) => xs.map((x) => ({ x, r: RANK[
  */
 export function ideas(plan: Plan, P: Prices, offers: readonly Offer[], have: Readonly<Record<string, boolean>> = {}, chain?: string, short = 12): Ideas {
   const t = targets(plan.goal);
+  const home = atHome(have);
   // A box depends on kit × protein, not on its place in the batch.
   const boxes = new Map<string, BoxCalc>();
   const score = (picks: Pick[]): Scored | null => {
@@ -55,7 +58,7 @@ export function ideas(plan: Plan, P: Prices, offers: readonly Offer[], have: Rea
     const s = schedule(calcs, p), rows = shopping(calcs);
     const at = (c?: string) => listPrices(rows, { ...P, stores: P.stores.filter((x) => x.chain === c) }, offers, have).at(0);
     const list = at(chain) ?? at(b.store.chain)!;
-    return { id: idOf(picks), picks, kr: b.kr / calcs.length, chain: list.store.chain, list: list.kr, min: s.total, rows: rows.length, warn: s.warnings.length, gap: b.missing.length, knife: cost(picks).knife };
+    return { id: idOf(picks), picks, kr: b.kr / calcs.length, chain: list.store.chain, list: list.kr, min: s.total, rows: home.size ? rows.filter((r) => !home.has(goodId(r))).length : rows.length, warn: s.warnings.length, gap: b.missing.length, knife: cost(picks).knife };
   };
   const none: Ideas = { billig: [], snabb: [], kort: [] };
   if (plan.boxes < 2) return none; // two kits don't fit in one box

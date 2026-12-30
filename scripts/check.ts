@@ -8,6 +8,7 @@ import { baseBatches, boxTypes, boxShare, calcBox, DEFAULT_PLAN, eatPerDay, fmtM
 import { cost, kind, kitJobs, nearZero, noun, prepTree, protPrep, type PNode } from '../src/lib/prep.ts';
 import { cardProtein, cheapest, kitCards, perBox } from '../src/lib/kitprice.ts';
 import { ANGLES, firstCards, ideas, nextIdea, planFor, type Idea } from '../src/lib/ideas.ts';
+import { atHome as homeIds, boxGoods, goodId, goods, leastToBuy, toBuy } from '../src/lib/tobuy.ts';
 import { dueIn, nextStep, shownStep, stepAfter } from '../src/lib/walk.ts';
 import { atStore, basket, boxCost, CHAINS, deals, forRegion, krPerProtein, listPrices, live, matches, pieceKrKg, needs, norm, pantryCost, PRICES, regular, unit, type Prices, type Region } from '../src/lib/price.ts';
 import type { ShopRow } from '../src/lib/calc.ts';
@@ -497,6 +498,45 @@ const gapCards = sortedCards(noPrice);
 eq('cheapest kits: rising, a missing price after every full one', [rising(sortedCards(IP)), rising(gapCards), gapCards.length, new Set(gapCards.map((x) => x[0])).size, sortedCards(IP).at(-1)![0]], [true, true, KITS.length, 2, 0]);
 eq('cheapest kits: picking one changes nothing', JSON.stringify(cardsOf({ kits: ['dahl', 'pesto'], boxes: 3 })) === JSON.stringify(cardsOf({})), true);
 eq('kit cards without prices', cardsOf({}, { ...IP, stores: [] }).every((x) => x.cost === null), true);
+// Minst att köpa. Default plan, nothing at home: read by hand off the kits' rows in data.ts. Carnitas is on karré and kyckling,
+// cooked here with kyckling, on the same rice and spices as the batch.
+const idsOf = (p: Plan) => new Set(shopping(resolveBoxes(p).map((b) => calcBox(b, p, targets(p.goal)))).map(goodId));
+const inBatch = idsOf(DEFAULT_PLAN), kitBox = new Map(cardsOf({}).map((x) => [x.kit.id, x]));
+const buyOf = (id: string, have: Record<string, boolean> = {}) => toBuy(kitBox.get(id)!.c, new Set([...inBatch, ...homeIds(have)])).map((g) => g.name);
+eq('to buy: default plan', [buyOf('carnitas'), buyOf('sweetchili'), buyOf('krapow')], [[], ['Sweet chilisås'], ['Ostronsås', 'Socker', 'Färsk chili', 'Basilika']]);
+eq('to buy: text', [buyOf('krapow'), buyOf('filips-burger').slice(-2), ['BBQ-sås', "Frank's RedHot", 'Grekisk yoghurt 0,2 %', 'Ris', 'Lax', 'Salt', 'Dill']].map((x) => txt.kits.names(x).replaceAll('\u00a0', ' ')), ['ostronsås, socker, färsk chili, basilika', 'pickles, gul lök', "BBQ-sås, Frank's RedHot, grekisk yoghurt 0,2 %, ris och 3 till"]);
+// A tick lowers exactly the kits with the good, by one.
+const buyDiff = (have: Record<string, boolean>) => KITS.filter((k) => buyOf(k.id).length !== buyOf(k.id, have).length).map((k) => [k.id, buyOf(k.id).length - buyOf(k.id, have).length]);
+eq('to buy: ostronsås at home', [buyDiff({ ostronsas: true }), buyDiff({ ostronsas: false }), buyDiff({ borta: true })], [[['krapow', 1]], [], []]);
+// One good, one chip, in whatever unit; frozen and fresh spinach are two.
+const good = (id: string) => goods().get(id)!;
+eq('goods: one per thing', [...['citron', 'basilika', 'rödlök'].map((id) => [good(id).name, [...good(id).keys].sort()]), [...goods().values()].filter((g) => /spenat/i.test(g.name)).map((g) => [g.name, g.keys])],
+  [['Citron', ['citron|', 'citron|st']], ['Basilika', ['basilika|']], ['Rödlök', ['rödlök|', 'rödlök|krm']], [['Spenat', ['spenat']], ['Färsk spenat', ['spenat|']]]]);
+eq('goods: any key is enough', [homeIds({ 'citron|st': true }), homeIds({ 'citron|': true }), homeIds({ spenat: true }), homeIds({ 'spenat|': true, 'citron|': false })].map((x) => [...x]), [['citron'], ['citron'], ['fryst:spenat'], ['spenat']]);
+eq('goods: names are unique, most used first', [new Set([...goods().values()].map((g) => g.name)).size === goods().size, [...goods().values()].every((g, i, xs) => !i || g.n <= xs[i - 1].n), good('ostronsås').n, good('halloumi').n], [true, true, 1, 0]);
+// Every key any box can put on a list belongs to a good, or a tick on Välj would miss the row.
+const lostKeys = new Set<string>();
+for (const kit of KITS) for (const pr of PROTEINS) for (const carb of CARBS) for (const veg of VEGS)
+  for (const r of shopping([calcBox({ i: 0, id: '', kit, protein: pr, method: DEFAULT_METHOD(pr), carb, veg }, DEFAULT_PLAN, null)])) if (!goods().get(goodId(r))?.keys.includes(r.key)) lostKeys.add(r.key);
+eq('goods: cover every row', [...lostKeys], []);
+// Really adding the kit brings nothing the card didn't name. Not the protein: the boxes share those evenly.
+const protGoods = new Set(PROTEINS.map((p) => goodId({ key: p.ingr, name: INGR[p.ingr].name })));
+eq('to buy = what the kit adds', KITS.filter((k) => !DEFAULT_PLAN.kits.includes(k.id)).flatMap((k) => {
+  const named = new Set(toBuy(kitBox.get(k.id)!.c, inBatch).map((g) => g.id));
+  return [...idsOf({ ...DEFAULT_PLAN, kits: [...DEFAULT_PLAN.kits, k.id] })].filter((id) => !inBatch.has(id) && !named.has(id) && !protGoods.has(id)).map((id) => `${k.id}: ${id}`);
+}), []);
+const buyOrder = (have: Record<string, boolean>, P = IP) => leastToBuy(cardsOf({}, P), (x) => buyOf(x.kit.id, have).length);
+const everything = Object.fromEntries([...goods().values()].flatMap((g) => g.keys.map((k) => [k, true])));
+eq('least to buy: fewest, then cheapest', [rising(buyOrder({}).map((x) => [buyOf(x.kit.id).length, x.cost!.kr])), buyOrder({}).length, buyOrder(everything).map((x) => x.kit.id)], [true, KITS.length, cheapest(cardsOf({})).map((x) => x.kit.id)]);
+const place = (have: Record<string, boolean>) => buyOrder(have).findIndex((x) => x.kit.id === 'krapow') < buyOrder(have).findIndex((x) => x.kit.id === 'sweetchili');
+eq('least to buy: a tick can change the order', [place({}), place({ ostronsas: true, 'socker|krm': true, 'chili|st': true, 'basilika|': true })], [false, true]);
+// Kortast lista counts what is left to buy, whichever unit was ticked.
+const rowsOf = (have: Record<string, boolean>) => { const x = ideas(DEFAULT_PLAN, IP, [], have); return new Map(x.billig.map((y) => [y.id, y.rows])); };
+const [rows0, rowsRis] = [rowsOf({}), rowsOf({ ris: true })];
+eq('ideas: rows without what is at home', [base0.billig.every((x) => rows0.get(x.id) === x.rows), [...rowsRis].every(([id, n]) => {
+  const p = planFor(DEFAULT_PLAN, base0.billig.find((x) => x.id === id)!.picks);
+  return n === rows0.get(id)! - (idsOf(p).has('ris') ? 1 : 0);
+}), [...rowsRis].some(([id, n]) => n < rows0.get(id)!), Math.max(...rowsOf(everything).values())], [true, true, true, 0]);
 // Din batch and the bar: the idea's figure once it is used; complete boxes only.
 for (const x of ANGLES.map((a) => base0[a][0])) { const p = planFor(DEFAULT_PLAN, x.picks); near(`batch price = idea ${x.id}`, perBox(resolveBoxes(p).map((b) => calcBox(b, p, targets(p.goal))), IP, [])!.kr, x.kr, 1e-9); }
 const holed = (() => { const p: Plan = { ...DEFAULT_PLAN, overrides: { 'teriyaki:0': { protein: null } } }; return resolveBoxes(p).map((b) => calcBox(b, p, targets(p.goal))); })();
@@ -943,6 +983,15 @@ eq('store: one storage listener', [midway, events], [['+storage'], ['+storage', 
 const had = F4.planStore.get().boxes;
 mem.clear(); F4.planStore.onStorage({ key: null } as StorageEvent);
 eq('store: storage cleared', [had, F4.planStore.get().boxes, F4.homeStore.get()], [12, DEFAULT_PLAN.boxes, { have: {} }]);
+// A tick on Välj sets every key of the good and keeps the picked chain and keys it doesn't know; a broken `have` is an empty one.
+mem.set('bulk:home:v1', JSON.stringify({ have: null, chain: 'Coop' })); F4.homeStore.onStorage({ key: null } as StorageEvent);
+eq('store: broken home', F4.homeStore.get(), { have: {}, chain: 'Coop' });
+const homeWas = S.homeStore.get();
+S.setHome({ have: { borta: true }, chain: 'Coop' });
+A.setHaveGood(['citron|', 'citron|st'], true); const homeOn = S.homeStore.get();
+A.setHaveGood(['citron|', 'citron|st'], false);
+eq('setHaveGood', [homeOn, S.homeStore.get()], [true, false].map((v) => ({ have: { borta: true, 'citron|': v, 'citron|st': v }, chain: 'Coop' })));
+S.setHome(homeWas);
 (globalThis as { window?: unknown }).window = win;
 // Prepp's marks: kept for the visit, in sessionStorage only; a kit or protein a deploy removed goes instead of crashing the page.
 const visit = new Map([['bulk:prep:v1', JSON.stringify({ sel: { pesto: 'kyckling', borta: 'kyckling', chili: 'borta' } })]]);

@@ -8,6 +8,12 @@ blockers: []
 ---
 # Handoff
 
+## 2026-12-30, minst att köpa (gren `forska17/2026-12-30`, worktree `C:/dev/_wt/bulk-1230h`), klar
+
+Välj har "Vad har du hemma?" och ordningen Minst att köpa i steg 04. `src/lib/tobuy.ts`, `HomeGoods.tsx`, `KitPicker` och `KitCard` i Pickers.tsx, `setHaveGood` i actions.ts. Beslut i CONTEXT "Minst att köpa", bevis och kvar i BACKLOG "Minst att köpa 2026-12-30".
+
+check, typecheck och build (`TZ=UTC`) gröna. Mot lokalt bygge: `aifabriken-lanes/forska17-bulk/t.mjs` och den tidigare `forska14-bulk/t.mjs` PASS. Inte provat på riktig telefon eller med skärmläsare.
+
 ## 2026-12-30, granskning av pris på smakkiten (gren `forska14-prov/2026-12-30`, worktree `C:/dev/_wt/bulk-1230er`), klar
 
 Oberoende granskning av `706a532`, `af9b9c7` och `ed88d9a`: hela diffen läst, inget främmande i den (inga beroenden, externa anrop, CI- eller CSP-ändringar), inget återställt. Ett fel rättat: kitkort som visade priset för ett protein man inte valt. En rad text säger att priset kan ändras när kitet väljs. Detaljer och en öppen fråga om proteinfördelningen i BACKLOG "Pris på smakkiten 2026-12-30".

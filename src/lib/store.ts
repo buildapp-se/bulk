@@ -62,7 +62,8 @@ export const planStore = createStore<Plan>('bulk:plan:v2', DEFAULT_PLAN, (p) => 
 export const cookStore = createStore<Cook>('bulk:cook:v1', DEFAULT_COOK);
 /** Shopping rows (ShopRow.key) already at home. Its own key: it outlives Rensa allt and the next batch.
  *  `chain`: whose prices the list shows, once picked; unknown or missing = the cheapest that has the most. */
-export const homeStore = createStore<{ have: Record<string, boolean>; chain?: string }>('bulk:home:v1', { have: {} });
+export const homeStore = createStore<{ have: Record<string, boolean>; chain?: string }>('bulk:home:v1', { have: {} },
+  (s) => (s.have && typeof s.have === 'object' ? s : { ...s, have: {} }));
 
 /** Kits marked in Prepp, kit id -> protein id, until they are sent to Välj. This visit only: a reload or a look at another page
  *  dropped them, but last week's marks are of no use. Ids a deploy removed go, byId throws on them. */

@@ -25,14 +25,15 @@ export function Segmented<T extends string>({ id, value, onChange, options, smal
   );
 }
 
-export function Pill({ on, onClick, children, hue }: { on: boolean; onClick: () => void; children: React.ReactNode; hue?: number }) {
+/** `tall`: 36 px with a 44 px hit area, for rows of pills 8 px apart. */
+export function Pill({ on, onClick, children, hue, tall }: { on: boolean; onClick: () => void; children: React.ReactNode; hue?: number; tall?: boolean }) {
   return (
     <motion.button
       whileTap={{ scale: 0.94 }}
       onClick={onClick}
       aria-pressed={on}
       style={hue !== undefined ? ({ '--hue': hue } as React.CSSProperties) : undefined}
-      className={`shrink-0 rounded-full border px-3 py-1 text-[12px] transition-colors ${on ? 'border-ink bg-ink text-on-ink' : 'border-line hover:border-muted'}`}
+      className={`shrink-0 rounded-full border transition-colors ${tall ? 'hit min-h-9 max-w-full px-3.5 text-[13px]' : 'px-3 py-1 text-[12px]'} ${on ? 'border-ink bg-ink text-on-ink' : 'border-line hover:border-muted'}`}
     >
       {children}
     </motion.button>
