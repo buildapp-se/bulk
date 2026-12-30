@@ -8,6 +8,12 @@ blockers: []
 ---
 # Handoff
 
+## 2026-12-30, granskning av pris på smakkiten (gren `forska14-prov/2026-12-30`, worktree `C:/dev/_wt/bulk-1230er`), klar
+
+Oberoende granskning av `706a532`, `af9b9c7` och `ed88d9a`: hela diffen läst, inget främmande i den (inga beroenden, externa anrop, CI- eller CSP-ändringar), inget återställt. Ett fel rättat: kitkort som visade priset för ett protein man inte valt. En rad text säger att priset kan ändras när kitet väljs. Detaljer och en öppen fråga om proteinfördelningen i BACKLOG "Pris på smakkiten 2026-12-30".
+
+check, typecheck och build (`TZ=UTC`) gröna. Mot lokalt bygge: `aifabriken-lanes/forska14-prov-bulk/r.mjs` (Chromium och WebKit, 393 och 1280 px: gammal och trasig sparad data, tangentbord, snabba tryck, omladdning, två flikar, tömd batch) och `forska14-bulk/t.mjs` PASS. Inte provat på riktig telefon eller med skärmläsare.
+
 ## 2026-12-30, pris på smakkiten (gren `forska14/2026-12-30`, worktree `C:/dev/_wt/bulk-1230e`), klar
 
 Steg 04 på Välj visar vad varje rätt kostar per låda, kan sorteras billigast först och är kortare; Din batch och en ny rad längst ner på telefon visar batchens kr/låda och tid. `src/lib/kitprice.ts`, `KitPicker` och `KitCard` i Pickers.tsx, `BatchBar.tsx`. Beslut i CONTEXT "Pris på smakkiten", bevis och kvar i BACKLOG "Pris på smakkiten 2026-12-30".
