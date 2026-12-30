@@ -13,9 +13,9 @@ export function perBox(calcs: readonly BoxCalc[], P: Prices, offers: readonly Of
   return b && { kr: b.kr / full.length, low: b.missing.length > 0 };
 }
 
-/** The protein a kit gets if picked now: its own pinned one, else the first ticked one it suits, else its first. */
+/** The protein a kit gets if picked now: its own pinned one, else the first ticked one it suits, else the first ticked, as in resolveBoxes; nothing ticked = its first. */
 export const cardProtein = (k: Kit, p: Plan): Protein =>
-  byId(PROTEINS, p.kitProtein[k.id] ?? k.protein.find((id) => p.proteins.some((x) => x.id === id)) ?? k.protein[0]);
+  byId(PROTEINS, p.kitProtein[k.id] ?? k.protein.find((id) => p.proteins.some((x) => x.id === id)) ?? p.proteins[0]?.id ?? k.protein[0]);
 
 export interface KitCard { kit: Kit; c: BoxCalc; cost: PerBox | null }
 /** Every kit as one box sized to the goal, in KITS order. Never reads `p.kits`: a tap must not re-price or re-sort the list. */

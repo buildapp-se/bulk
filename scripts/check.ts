@@ -476,11 +476,16 @@ const duo = [{ kit: byId(KITS, 'tikka'), protein: byId(PROTEINS, 'linser') }, { 
 // Kit cards on Välj, on the same fixed table.
 const kitP = (p: Partial<Plan>, id = 'teriyaki') => cardProtein(byId(KITS, id), { ...DEFAULT_PLAN, ...p }).id;
 const ticks = (...ids: string[]) => ({ proteins: ids.map((id) => ({ id, method: DEFAULT_METHOD(byId(PROTEINS, id)) })) });
-eq('kit card protein: pinned, ticked, the kit\'s own order, default', [kitP({ ...ticks('kyckling'), kitProtein: { teriyaki: 'linser' } }), kitP(ticks('notfars', 'lax')), kitP(ticks('lax', 'kyckling')), kitP(ticks('notfars')), kitP(ticks())],
-  ['linser', 'lax', 'kyckling', 'kyckling', 'kyckling']);
+eq('kit card protein: pinned, ticked, the kit\'s own order, a ticked one it does not suit, default', [kitP({ ...ticks('kyckling'), kitProtein: { teriyaki: 'linser' } }), kitP(ticks('notfars', 'lax')), kitP(ticks('lax', 'kyckling')), kitP(ticks('notfars')), kitP(ticks())],
+  ['linser', 'lax', 'kyckling', 'notfars', 'kyckling']);
 const cardsOf = (p: Partial<Plan>, P = IP) => { const q = { ...DEFAULT_PLAN, ...p }; return kitCards(q, targets(q.goal), P, []); };
 const byKit = (xs: ReturnType<typeof kitCards>, id: string) => xs.find((x) => x.kit.id === id)!;
 eq('kit card: the method and choices of the plan', (({ box: b }) => [b.method, b.carb!.id, b.veg!.id])(byKit(cardsOf({ proteins: [{ id: 'kyckling', method: 'panna' }], kitCarb: { teriyaki: 'bulgur' }, kitVeg: { teriyaki: 'majs' } }), 'teriyaki').c), ['panna', 'bulgur', 'majs']);
+// Also when no ticked protein suits the kit: resolveBoxes hands it a ticked one, so the card must not price another.
+eq('kit card protein = picked, every kit and protein', KITS.flatMap((kit) => PROTEINS.filter((pr) => {
+  const p: Plan = { ...DEFAULT_PLAN, ...ticks(pr.id), kits: [kit.id] };
+  return cardProtein(kit, p).id !== resolveBoxes(p)[0].protein!.id;
+}).map((pr) => `${kit.id}/${pr.id}`)), []);
 // The card's figures are the ones the kit gets when it is picked: one kit, one protein, every box.
 for (const kit of KITS) {
   const p: Plan = { ...DEFAULT_PLAN, ...ticks(kit.protein[0]), kits: [kit.id] }, x = byKit(cardsOf(p), kit.id), cs = resolveBoxes(p).map((b) => calcBox(b, p, targets(p.goal)));

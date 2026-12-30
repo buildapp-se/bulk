@@ -39,7 +39,7 @@ export const sv = {
   kits: {
     order: 'Ordning på smakkiten', by: { bas: 'Efter bas', billig: 'Billigast' },
     kr: (kr: string, low: boolean) => `${low ? 'från ca' : 'ca'} ${kr}\u00a0kr`, with: (protein: string) => `med ${protein.toLowerCase()}`, mixed: 'blandat protein',
-    fine: 'Pris per låda = det som går åt, utan kryddor, garnityr och varor som saknar pris. ”Från” = någon vara saknar pris.',
+    fine: 'Pris per låda = det som går åt, utan kryddor, garnityr och varor som saknar pris. ”Från” = någon vara saknar pris. Dina proteiner delas jämnt på lådorna, så priset kan ändras när du väljer kitet.',
   },
   batch: 'Din batch', toBatch: 'Gå till Din batch',
   batchKr: (low: boolean) => (low ? 'från ca ' : 'ca '), batchUnit: '\u00a0kr/låda',
