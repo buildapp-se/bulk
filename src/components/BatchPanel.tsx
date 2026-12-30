@@ -6,7 +6,8 @@ import { t } from '@/i18n/sv';
 import { CARBS, KITS, PROTEINS, VEGS } from '@/lib/data';
 import { fmtMin, nf, type BoxCalc, type Slot } from '@/lib/calc';
 import { clearAll, resetBox, setKitCarb, setKitProtein, setKitVeg, setSlot, swapBoxes } from '@/lib/actions';
-import { useBatch } from '@/lib/useBatch';
+import { perBox, type PerBox } from '@/lib/kitprice';
+import { useBatch, useBatchPrice, usePrices } from '@/lib/useBatch';
 import { haptic } from '@/lib/haptics';
 import { Num } from './Num';
 import { Pill, spring, useArmed } from './ui';
@@ -14,6 +15,8 @@ import { KitArt } from './KitArt';
 
 export function BatchPanel() {
   const { plan, calcs, avg, incomplete, offGoal, sched } = useBatch();
+  const { P, offers } = usePrices();
+  const price = useBatchPrice(calcs);
   const [open, setOpen] = useState<number | null>(null);
   const off = calcs.filter(offGoal);
   const kitRows = plan.kits.map((id) => {
@@ -22,6 +25,7 @@ export function BatchPanel() {
     const prots = [...new Set(calcs.filter((c) => c.box.kit?.id === id).map((c) => c.box.protein?.id ?? ''))];
     return {
       id, kit, n: calcs.filter((c) => c.box.kit?.id === id).length, kcal: mine.length ? mine.reduce((s, c) => s + c.m[0], 0) / mine.length : 0,
+      cost: perBox(mine, P, offers),
       // '' = mixed or none: the select shows a placeholder.
       protein: plan.kitProtein[id] ?? (prots.length === 1 ? prots[0] : ''), mixed: prots.length > 1,
       carb: plan.kitCarb[id] ?? kit.carb, veg: plan.kitVeg[id] ?? kit.veg,
@@ -33,10 +37,13 @@ export function BatchPanel() {
   return (
     // Own scroll beside the choices: taller than the screen, its lower half (kit choices, the way on to step 2) came first
     // when the whole page had been scrolled, 4 500 px on a laptop. layoutScroll: Motion measures the tiles inside a scroller.
-    <motion.aside layoutScroll className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
+    <motion.aside layoutScroll id="din-batch" aria-label={t.batch} tabIndex={-1} className="flex scroll-mt-40 outline-none focus-visible:ring-2 focus-visible:ring-ink flex-col gap-5 rounded-2xl border border-line bg-surface p-5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
       <div className="flex items-baseline justify-between gap-3">
         <div className="flex items-center gap-1.5"><span className="text-[17px] font-semibold">{t.batch}</span><ClearAll /></div>
-        <div className="font-mono text-xs text-muted">{t.trays(sched.trays, fmtMin(sched.total))}</div>
+        <div className="flex flex-col items-end text-right">
+          {price && <BatchPrice price={price} className="font-semibold" />}
+          <span className="font-mono text-xs text-muted">{t.trays(sched.trays, fmtMin(sched.total))}</span>
+        </div>
       </div>
 
       <motion.div layout className="grid grid-cols-4 gap-x-1.5 gap-y-3 pt-2.5">
@@ -62,13 +69,13 @@ export function BatchPanel() {
       <div className="flex flex-col">
         {kitRows.map((r) => (
           <motion.div layout key={r.id} className="flex flex-col gap-2 border-t border-line-soft py-3" style={{ '--hue': r.kit.hue } as React.CSSProperties}>
-            <div className="flex items-baseline justify-between gap-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
               <div className="flex items-center gap-2">
                 <span className="kit-bg h-2.5 w-2.5 rounded-[3px]" />
                 <span className="font-semibold">{r.kit.name}</span>
                 <span className="text-[13px] text-muted">{r.n} {r.n === 1 ? 'låda' : 'lådor'}</span>
               </div>
-              <span className="font-mono text-xs"><Num v={r.kcal} /> kcal</span>
+              <span className="ml-auto font-mono text-xs">{r.cost && <>{t.kits.kr(nf(r.cost.kr), r.cost.low)} · </>}<Num v={r.kcal} /> kcal</span>
             </div>
             <div className="grid grid-cols-3 gap-2">
               <Field label={t.slots.protein} value={r.protein} onChange={(v) => setKitProtein(r.id, v)}>
@@ -104,6 +111,11 @@ export function BatchPanel() {
       <AnimatePresence>{open !== null && calcs[open] && <BoxSheet c={calcs[open]} onClose={() => setOpen(null)} />}</AnimatePresence>
     </motion.aside>
   );
+}
+
+/** "ca 31 kr/låda", rolling to its new value. */
+export function BatchPrice({ price, className }: { price: PerBox; className?: string }) {
+  return <span className={`whitespace-nowrap ${className ?? ''}`}>{t.batchKr(price.low)}<Num v={price.kr} suffix={t.batchUnit} /></span>;
 }
 
 /** Native select dressed as a field: the phone's own picker, labelled, never wider than its column. */

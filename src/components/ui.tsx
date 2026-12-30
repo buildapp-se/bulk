@@ -3,12 +3,12 @@ import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { haptic } from '@/lib/haptics';
 
-/** iOS-style segmented control with a sliding pill (shared layoutId per control). `two` = two columns, for four options in a narrow card. */
-export function Segmented<T extends string>({ id, value, onChange, options, small, two }: {
-  id: string; value: T; onChange: (v: T) => void; options: readonly (readonly [T, React.ReactNode])[]; small?: boolean; two?: boolean;
+/** iOS-style segmented control with a sliding pill (shared layoutId per control). `two` = two columns, for four options in a narrow card. `label` names the group for screen readers. */
+export function Segmented<T extends string>({ id, value, onChange, options, small, two, label }: {
+  id: string; value: T; onChange: (v: T) => void; options: readonly (readonly [T, React.ReactNode])[]; small?: boolean; two?: boolean; label?: string;
 }) {
   return (
-    <div className={`${two ? 'grid grid-cols-2' : 'flex'} gap-0.5 rounded-xl bg-sunken p-[3px]`} role="radiogroup">
+    <div className={`${two ? 'grid grid-cols-2' : 'flex'} gap-0.5 rounded-xl bg-sunken p-[3px]`} role="radiogroup" aria-label={label}>
       {options.map(([v, l]) => (
         <button
           key={v}

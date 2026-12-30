@@ -4,6 +4,7 @@ import { Page, Section } from '@/components/Page';
 import { GoalPanel } from '@/components/GoalPanel';
 import { BoxCount, KitPicker, ProteinPicker, VegMode } from '@/components/Pickers';
 import { BatchPanel } from '@/components/BatchPanel';
+import { BatchBar } from '@/components/BatchBar';
 import { KitHint } from '@/components/KitHint';
 import { Ideas } from '@/components/Ideas';
 
@@ -29,6 +30,7 @@ export default function Home() {
         </div>
         <BatchPanel />
       </div>
+      <BatchBar />
     </Page>
   );
 }

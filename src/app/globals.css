@@ -75,6 +75,8 @@ button { cursor: pointer; }
   .prepp-grid { width: calc(100% + 348px); margin-left: calc(-1 * min(348px, (100vw - 1120px) / 2 - 16px));
     grid-template-columns: 320px minmax(0, 1fr) 380px; grid-template-areas: 'prices main recipe'; }
 }
+/* Välj's bottom bar (BatchBar.tsx): a control reached with Tab stops above it, not under it. */
+@media (max-width: 63.99rem) and (min-height: 480.02px) { html:has(#batch-bar) { scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom)); } }
 .kit-bg { background: oklch(var(--kit-l) var(--kit-c) var(--hue)); }
 .kit-soft { background: oklch(var(--kit-l) calc(var(--kit-c) * 0.5) var(--hue) / 0.18); }
 .no-scrollbar::-webkit-scrollbar { display: none; }

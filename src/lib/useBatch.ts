@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import { calcBox, offGoal, resolveBoxes, schedule, shopping, targets, type BoxCalc } from './calc.ts';
+import { perBox } from './kitprice.ts';
+import { forRegion, live, PRICES, type Offer, type Prices } from './price.ts';
 import { usePlan } from './store.ts';
 
 /** Everything the views need, derived from the persisted plan. */
@@ -25,4 +27,20 @@ export function useToday() {
     return () => document.removeEventListener('visibilitychange', f);
   }, []);
   return day;
+}
+
+/** The region's prices and the offers valid today. The build's own date until mounted, so the export and hydration agree. */
+export function usePrices(): { P: Prices; offers: Offer[] } {
+  const { region } = usePlan();
+  const day = useToday() || PRICES.at;
+  return useMemo(() => {
+    const P = forRegion(PRICES, region);
+    return { P, offers: live(P, day) };
+  }, [region, day]);
+}
+
+/** What the batch costs per complete box. */
+export function useBatchPrice(calcs: readonly BoxCalc[]) {
+  const { P, offers } = usePrices();
+  return useMemo(() => perBox(calcs, P, offers), [calcs, P, offers]);
 }

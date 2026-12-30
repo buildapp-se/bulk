@@ -1,11 +1,13 @@
 'use client';
 import { AnimatePresence, motion } from 'motion/react';
-import { Fragment } from 'react';
+import { Fragment, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { t } from '@/i18n/sv';
-import { BASES, KITS, PROTEINS, INGR, CARBS, VEGS, byId, DEFAULT_METHOD, type Base, type Kit, type KitItem, type MethodId } from '@/lib/data';
-import { calcBox, fmtG, fmtMin, fmtQty, nf, spare, split } from '@/lib/calc';
+import { BASES, PROTEINS, INGR, byId, type Base, type MethodId } from '@/lib/data';
+import { fmtG, fmtMin, fmtQty, nf, spare, split, type BoxCalc, type Plan } from '@/lib/calc';
 import { MAX_BOXES, setBoxes, setMethod, setVegMode, toggleKit, toggleProtein } from '@/lib/actions';
-import { useBatch } from '@/lib/useBatch';
+import { cheapest, kitCards, perBox, type KitCard as Priced, type PerBox } from '@/lib/kitprice';
+import { useBatch, usePrices } from '@/lib/useBatch';
 import { Num } from './Num';
 import { Segmented, spring, stagger } from './ui';
 import { KitArt } from './KitArt';
@@ -85,86 +87,119 @@ export function BoxCount() {
   );
 }
 
-/** Kits as a tree under their shared base: kits on the same base share one pot. */
+/** Kits as a tree under their shared base (kits on the same base share one pot), or as one list with the cheapest first. */
 export function KitPicker() {
-  const { plan } = useBatch();
-  const groups = [...BASES.map((b) => ({ base: b as Base | undefined, kits: KITS.filter((k) => k.base === b.id) })), { base: undefined, kits: KITS.filter((k) => !k.base) }];
+  const { plan, t: goal, calcs } = useBatch();
+  const { P, offers } = usePrices();
+  // null = never touched: the tree fades in on arrival only, not when the visitor comes back to it.
+  const [order, setOrder] = useState<'bas' | 'billig' | null>(null);
+  const { goal: g, proteins, kitProtein, kitCarb, kitVeg, vegMode } = plan;
+  // What kitCards reads. Not plan.kits or plan.boxes, so a tap doesn't price 32 kits again.
+  const cards = useMemo(() => kitCards(plan, goal, P, offers), [g, proteins, kitProtein, kitCarb, kitVeg, vegMode, P, offers]); // eslint-disable-line react-hooks/exhaustive-deps
+  const counts = split(plan.boxes, Math.max(1, plan.kits.length));
+  const card = (x: Priced) => {
+    const idx = plan.kits.indexOf(x.kit.id);
+    // Picked: its real boxes, so choices per kit and per box count. None complete: as before the tap.
+    const mine = idx < 0 ? [] : calcs.filter((c) => c.box.kit?.id === x.kit.id && !c.missing.length);
+    return <KitCard key={x.kit.id} x={x} mine={mine} cost={mine.length ? perBox(mine, P, offers) : x.cost} n={idx < 0 ? null : counts[idx]} ticked={proteins} />;
+  };
+  const groups = [...BASES.map((b) => ({ base: b as Base | undefined, xs: cards.filter((x) => x.kit.base === b.id) })), { base: undefined, xs: cards.filter((x) => !x.kit.base) }];
   return (
-    <motion.div variants={stagger.parent} initial="hidden" animate="show" className="flex flex-col gap-5">
-      {groups.map(({ base, kits }) => {
-        const picked = kits.filter((k) => plan.kits.includes(k.id)).length;
-        return (
-          <motion.div key={base?.id ?? 'egen'} variants={stagger.parent} className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-              <span className="flex items-baseline gap-2">
-                <span className="font-semibold">{base?.name ?? t.base.own}</span>
-                <span className="text-[12px] text-muted">{base ? base.items.map((x) => x.name.toLowerCase()).join(', ') : t.base.ownHint}</span>
-              </span>
-              <AnimatePresence initial={false}>
-                {base && picked > 1 && (
-                  <motion.span key={picked} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={spring}
-                    className="rounded-full bg-ink px-2 py-0.5 font-mono text-[11px] text-on-ink">{t.base.tip(picked, base.name, base.pot)}</motion.span>
-                )}
-              </AnimatePresence>
-            </div>
-            <div className="grid grid-cols-1 items-start gap-1.5 border-l-2 border-line pl-3 sm:grid-cols-2">
-              {kits.map((k) => <KitCard key={k.id} k={k} />)}
-            </div>
-          </motion.div>
-        );
-      })}
-    </motion.div>
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1.5">
+        <Segmented id="kit-order" label={t.kits.order} value={order ?? 'bas'} onChange={setOrder} options={(['bas', 'billig'] as const).map((v) => [v, t.kits.by[v]] as const)} />
+        <p className="text-[12px] text-muted [text-wrap:pretty]">{t.kits.fine}</p>
+      </div>
+      {order === 'billig' ? (
+        <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-2">{cheapest(cards).map(card)}</div>
+      ) : (
+        <motion.div variants={stagger.parent} initial={order ? false : 'hidden'} animate="show" className="flex flex-col gap-4">
+          {groups.map(({ base, xs }) => {
+            const picked = xs.filter((x) => plan.kits.includes(x.kit.id)).length;
+            return (
+              <motion.div key={base?.id ?? 'egen'} variants={stagger.parent} className="flex flex-col gap-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                  <span className="flex items-baseline gap-2">
+                    <span className="font-semibold">{base?.name ?? t.base.own}</span>
+                    <span className="text-[12px] text-muted">{base ? base.items.map((x) => x.name.toLowerCase()).join(', ') : t.base.ownHint}</span>
+                  </span>
+                  <AnimatePresence initial={false}>
+                    {base && picked > 1 && (
+                      <motion.span key={picked} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={spring}
+                        className="rounded-full bg-ink px-2 py-0.5 font-mono text-[11px] text-on-ink">{t.base.tip(picked, base.name, base.pot)}</motion.span>
+                    )}
+                  </AnimatePresence>
+                </div>
+                <div className="grid grid-cols-1 items-start gap-1.5 border-l-2 border-line pl-3 sm:grid-cols-2">
+                  {xs.map(card)}
+                </div>
+              </motion.div>
+            );
+          })}
+        </motion.div>
+      )}
+    </div>
   );
 }
 
-function KitCard({ k }: { k: Kit }) {
-  const { plan, t: tg } = useBatch();
-  const counts = split(plan.boxes, Math.max(1, plan.kits.length));
-  const idx = plan.kits.indexOf(k.id);
-  const sel = idx >= 0;
-  // Preview box: the kit's own defaults, sized to the current goal.
-  const pr = byId(PROTEINS, k.protein[0]);
-  const box = calcBox({ i: 0, id: '', kit: k, protein: pr, method: DEFAULT_METHOD(pr), carb: byId(CARBS, k.carb), veg: byId(VEGS, k.veg) }, plan, tg);
-  const list = (xs: readonly KitItem[]) => xs.map((x) => x.name.toLowerCase()).join(', ');
+/** Keep `el` where it is on screen through a change further up: a kit can add or remove BoxCount's "räcker till" line. */
+function stay(el: HTMLElement, change: () => void) {
+  const y = el.getBoundingClientRect().top;
+  flushSync(change);
+  scrollBy({ top: el.getBoundingClientRect().top - y, behavior: 'instant' });
+}
+
+/** `mine`: the kit's complete boxes in the batch, [] before it is picked. `n`: its number of boxes, null = not picked. */
+function KitCard({ x, mine, cost, n, ticked }: { x: Priced; mine: BoxCalc[]; cost: PerBox | null; n: number | null; ticked: Plan['proteins'] }) {
+  const k = x.kit;
+  const sel = n !== null;
+  const boxes = mine.length ? mine : [x.c];
+  const box = boxes[0];
+  const avg = (i: 0 | 1) => boxes.reduce((s, c) => s + c.m[i], 0) / boxes.length;
+  // Say which protein the figures are for, unless the bold one in the list already does.
+  const on = k.protein.filter((id) => ticked.some((p) => p.id === id));
+  const used = [...new Set(boxes.map((c) => c.box.protein!))];
+  const plain = used.length === 1 && used[0].id === (k.protein.length === 1 ? k.protein[0] : on.length === 1 ? on[0] : '');
   return (
-    <motion.button layout variants={stagger.child} whileTap={{ scale: 0.985 }} onClick={() => toggleKit(k.id)}
+    // No `layout`: its transforms switch off the browser's scroll anchoring, and the opening height moves the neighbours anyway.
+    <motion.button variants={stagger.child} whileTap={{ scale: 0.985 }} onClick={(e) => stay(e.currentTarget, () => toggleKit(k.id))}
       aria-pressed={sel} style={{ '--hue': k.hue } as React.CSSProperties} transition={spring}
-      className={`group relative flex flex-col gap-2 overflow-hidden rounded-xl border p-3 text-left transition-colors ${sel ? 'border-ink bg-surface shadow-[0_8px_24px_-16px_rgba(35,33,29,.5)]' : 'border-line hover:border-muted'}`}>
+      className={`group relative flex flex-col gap-1 overflow-hidden rounded-xl border px-3 py-1.5 text-left transition-colors ${sel ? 'border-ink bg-surface shadow-[0_8px_24px_-16px_rgba(35,33,29,.5)]' : 'border-line hover:border-muted'}`}>
       <span className="flex w-full items-center gap-3">
-        <span className="relative shrink-0">
-          <KitArt kit={k} size={64} spin={sel} />
+        <span className="relative flex shrink-0">
+          <KitArt kit={k} size={56} spin={sel} />
           <AnimatePresence initial={false}>
             {sel && (
-              <motion.span key={counts[idx]} initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={spring}
+              <motion.span key={n} initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={spring}
                 className="absolute -right-1 -top-1 flex h-6 min-w-6 items-center justify-center rounded-full bg-ink px-1 font-mono text-[11px] text-on-ink">
-                ×{counts[idx]}
+                ×{n}
               </motion.span>
             )}
           </AnimatePresence>
         </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="font-semibold">{k.name}</span>
-          <span className="text-[13px] text-muted">{k.tagline}</span>
+        {/* Three rows, name, tagline and proteins, each with a figure at its end. */}
+        <span className="flex min-w-0 flex-1 flex-col leading-[1.3]">
+          <span className="flex flex-wrap items-baseline gap-x-2">
+            <span className="min-w-0 font-semibold">{k.name}</span>
+            <span className="ml-auto text-right">
+              {cost && <span className="num font-semibold">{t.kits.kr(nf(cost.kr), cost.low)}</span>}
+              {!plain && <span className="text-[12px] text-muted"> {used.length > 1 ? t.kits.mixed : t.kits.with(used[0].name)}</span>}
+            </span>
+          </span>
+          <span className="flex items-baseline justify-between gap-2 text-[13px] text-muted">
+            <span className="min-w-0">{k.tagline}</span><span className="shrink-0 font-mono text-[11px] text-ink">{nf(avg(0))} kcal</span>
+          </span>
+          <span className="flex items-baseline justify-between gap-2 text-[12px] text-muted">
+            {/* Every protein the kit suits; the ones picked in step 2 stand out, so matching kits are easy to spot. */}
+            <span className="min-w-0">{k.protein.map((id, i) => <span key={id}><span className={on.includes(id) ? 'font-semibold text-ink' : ''}>{byId(PROTEINS, id).name}</span>{i < k.protein.length - 1 && '\u00a0· '}</span>)}</span>
+            <span className="shrink-0 font-mono text-[11px]">{nf(avg(1))} g P</span>
+          </span>
         </span>
-        <span className="flex flex-col items-end font-mono text-[11px] leading-tight">
-          <span>{nf(box.m[0])} kcal</span><span className="text-muted">{nf(box.m[1])} g P</span>
-        </span>
-      </span>
-      <span className="text-[12px] leading-snug text-muted">
-        {/* Every protein the kit suits; the ones picked in step 2 stand out, so matching kits are easy to spot. */}
-        {k.protein.map((id, i) => {
-          const on = plan.proteins.some((x) => x.id === id);
-          return <span key={id}>{i > 0 && <span className="text-muted"> · </span>}<span className={on ? 'font-semibold text-ink' : ''}>{byId(PROTEINS, id).name}</span></span>;
-        })}
-        <span> · {byId(CARBS, k.carb).name.toLowerCase()}, {byId(VEGS, k.veg).name.toLowerCase()}.</span>{' '}
-        {k.base && <>På {byId(BASES, k.base).name.toLowerCase()}. </>}
-        {k.mix.length > 0 && <>{k.base ? 'Plus' : 'I såsen'}: {list(k.mix)}. </>}
-        {k.top.length > 0 && <>Toppas: {list(k.top)}.</>}
       </span>
       <AnimatePresence initial={false}>
         {sel && (
           <motion.span initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={spring} className="block overflow-hidden">
-            <span className="mt-1 grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 border-t border-line-soft pt-2 text-[12px]">
+            <span className="mt-1 grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 border-t border-line-soft pt-2 text-[12px] leading-snug">
               {k.base && <><span>{byId(BASES, k.base).name}</span><span className="font-mono">{t.base.portion}</span></>}
               {box.parts.filter((x) => x.role !== 'olja' && x.role !== 'bas').map((x, i) => (
                 <Fragment key={i}>

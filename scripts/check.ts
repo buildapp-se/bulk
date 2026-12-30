@@ -6,6 +6,7 @@ import { DEFAULT_METHOD, HOMEMADE, INGR, KITS, PROTEINS, CARBS, VEGS, byId, type
 import { activeClocks, addDays, afterTick, fmtAtStr, fmtClock, forgotten, ics, leftMs, MIN, nudge, pause, readyAt, resume, ringing, running, staleCook, start, zeroAt } from '../src/lib/clock.ts';
 import { baseBatches, boxTypes, boxShare, calcBox, DEFAULT_PLAN, eatPerDay, fmtMin, fmtNeed, fmtPacks, fmtQty, isLong, migratePlan, missing, partMacro, pickPacks, pruneOverrides, recipes, resolveBoxes, schedule, shopping, spare, split, storage, targets, vegRoasted, type Box, type BoxCalc, type Plan, type Step } from '../src/lib/calc.ts';
 import { cost, kind, kitJobs, nearZero, noun, prepTree, protPrep, type PNode } from '../src/lib/prep.ts';
+import { cardProtein, cheapest, kitCards, perBox } from '../src/lib/kitprice.ts';
 import { ANGLES, firstCards, ideas, nextIdea, planFor, type Idea } from '../src/lib/ideas.ts';
 import { dueIn, nextStep, shownStep, stepAfter } from '../src/lib/walk.ts';
 import { atStore, basket, boxCost, CHAINS, deals, forRegion, krPerProtein, listPrices, live, matches, pieceKrKg, needs, norm, pantryCost, PRICES, regular, unit, type Prices, type Region } from '../src/lib/price.ts';
@@ -472,6 +473,29 @@ eq('idea total follows the picked chain', ['Willys', 'Coop', 'ICA', 'x'].map((c)
 eq('ideas: the plan\'s own kits do not matter', JSON.stringify(ideaOf({ kits: ['chili'], proteins: [], kitProtein: { chili: 'lax' }, kitCarb: { tikka: 'mos' }, kitVeg: { tikka: 'majs' }, overrides: { 'chili:0': { kit: null } } })) === JSON.stringify(base0), true);
 const mineP: Plan = { ...DEFAULT_PLAN, boxes: 6, region: 'Malmö', vegMode: 'frysta', goal: { ...DEFAULT_PLAN.goal, weight: 90 }, kitCarb: { tikka: 'mos' }, overrides: { 'tikka:0': { veg: null } } };
 const duo = [{ kit: byId(KITS, 'tikka'), protein: byId(PROTEINS, 'linser') }, { kit: byId(KITS, 'krapow'), protein: byId(PROTEINS, 'kyckling') }];
+// Kit cards on Välj, on the same fixed table.
+const kitP = (p: Partial<Plan>, id = 'teriyaki') => cardProtein(byId(KITS, id), { ...DEFAULT_PLAN, ...p }).id;
+const ticks = (...ids: string[]) => ({ proteins: ids.map((id) => ({ id, method: DEFAULT_METHOD(byId(PROTEINS, id)) })) });
+eq('kit card protein: pinned, ticked, the kit\'s own order, default', [kitP({ ...ticks('kyckling'), kitProtein: { teriyaki: 'linser' } }), kitP(ticks('notfars', 'lax')), kitP(ticks('lax', 'kyckling')), kitP(ticks('notfars')), kitP(ticks())],
+  ['linser', 'lax', 'kyckling', 'kyckling', 'kyckling']);
+const cardsOf = (p: Partial<Plan>, P = IP) => { const q = { ...DEFAULT_PLAN, ...p }; return kitCards(q, targets(q.goal), P, []); };
+const byKit = (xs: ReturnType<typeof kitCards>, id: string) => xs.find((x) => x.kit.id === id)!;
+eq('kit card: the method and choices of the plan', (({ box: b }) => [b.method, b.carb!.id, b.veg!.id])(byKit(cardsOf({ proteins: [{ id: 'kyckling', method: 'panna' }], kitCarb: { teriyaki: 'bulgur' }, kitVeg: { teriyaki: 'majs' } }), 'teriyaki').c), ['panna', 'bulgur', 'majs']);
+// The card's figures are the ones the kit gets when it is picked: one kit, one protein, every box.
+for (const kit of KITS) {
+  const p: Plan = { ...DEFAULT_PLAN, ...ticks(kit.protein[0]), kits: [kit.id] }, x = byKit(cardsOf(p), kit.id), cs = resolveBoxes(p).map((b) => calcBox(b, p, targets(p.goal)));
+  eq(`kit card ${kit.id} = picked`, [Math.abs(perBox(cs, IP, [])!.kr - x.cost!.kr) < 1e-9, cs[0].m], [true, x.c.m]);
+}
+const sortedCards = (P: Prices) => cheapest(cardsOf({}, P)).map((x) => [!x.cost ? 2 : x.cost.low ? 1 : 0, x.cost?.kr ?? 0]);
+const rising = (xs: number[][]) => xs.every((x, i) => !i || x[0] > xs[i - 1][0] || (x[0] === xs[i - 1][0] && x[1] >= xs[i - 1][1]));
+const gapCards = sortedCards(noPrice);
+eq('cheapest kits: rising, a missing price after every full one', [rising(sortedCards(IP)), rising(gapCards), gapCards.length, new Set(gapCards.map((x) => x[0])).size, sortedCards(IP).at(-1)![0]], [true, true, KITS.length, 2, 0]);
+eq('cheapest kits: picking one changes nothing', JSON.stringify(cardsOf({ kits: ['dahl', 'pesto'], boxes: 3 })) === JSON.stringify(cardsOf({})), true);
+eq('kit cards without prices', cardsOf({}, { ...IP, stores: [] }).every((x) => x.cost === null), true);
+// Din batch and the bar: the idea's figure once it is used; complete boxes only.
+for (const x of ANGLES.map((a) => base0[a][0])) { const p = planFor(DEFAULT_PLAN, x.picks); near(`batch price = idea ${x.id}`, perBox(resolveBoxes(p).map((b) => calcBox(b, p, targets(p.goal))), IP, [])!.kr, x.kr, 1e-9); }
+const holed = (() => { const p: Plan = { ...DEFAULT_PLAN, overrides: { 'teriyaki:0': { protein: null } } }; return resolveBoxes(p).map((b) => calcBox(b, p, targets(p.goal))); })();
+eq('batch price: an incomplete box does not count', [perBox(holed, IP, [])!.kr === perBox(holed.slice(1), IP, [])!.kr, perBox(holed.slice(0, 1), IP, []), perBox([], IP, [])], [true, null, null]);
 eq('planFor', planFor(mineP, duo), { ...mineP, proteins: [{ id: 'linser', method: 'gryta' }, { id: 'kyckling', method: 'hel' }], kits: ['tikka', 'krapow'], kitProtein: { tikka: 'linser', krapow: 'kyckling' }, kitCarb: {}, kitVeg: {}, overrides: {} });
 // Byt: next in rank, not a kit from the other cards, not one already shown; nothing left = null, the card starts over.
 const mk = (id: string, ...kits: string[]) => ({ id, picks: kits.map((k) => ({ kit: byId(KITS, k), protein: PROTEINS[0] })) }) as unknown as Idea;
