@@ -14,6 +14,8 @@ Oberoende granskning av `706a532`, `af9b9c7` och `ed88d9a`: hela diffen läst, i
 
 check, typecheck och build (`TZ=UTC`) gröna. Mot lokalt bygge: `aifabriken-lanes/forska14-prov-bulk/r.mjs` (Chromium och WebKit, 393 och 1280 px: gammal och trasig sparad data, tangentbord, snabba tryck, omladdning, två flikar, tömd batch) och `forska14-bulk/t.mjs` PASS. Inte provat på riktig telefon eller med skärmläsare.
 
+Live efter deploy (körning 52703285042, grön på första försöket): `r.mjs` PASS mot buildapp.se/bulk.
+
 ## 2026-12-30, pris på smakkiten (gren `forska14/2026-12-30`, worktree `C:/dev/_wt/bulk-1230e`), klar
 
 Steg 04 på Välj visar vad varje rätt kostar per låda, kan sorteras billigast först och är kortare; Din batch och en ny rad längst ner på telefon visar batchens kr/låda och tid. `src/lib/kitprice.ts`, `KitPicker` och `KitCard` i Pickers.tsx, `BatchBar.tsx`. Beslut i CONTEXT "Pris på smakkiten", bevis och kvar i BACKLOG "Pris på smakkiten 2026-12-30".
