@@ -249,6 +249,9 @@ Jämfört med SuperCook, MealBreeze, Allspice, Grocy och Mealie (butikssidor och
 - [x] (2026-12-30) Kortast lista på Välj räknar bara varor som inte finns hemma.
 - [x] (2026-12-30) `[P3]` En trasig sparad Har hemma (`have: null`) räknas som tom.
 - [x] (2026-12-30) Välj på 393 px är 6 635 px hög, 62 mer än före (den stängda raden). Målreglagen är inte långsammare: mediantid mellan två bilder 127 till 161 ms live före, 115 till 129 ms lokalt efter (393 px, 4x CPU, tre omgångar).
+- [x] (2026-12-30, granskning) `[P2]` "Tillbaka till listan" på Ingredienser tog bara bort bocken för en enhet: citron, rödlök, gul lök och honung stod kvar som hemma på Välj, så korten sa att de inte behövde köpas fast de låg på listan (`aifabriken-lanes/forska17-prov-bulk/r.mjs`: FAIL mot live före, PASS mot lokalt bygge, Chromium och WebKit, 393 och 1280 px). En äldre bock gäller nu också varans andra enhet (check, röd före).
+- [x] (2026-12-30, granskning) `[P2]` Korten räknade bara upp fyra varor och sedan "och 5 till", på 26 av 32 kit i standardplanen, och resten gick inte att se. Nu står alla. Philadelphia har stor bokstav (check, röd före).
+- [x] (2026-12-30, granskning) `[P3]` Sökningen visade åtta varor utan att säga att det fanns fler, och skärmläsare fick höra "8 träffar". Nu "73 träffar, här är 8. Skriv mer för att hitta fler."
 - `needs-triage` Ska smakkiten öppnas i Minst att köpa i stället för Efter bas? Samma fråga finns ovan för Billigast.
 - `needs-triage` Ska "Vad har du hemma?" ligga uppe vid Färdiga förslag? Då syns den direkt, men 01 Mål hamnar längre ner på telefon.
 - Från samma jämförelse, finns redan ovan som `needs-triage`: antal plåtar och kokplattor så att schemat delas i omgångar, ljud när nästa sak ska in i ugnen, Tillagning direkt i steg för steg på telefon.

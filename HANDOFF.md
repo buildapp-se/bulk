@@ -8,6 +8,12 @@ blockers: []
 ---
 # Handoff
 
+## 2026-12-30, granskning av minst att köpa (gren `forska17-prov/2026-12-30`, worktree `C:/dev/_wt/bulk-1230hr`), klar
+
+Oberoende granskning av `9304a12` och `cfdb228`: hela diffen läst, inget främmande i den (inga beroenden, externa anrop, CI- eller CSP-ändringar), inget återställt. Tre fel rättade: en vara lagd tillbaka på listan som stod kvar som hemma på Välj, kort som inte räknade upp alla varor, sökningen som inte sa att fler varor fanns. Detaljer i BACKLOG "Minst att köpa 2026-12-30".
+
+check, typecheck och build (`TZ=UTC`) gröna. Mot lokalt bygge: `aifabriken-lanes/forska17-prov-bulk/r.mjs` (Chromium och WebKit, 393 och 1280 px: gammal sparad data, tangentbord, udda sökord, snabba tryck, omladdning) och `t.mjs` i samma mapp (320 till 1280 px, två flikar, trasig lagring, axe) PASS. Inte provat på riktig telefon eller med skärmläsare.
+
 ## 2026-12-30, minst att köpa (gren `forska17/2026-12-30`, worktree `C:/dev/_wt/bulk-1230h`), klar
 
 Välj har "Vad har du hemma?" och ordningen Minst att köpa i steg 04. `src/lib/tobuy.ts`, `HomeGoods.tsx`, `KitPicker` och `KitCard` i Pickers.tsx, `setHaveGood` i actions.ts. Beslut i CONTEXT "Minst att köpa", bevis och kvar i BACKLOG "Minst att köpa 2026-12-30".
