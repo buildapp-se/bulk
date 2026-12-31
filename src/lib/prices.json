@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28",
+ "at": "2026-12-31",
  "stores": [
   {
    "chain": "Willys",
@@ -1176,14 +1176,6 @@
     "brand": "Coop",
     "code": "7340191150843"
    },
-   "gurka": {
-    "krKg": 53.21,
-    "kr": 14.9,
-    "pack": "280 g",
-    "name": "Gurka",
-    "brand": "",
-    "code": "7300170029980"
-   },
    "champinjoner": {
     "krKg": 59.9,
     "kr": 59.9,
@@ -1776,16 +1768,16 @@
    "until": "2027-01-03"
   },
   {
-   "ingr": "haricots",
+   "ingr": "olivolja",
    "chain": "Coop",
    "store": "Coop City Umeå",
-   "name": "Haricots verts",
-   "brand": "Coop",
-   "pack": "500 g.",
-   "krKg": 35,
-   "label": "2 för 35 kr",
-   "member": false,
-   "until": "2027-01-03"
+   "name": "Olivolja",
+   "brand": "Monini",
+   "pack": "750 ml.",
+   "krKg": 99.33,
+   "label": "2 för 149 kr",
+   "member": true,
+   "until": "2027-01-10"
   },
   {
    "ingr": "rivenost",
@@ -1800,16 +1792,16 @@
    "until": "2027-01-03"
   },
   {
-   "ingr": "olivolja",
+   "ingr": "haricots",
    "chain": "Coop",
    "store": "Coop City Umeå",
-   "name": "Olivolja",
-   "brand": "Monini",
-   "pack": "750 ml.",
-   "krKg": 99.33,
-   "label": "2 för 149 kr",
-   "member": true,
-   "until": "2027-01-10"
+   "name": "Haricots verts",
+   "brand": "Coop",
+   "pack": "500 g.",
+   "krKg": 35,
+   "label": "2 för 35 kr",
+   "member": false,
+   "until": "2027-01-03"
   },
   {
    "ingr": "kycklingfile",
@@ -1893,6 +1885,67 @@
    "krKg": 31.79,
    "label": "8,9 kr/st",
    "member": true,
+   "until": "2027-01-03"
+  },
+  {
+   "ingr": "notfars",
+   "chain": "Lidl",
+   "store": "Lidl",
+   "name": "Nötfärs",
+   "brand": "GUDRUNS",
+   "pack": "",
+   "krKg": 119,
+   "ordKrKg": 134,
+   "label": "119 kr/kg",
+   "member": false,
+   "until": "2027-01-03"
+  },
+  {
+   "ingr": "olja",
+   "chain": "Lidl",
+   "store": "Lidl",
+   "name": "Rapsolja",
+   "brand": "VITA D'OR",
+   "pack": "1 l",
+   "krKg": 16.9,
+   "label": "16,9 kr",
+   "member": true,
+   "until": "2027-01-03"
+  },
+  {
+   "ingr": "salsa",
+   "chain": "Lidl",
+   "store": "Lidl",
+   "name": "Tacosås Hot",
+   "brand": "SANTA MARIA",
+   "pack": "350 g",
+   "krKg": 56.86,
+   "label": "19,9 kr",
+   "member": false,
+   "until": "2027-01-03"
+  },
+  {
+   "ingr": "salsa",
+   "chain": "Lidl",
+   "store": "Lidl",
+   "name": "Tacosås Mild",
+   "brand": "SANTA MARIA",
+   "pack": "350 g",
+   "krKg": 56.86,
+   "label": "19,9 kr",
+   "member": false,
+   "until": "2027-01-03"
+  },
+  {
+   "ingr": "salsa",
+   "chain": "Lidl",
+   "store": "Lidl",
+   "name": "Tacosås Medium",
+   "brand": "SANTA MARIA",
+   "pack": "350 g",
+   "krKg": 56.86,
+   "label": "19,9 kr",
+   "member": false,
    "until": "2027-01-03"
   },
   {
